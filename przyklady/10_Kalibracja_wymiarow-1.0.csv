@@ -1,0 +1,4 @@
+﻿Identyfikator;Opis;Parametry;Materiał;Dysza [mm];Warstwa [mm];Wynik pomiaru;Obserwacje
+n1;Pierścień: wewnątrz 20 mm, na zewnątrz 24 mm, wysokość 4 mm;srednica_wewnetrzna = 20, srednica_zewnetrzna = 24, wysokosc = 4;Bambu TPU 95A HF;0,4;0,2;;
+n2;Pierścień: wewnątrz 40 mm, na zewnątrz 44 mm, wysokość 4 mm;srednica_wewnetrzna = 40, srednica_zewnetrzna = 44, wysokosc = 4;Bambu TPU 95A HF;0,4;0,2;;
+n3;Belka 60 × 8 × 10 mm do pomiaru skurczu;dlugosc = 60, szerokosc = 8, wysokosc = 10;Bambu TPU 95A HF;0,4;0,2;;

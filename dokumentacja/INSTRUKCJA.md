@@ -1,0 +1,148 @@
+# Uszczelki 1.0 – instrukcja
+
+Dodatek do FreeCAD 1.1 i nowszych. Projektuje uszczelki drukowane z TPU i TPE, rowki dla nich oraz próbki technologiczne. Działa bez internetu.
+
+> **Uszczelka z drukarki nie zastępuje fabrycznej.** Nie stosuj jej w instalacjach gazowych i LPG, w hydraulice wysokociśnieniowej, w hamulcach, w urządzeniach medycznych ani tam, gdzie przeciek zagraża ludziom. Szczelność, odporność na ciśnienie i trwałość pokazuje dopiero próba.
+
+## 1. Instalacja
+
+1. W konsoli Pythona FreeCAD (Widok → Panele → Konsola Pythona) wpisz `App.getUserAppDataDir()`. Program pokaże folder danych, właściwy także dla Flatpaka, AppImage i Windows.
+2. Rozpakuj paczkę do podfolderu `Mod` w tym miejscu. Ma powstać `Mod/Uszczelki/InitGui.py`.
+3. Jeśli masz wersję 0.1.0, najpierw usuń stary folder `Uszczelki`. Nie rozpakowuj nowej wersji na starą.
+4. Uruchom FreeCAD ponownie i wybierz środowisko pracy **Uszczelki**. Panel otworzy się sam.
+
+Typowe położenie w Linux Mint: `~/.local/share/FreeCAD/v1-1/Mod`, w Windows: `%APPDATA%\FreeCAD\v1-1\Mod`.
+
+## 2. Pierwsza uszczelka
+
+![Panel](obrazy/panel.png)
+
+1. W sekcji **Rodzaj uszczelnienia** wybierz gotowe zastosowanie albo grupę i rodzaj.
+2. Wpisz wymiary. Rysunek u góry zmienia się od razu.
+3. Przeczytaj uwagi nad przyciskiem: ■ błąd, ▲ ostrzeżenie, ○ informacja.
+4. Naciśnij **Utwórz uszczelkę**. Od tej chwili każda zmiana w panelu przelicza bryłę.
+5. W sekcji **Eksport** zapisz plik do druku.
+
+Do wcześniejszej uszczelki wrócisz podwójnym kliknięciem w drzewie. **Nowa** zaczyna kolejną, a poprzednia zostaje w dokumencie. Kółko myszy przewija panel i nigdy nie zmienia wartości. Tryb **Zaawansowany** pokazuje resztę pól. Najedź na dowolne pole albo wynik, żeby zobaczyć opis, zakres i wzór.
+
+Cztery widoki pod rysunkiem zmieniają też położenie bryły w modelu:
+
+| Widok | Co pokazuje |
+|---|---|
+| Przekrój | uszczelkę luzem i zwymiarowany przekrój |
+| Złożenie | uszczelkę w rowku, z częścią współpracującą |
+| Na stole | położenie do druku, warstwy i nawisy |
+| Wywijanie | wersję drukowaną płasko i przekrój po wywinięciu |
+
+## 3. Dopasowanie do modelu
+
+Zaznacz element w widoku 3D i naciśnij **Z zaznaczenia**:
+
+- **płaska ściana** – uszczelka biegnie po jej obrysie; program omija otwory na śruby i podaje odsunięcie od krawędzi,
+- **krawędzie albo szkic** – uszczelka biegnie po zamkniętym konturze,
+- **wałek albo otwór** – średnica i sposób zabudowy przechodzą do pól; dla przepustu także grubość ścianki,
+- **dno rowka** (przycisk **Istniejący rowek**) – program mierzy głębokość i szerokość, a potem liczy zgniot.
+
+Uszczelka idzie za modelem. Po zmianie pokrywy przelicza się razem z nią. Otwory, których uszczelka ma nie uwzględniać, wpisz w polu **Pomijane otwory**, np. `1; 3`. Numery pokazuje rysunek uszczelki płaskiej.
+
+Ostre naroże wymaga promienia większego niż połowa szerokości przekroju. Jeśli promień jest za mały, program napisze, ile brakuje.
+
+## 4. Rowek i złożenie
+
+![Uszczelka w rowku obudowy](obrazy/obudowa.png)
+
+1. Ustaw **Sposób zabudowy** i **Zgniot** w sekcji **Montaż**. Wymiary rowka liczą się same.
+2. W sekcji **Rowek** wybierz kształt dna i fazy.
+3. Zaznacz obudowę, pokrywę albo wałek i naciśnij **Wytnij w zaznaczonej części**.
+
+Oryginalna część zostaje w drzewie bez zmian. Wycięcie usuniesz klawiszem Delete albo cofniesz przez Ctrl+Z. Zmiana uszczelki zmienia także rowek.
+
+**Pokaż złożenie w modelu** dodaje wycinki obu części z odsłoniętą ćwiartką.
+
+![Wycinek złożenia](obrazy/wycinek.png)
+
+Żółta strefa na rysunku to materiał, który musi się odkształcić. Program jej nie wygina, bo nie symuluje materiału.
+
+## 5. Druk na płasko i wywijanie
+
+Pierścień na wałek można wydrukować podstawą na stole, a potem wywinąć o 90°. Warstwy leżą wtedy korzystniej, a wargi nie potrzebują podpór.
+
+![Wywijanie](obrazy/wywijanie.svg)
+
+1. Wybierz zabudowę **na wałku** albo **w otworze** i zaznacz **Bez rowka**, jeśli podstawa ma leżeć na gładkim wałku.
+2. Przejdź do widoku **Wywijanie**. Kolor brzegu pokazuje, które włókna się rozciągną, a które ścisną.
+3. Przeczytaj uwagi. Pierścień po obrocie zawsze chce wrócić; program podaje naciąg, przy którym nacisk podstawy powinien go zatrzymać.
+4. **Porównaj przed i po wywinięciu** stawia obie postacie obok siebie.
+5. Wydrukuj zestaw próbek **Pierścienie do wywijania** i sprawdź wynik na wałku C0.
+
+To model geometryczny z liniową sprężystością, a nie symulacja mechaniczna. Nie obejmuje pełzania, tarcia ani rozwarstwienia. Małe średnice przy grubym przekroju wymagają prób.
+
+## 6. Materiały
+
+**Biblioteka materiałów** zawiera 12 profili: dziesięć z danymi producentów i dwa puste do wypełnienia. Puste pole oznacza brak danych u producenta. Program go nie zgaduje i nie wylicza modułu z twardości Shore: cztery karty materiałów 95A podają moduły od 9 do 34 MPa.
+
+Profil wbudowany skopiuj, żeby go zmienić. Własne profile leżą poza folderem dodatku, więc aktualizacja ich nie usuwa. Można je zapisać do pliku i wczytać na innym komputerze.
+
+## 7. Struktura wewnętrzna
+
+| Struktura | Gdzie powstaje | Kiedy wybrać |
+|---|---|---|
+| szczelna | ustawienia druku: same obrysy wzdłuż uszczelki | domyślnie |
+| komorowa | geometria: wybierz przekrój z komorą | mały docisk, cienka pokrywa |
+| miękka z wypełnieniem | ustawienia druku: powłoka i rzadkie wypełnienie | gdy ważniejsza jest miękkość niż szczelność |
+| wzmocniona | ustawienia druku i przycisk **Wzmocnij przekrój** | częsty montaż |
+| hybrydowa | osobny obszar w pliku 3MF | sztywna podstawa, miękka reszta |
+
+Rzadkie wypełnienie to nie pianka: pustki są duże i połączone, więc po uszkodzeniu powłoki przeciekają. Zamknięta komora ściśnięta bez odpowietrzenia działa jak poduszka powietrzna; **Odpowietrzenia** dodasz w trybie zaawansowanym.
+
+## 8. Druk
+
+### Bambu Lab X2D i Bambu Studio
+
+**Projekt Bambu Studio (X2D)…** zapisuje plik 3MF z ustawieniami druku. Program bierze profile z Bambu Studio zainstalowanego na tym komputerze, dlatego trzeba je wcześniej uruchomić i dodać w nim drukarkę X2D.
+
+- TPU trafia do głównej dyszy. Tak wymagają oficjalne profile i dodatek tego nie zmienia.
+- Bambu TPU 85A ma profile tylko dla dysz 0,6 i 0,8 mm. Przy dyszy 0,4 mm program odmówi zapisu projektu.
+- Filament osusz przed drukiem i podaj spoza AMS, zgodnie z zaleceniami producenta.
+- Przed drukiem obejrzyj podgląd warstw. Linie powinny biec wzdłuż uszczelki, bez krótkich odcinków w poprzek.
+
+**Bambu Handy:** nie sprawdzono, czy aplikacja otworzy taki projekt i zachowa jego ustawienia. Bambu Lab podaje, że krojenie w chmurze MakerWorld nie używa ustawień drukarki i filamentu zapisanych w profilu. Pokrój więc plik w Bambu Studio i wyślij stamtąd; Handy posłuży do podglądu druku.
+
+### OrcaSlicer i PrusaSlicer
+
+**3MF bez ustawień…** otworzy każdy program. **Profile druku…** zapisuje profil procesu i filamentu dla Bambu Studio i OrcaSlicera oraz konfigurację PrusaSlicera (Plik → Importuj → Importuj konfigurację). Gotowe profile są też w folderze `profile_druku`. **Pokaż ustawienia druku** daje listę do przepisania ręcznego.
+
+## 9. Próbki
+
+Polecenie **Próbki technologiczne** ma 12 zestawów i dwa przyrządy. Każda próbka nosi wypukły znak, np. `C3`; ten sam znak jest w karcie CSV.
+
+Zacznij od trzech:
+
+1. **Kalibracja wymiarów** – zmierz belkę i pierścienie, a skurcz wpisz w zakładce **Zapis wyników**. Od tej chwili kompensacja używa Twojego pomiaru.
+2. **Dwuwargowe, różna grubość warg** – znajdź najcieńszą wargę, która wychodzi bez dziur.
+3. **Zgniot** – zmierz wysokość przed próbą, po 24 godzinach ściśnięcia i 30 minut po zwolnieniu. Program obliczy trwałe odkształcenie.
+
+Kubek do próby szczelności służy tylko do wody bez ciśnienia. Nie podłączaj do niego sprężonego powietrza ani pompy.
+
+## 10. Uszczelki płaskie i przepusty
+
+Uszczelki płaskie mają otwory w narożach, na okręgu albo z listy `x; y; średnica`, kolejne po znaku `|`. Wypukła linia zmniejsza potrzebny docisk. **Dodaj tuleje dystansowe** wstawia w otwory tuleje, na których opiera się śruba; zgniot nie zależy wtedy od siły dokręcania. Tuleje wydrukuj ze sztywnego materiału.
+
+Przepust, membrana i mieszek mają własne wymiary w sekcji **Przekrój**. Dla przepustu sekcja **Rowek** wycina otwór z załamanymi krawędziami.
+
+## 11. Własny przekrój
+
+Wybierz grupę **Własne przekroje**. Narysuj zamknięty szkic podstawą na dole (X to szerokość, Y wysokość) i użyj **Z zaznaczonego szkicu** albo wczytaj plik DXF lub SVG. Dalej działa wszystko, co przy przekrojach gotowych. **Zapisz przekrój w bibliotece…** przechowa go do następnych projektów.
+
+## 12. Dokumentacja techniczna
+
+**Karta PDF** zawiera rysunki, wymiary, wyniki, wzory ze źródłami i ustawienia druku. Są też rysunki SVG i strona TechDraw A4.
+
+## 13. Gdy coś nie działa
+
+| Objaw | Co zrobić |
+|---|---|
+| Komunikat o braku profili Bambu Studio | Uruchom Bambu Studio, dodaj drukarkę X2D i zapisz projekt jeszcze raz |
+| Obiekt z czerwonym znakiem w drzewie | Kliknij go dwa razy; panel pokaże przyczynę |
+| Uszczelka zgłasza błąd po dużej zmianie modelu | Ściana dostała inny numer. Zaznacz ją i użyj **Z zaznaczenia** |
+| Pokrywa nie domyka się | Zmniejsz zgniot albo wybierz profil komorowy lub wargowy |

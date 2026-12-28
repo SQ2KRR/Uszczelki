@@ -1,0 +1,22 @@
+{
+  "type": "filament",
+  "name": "TPU_85A_dysza_0.6_miekka-1.0 filament",
+  "from": "User",
+  "inherits": "Bambu TPU 85A @BBL X2D",
+  "filament_settings_id": [
+    "TPU_85A_dysza_0.6_miekka-1.0 filament"
+  ],
+  "version": "2.9.2.62",
+  "nozzle_temperature": [
+    "225"
+  ],
+  "nozzle_temperature_initial_layer": [
+    "225"
+  ],
+  "filament_max_volumetric_speed": [
+    "2.2"
+  ],
+  "filament_density": [
+    "1.18"
+  ]
+}

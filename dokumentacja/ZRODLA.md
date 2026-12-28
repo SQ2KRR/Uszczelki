@@ -1,0 +1,45 @@
+# Źródła
+
+Dodatek rozróżnia cztery rodzaje informacji: **normę**, **zalecenie producenta**, **obliczenie** i **wytyczną dodatku** (do sprawdzenia próbką). Zalecenia producentów dotyczą prasowanych uszczelek gumowych. Dla wydruku z TPU są punktem odniesienia, a nie gwarancją.
+
+## Uszczelnienia
+
+| Źródło | Co z niego pochodzi | Rodzaj |
+|---|---|---|
+| Trelleborg Sealing Solutions, *O-Ring and Back-up Rings*, katalog, rozdział B.2 | zakresy zgniotu (13–36% czołowo, 10–35% promieniowo, 6–27% w ruchu), wypełnienie rowka do 85%, rozciągnięcie do 8% i 5%, fazy wejściowe 15° i 20°, prędkość do 0,5 m/s | zalecenie producenta |
+| Parker, *O-Ring Handbook* PTD5705-EN | zależność zgniotu od grubości przekroju, rozciągnięcie do 6%, faza 15–20° | zalecenie producenta |
+| Freudenberg FST, *Technical Manual*, O-ringi, s. 67 | zgniot 15–30% w spoczynku, wypełnienie 70–90% | zalecenie producenta |
+| SKF, uszczelnienia wałów (HMS5, HMSA10) i Trelleborg, uszczelnienia promieniowe | chropowatość i twardość wałka pod wargą; powód ostrzeżenia przed użyciem wydruku przy obrotach | zalecenie producenta |
+| ISO 3601 (O-ringi) | **nieużyta**: nie miałem dostępu do tekstu normy, więc żadna liczba w dodatku się na nią nie powołuje | norma |
+| ISO 228-1 | średnica zewnętrzna gwintu G 1/2 (20,955 mm) w gotowym zastosowaniu | norma |
+
+Katalogi Trelleborg i Parker przeczytałem tylko w częściach dotyczących doboru rowka i zgniotu.
+
+## Mechanika
+
+| Źródło | Co z niego pochodzi |
+|---|---|
+| P. B. Lindley, *Compression characteristics of laterally-unrestrained rubber O-rings*, J. IRI 1 (1967) | siła docisku O-ringu |
+| S. Timoshenko, *Strength of Materials*, część II | moment powrotny obracanego pierścienia |
+| S. Timoshenko, J. Gere, *Theory of Elastic Stability* | pofalowanie wolnego brzegu i wyboczenie pierścienia |
+| *Eversion Buckling of Toroidal Shells*, arXiv:2512.19987 | tło: wywijanie cienkich powłok. Modelu z pracy nie użyto |
+
+## Materiały i druk
+
+| Źródło | Co z niego pochodzi |
+|---|---|
+| Karty Bambu Lab: TPU 95A HF V1.0, TPU 95A V2.0, TPU for AMS V1.0 | moduły, gęstości |
+| Karty NinjaFlex, UltiMaker TPU 95A, PolyFlex TPU95 V5.4, colorFabb varioShore | moduły, wydłużenia, temperatury |
+| Bambu Studio, kod źródłowy, wydanie 02.09.02 (rewizja `9d78c04`) | nazwy ustawień, budowa pliku 3MF, profile X2D, dysze dopuszczone dla filamentów |
+| Wiki Bambu Lab, poradnik druku z TPU | suszenie, podawanie poza AMS, klej tylko na gładkiej płycie |
+| blog.bambulab.com, *MakerWorld: A Guide to One-Step Printing* | krojenie w chmurze pomija ustawienia drukarki i filamentu z profilu |
+
+## Wytyczne dodatku
+
+Nie pochodzą z normy ani z katalogu. To punkty startowe, które sprawdza zestaw próbek:
+
+- najmniejsza grubość: jedna szerokość ścieżki w poziomie i dwie warstwy w pionie; zalecana: dwie ścieżki i pięć warstw,
+- długość mostka nad komorą: do 3 mm,
+- smukłość cienkiej ścianki: 8 dla 95A, 6 dla 85A, 4 dla miększych,
+- nawis do 50° od pionu,
+- zapas naciągu przy wywijaniu: dwukrotność wartości obliczonej.

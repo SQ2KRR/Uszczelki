@@ -1,0 +1,33 @@
+# Zasady rozwijania dodatku
+
+## Bezpieczeństwo i uczciwość
+
+- Nie pisz, że uszczelka jest szczelna, trwała, ma klasę IP albo wytrzyma ciśnienie. To wynik próby, a nie programu.
+- Model wywijania to geometria. Nie nazywaj go symulacją i nie usuwaj zastrzeżenia.
+- Brak danych materiałowych zostaje brakiem (`null`). Nie wyliczaj modułu z twardości Shore.
+- Nie obchodź ograniczeń drukarki ani przypisania filamentu do dyszy.
+- Nie dodawaj przycisku, który jeszcze nie działa.
+- Dodatek nie łączy się z siecią. Pilnuje tego test.
+
+## Kod
+
+- Identyfikatory po polsku, bez ogonków; komentarze i komunikaty pełną polszczyzną. Komentarz mówi dlaczego.
+- Jedna funkcja robi jedną rzecz. Wczesny powrót zamiast zagnieżdżeń. Najprostsze działające rozwiązanie.
+- Parametr definiuje się raz, w krotce `PARAMETRY`. Właściwość, pole panelu, podpowiedź i dokumentacja biorą się z niej.
+- Moduły bez brył nie importują FreeCAD (lista w dokumentacji technicznej).
+- Błąd użytkownika to `BladGeometrii` ze zdaniem, które mówi, co zmienić.
+- Kształt po przesunięciu utrwalaj przez `bryly.przesunieta`; samo `translated` ginie po przypisaniu do `obj.Shape`.
+- Kontrolki tylko z `gui/kontrolki.py`, bo nie reagują na kółko myszy. Każda ma podpowiedź.
+
+## Nowy przekrój
+
+1. Funkcja budująca `Przekroj` i wpis w `PRZEKROJE` w `przekroje.py`. Podstawa na `v = 0`.
+2. `python3 testy/uruchom_testy.py` – testy przechodzą po wszystkich przekrojach same.
+3. `python3 narzedzia/zbuduj_dokumentacje.py`.
+
+## Wydanie
+
+- Numer ma postać X.Y. Nowa funkcja zmieniająca sposób pracy podnosi X, poprawki i drobne dodatki podnoszą Y. Po X.9 idzie następne X.
+- Numer wpisuje się w `uszczelki/__init__.py`; `test_wersja_jest_wszedzie_taka_sama` pokaże pozostałe miejsca.
+- Przebuduj przykłady (`narzedzia/zbuduj_przyklady.py`), uruchom testy w FreeCAD z oknem i zaktualizuj `STAN_PROJEKTU.md`. Wpisz tylko to, co naprawdę uruchomiono.
+- Numer wersji jest w nazwie każdego wydawanego pliku.

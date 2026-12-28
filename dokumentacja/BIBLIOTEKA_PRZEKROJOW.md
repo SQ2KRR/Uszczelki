@@ -1,0 +1,446 @@
+# Biblioteka przekrojów – Uszczelki 1.0
+
+Plik powstaje z kodu poleceniem `python3 narzedzia/zbuduj_dokumentacje.py`. Rysunki pokazują wymiary domyślne.
+
+## O-ring
+
+Kod: `o_ring`. Przekrój kołowy. Uniwersalny, do rowka; na stole opiera się tylko linią.
+
+![O-ring](obrazy/przekroj_o_ring.svg)
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Średnica przekroju | `srednica_przekroju` | 3 mm | 0,4–60 | Grubość sznura O-ringu. |
+| Spłaszczenie spodu | `splaszczenie` | 0 mm | 0–20 | Ścięcie dołu przekroju, żeby pierścień miał płaski styk ze stołem. Zmniejsza wysokość o tę wartość. Zero daje pełny przekrój. |
+
+## O-ring eliptyczny
+
+Kod: `eliptyczny`. Elipsa: przy tej samej szerokości rowka większy zapas zgniotu.
+
+![O-ring eliptyczny](obrazy/przekroj_eliptyczny.svg)
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Szerokość przekroju | `szerokosc` | 3 mm | 0,4–200 | Szerokość przekroju równolegle do podstawy. |
+| Wysokość przekroju | `wysokosc` | 4 mm | 0,4–100 | Wysokość przekroju bez zgniotu, od podstawy do strony roboczej. |
+| Spłaszczenie spodu | `splaszczenie` | 0 mm | 0–20 | Ścięcie dołu przekroju, żeby pierścień miał płaski styk ze stołem. Zmniejsza wysokość o tę wartość. Zero daje pełny przekrój. |
+
+## Kwadratowy
+
+Kod: `kwadratowy`. Stabilny w rowku, nie skręca się. Wymaga większego docisku niż O-ring.
+
+![Kwadratowy](obrazy/przekroj_kwadratowy.svg)
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Bok przekroju | `bok` | 3 mm | 0,4–60 | Bok kwadratu. |
+| Promień naroży | `promien` | 0,3 mm | 0–50 | Zaokrąglenie krawędzi przekroju. Za duża wartość jest zmniejszana do największej możliwej. |
+
+## Prostokątny
+
+Kod: `prostokatny`. Płaski pierścień lub taśma o dowolnych proporcjach.
+
+![Prostokątny](obrazy/przekroj_prostokatny.svg)
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Szerokość przekroju | `szerokosc` | 5 mm | 0,4–200 | Szerokość przekroju równolegle do podstawy. |
+| Wysokość przekroju | `wysokosc` | 2,5 mm | 0,4–100 | Wysokość przekroju bez zgniotu, od podstawy do strony roboczej. |
+| Promień naroży | `promien` | 0,3 mm | 0–50 | Zaokrąglenie krawędzi przekroju. Za duża wartość jest zmniejszana do największej możliwej. |
+
+## Profil D
+
+Kod: `profil_d`. Płaska podstawa i zaokrąglona strona robocza. Drukuje się bez podpór.
+
+![Profil D](obrazy/przekroj_profil_d.svg)
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Szerokość przekroju | `szerokosc` | 4 mm | 0,4–200 | Szerokość przekroju równolegle do podstawy. |
+| Wysokość przekroju | `wysokosc` | 4 mm | 0,4–100 | Wysokość przekroju bez zgniotu, od podstawy do strony roboczej. |
+| Wysokość prostej ścianki | `wysokosc_scianki` | 1 mm | 0–50 | Wysokość pionowych boków pod łukiem. |
+
+## Profil D odwrócony
+
+Kod: `profil_d_odwrocony`. Łuk od strony rowka, płaska strona robocza na całej szerokości.
+
+![Profil D odwrócony](obrazy/przekroj_profil_d_odwrocony.svg)
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Szerokość przekroju | `szerokosc` | 4 mm | 0,4–200 | Szerokość przekroju równolegle do podstawy. |
+| Wysokość przekroju | `wysokosc` | 4 mm | 0,4–100 | Wysokość przekroju bez zgniotu, od podstawy do strony roboczej. |
+| Wysokość prostej ścianki | `wysokosc_scianki` | 1 mm | 0–50 | Wysokość pionowych boków nad łukiem. |
+
+## Półokrągły
+
+Kod: `polokragly`. Półkole na płaskiej podstawie; wysokość wynosi połowę szerokości.
+
+![Półokrągły](obrazy/przekroj_polokragly.svg)
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Szerokość przekroju | `szerokosc` | 5 mm | 0,4–200 | Szerokość przekroju równolegle do podstawy. |
+
+## X-ring (czterowargowy)
+
+Kod: `x_ring`. Cztery płatki: dwie linie uszczelnienia z każdej strony i mniejsza skłonność do skręcania niż w O-ringu.
+
+![X-ring (czterowargowy)](obrazy/przekroj_x_ring.svg)
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Szerokość przekroju | `szerokosc` | 4 mm | 0,4–200 | Szerokość przekroju równolegle do podstawy. |
+| Wysokość przekroju | `wysokosc` | 4 mm | 0,4–100 | Wysokość przekroju bez zgniotu, od podstawy do strony roboczej. |
+| Promień płatka | `promien_platka` | 0,8 mm | 0,1–20 | Promień czterech zaokrąglonych naroży. |
+| Głębokość przewężenia | `glebokosc_przewezenia` | 0,45 mm | 0,05–20 | O ile środek boku cofa się względem płatków. |
+
+## Trapezowy
+
+Kod: `trapezowy`. Zwężony ku górze: rośnie nacisk, a bok nie zakleszcza się w rowku.
+
+![Trapezowy](obrazy/przekroj_trapezowy.svg)
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Szerokość przekroju | `szerokosc` | 5 mm | 0,4–200 | Szerokość przekroju równolegle do podstawy. |
+| Szerokość u góry | `szerokosc_gory` | 3 mm | 0,4–200 | Szerokość strony roboczej. |
+| Wysokość przekroju | `wysokosc` | 3 mm | 0,4–100 | Wysokość przekroju bez zgniotu, od podstawy do strony roboczej. |
+| Promień naroży | `promien` | 0,3 mm | 0–50 | Zaokrąglenie krawędzi przekroju. Za duża wartość jest zmniejszana do największej możliwej. |
+
+## Soczewkowy
+
+Kod: `soczewkowy`. Wypukły z obu stron. Kontakt zaczyna się linią na środku.
+
+![Soczewkowy](obrazy/przekroj_soczewkowy.svg)
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Szerokość przekroju | `szerokosc` | 6 mm | 0,4–200 | Szerokość przekroju równolegle do podstawy. |
+| Wysokość przekroju | `wysokosc` | 3 mm | 0,4–100 | Wysokość przekroju bez zgniotu, od podstawy do strony roboczej. |
+| Grubość krawędzi | `grubosc_krawedzi` | 1,2 mm | 0,2–50 | Wysokość ściętego brzegu soczewki. Ostry brzeg byłby niedrukowalny. |
+
+## Klinowy
+
+Kod: `klinowy`. Jedna strona wyższa: do powierzchni nierównoległych i dociskanych z boku.
+
+![Klinowy](obrazy/przekroj_klinowy.svg)
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Szerokość przekroju | `szerokosc` | 5 mm | 0,4–200 | Szerokość przekroju równolegle do podstawy. |
+| Wysokość przekroju | `wysokosc` | 4 mm | 0,4–100 | Wysokość przekroju bez zgniotu, od podstawy do strony roboczej. |
+| Wysokość niższej strony | `wysokosc_mniejsza` | 2 mm | 0,4–100 | Wysokość po prawej stronie przekroju. |
+| Promień naroży | `promien` | 0,3 mm | 0–50 | Zaokrąglenie krawędzi przekroju. Za duża wartość jest zmniejszana do największej możliwej. |
+
+## Jednowargowy
+
+Kod: `wargowy_1`. Jedna podatna warga na mocnej podstawie.
+
+![Jednowargowy](obrazy/przekroj_wargowy_1.svg)
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Szerokość przekroju | `szerokosc` | 4 mm | 0,4–200 | Szerokość przekroju równolegle do podstawy. |
+| Wysokość przekroju | `wysokosc` | 5 mm | 0,4–100 | Wysokość przekroju bez zgniotu, od podstawy do strony roboczej. |
+| Grubość podstawy | `grubosc_podstawy` | 1,6 mm | 0,4–50 | Grubość pełnej stopy, z której wyrastają wargi. |
+| Grubość wargi u nasady | `grubosc_wargi` | 1,2 mm | 0,2–20 | Grubość wargi przy podstawie. Druk wymaga zwykle co najmniej dwóch ścieżek dyszy. |
+| Grubość wargi na końcu | `grubosc_konca` | 0,9 mm | 0,2–20 | Grubość przy czubku. Cieńszy koniec lepiej układa się na powierzchni. |
+| Pochylenie warg | `kat_wargi` | 20 ° | 0–55 | Kąt odchylenia wargi od prostopadłej do podstawy. Warga pochylona w stronę ciśnienia jest przez nie dociskana. |
+| Promień przy nasadzie | `promien_przejscia` | 0,5 mm | 0–20 | Zaokrąglenie między wargą i podstawą. Zmniejsza spiętrzenie naprężeń i ryzyko oderwania wargi. |
+| Promień spodu podstawy | `promien_podstawy` | 0 mm | 0–10 | Zaokrąglenie dolnych krawędzi. Zostaw zero, jeśli uszczelka ma leżeć płasko na stole. |
+| Kierunek wargi | `kierunek_warg` | w prawo | w prawo; w lewo | W którą stronę pochylona jest warga patrząc na przekrój. |
+
+## Dwuwargowy
+
+Kod: `wargowy_2`. Dwie wargi: podwójna linia uszczelnienia.
+
+![Dwuwargowy](obrazy/przekroj_wargowy_2.svg)
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Szerokość przekroju | `szerokosc` | 6 mm | 0,4–200 | Szerokość przekroju równolegle do podstawy. |
+| Wysokość przekroju | `wysokosc` | 5 mm | 0,4–100 | Wysokość przekroju bez zgniotu, od podstawy do strony roboczej. |
+| Grubość podstawy | `grubosc_podstawy` | 1,6 mm | 0,4–50 | Grubość pełnej stopy, z której wyrastają wargi. |
+| Grubość wargi u nasady | `grubosc_wargi` | 1,2 mm | 0,2–20 | Grubość wargi przy podstawie. Druk wymaga zwykle co najmniej dwóch ścieżek dyszy. |
+| Grubość wargi na końcu | `grubosc_konca` | 0,9 mm | 0,2–20 | Grubość przy czubku. Cieńszy koniec lepiej układa się na powierzchni. |
+| Pochylenie warg | `kat_wargi` | 20 ° | 0–55 | Kąt odchylenia wargi od prostopadłej do podstawy. Warga pochylona w stronę ciśnienia jest przez nie dociskana. |
+| Promień przy nasadzie | `promien_przejscia` | 0,5 mm | 0–20 | Zaokrąglenie między wargą i podstawą. Zmniejsza spiętrzenie naprężeń i ryzyko oderwania wargi. |
+| Promień spodu podstawy | `promien_podstawy` | 0 mm | 0–10 | Zaokrąglenie dolnych krawędzi. Zostaw zero, jeśli uszczelka ma leżeć płasko na stole. |
+| Kierunek warg | `kierunek_warg` | w prawo | w prawo; w lewo; rozbieżne; zbieżne; naprzemienne | W którą stronę pochylone są wargi patrząc na przekrój. Rozbieżne działają w obie strony. |
+| Rozstaw warg | `rozstaw_warg` | 0 mm | 0–100 | Odległość między osiami warg u nasady. Zero rozkłada je równo. |
+| Margines podstawy | `margines` | 0,8 mm | 0–50 | Odległość skrajnej wargi od krawędzi podstawy. |
+
+## Trójwargowy
+
+Kod: `wargowy_3`. Trzy wargi: środkowa uszczelnia, skrajne chronią przed brudem.
+
+![Trójwargowy](obrazy/przekroj_wargowy_3.svg)
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Szerokość przekroju | `szerokosc` | 9 mm | 0,4–200 | Szerokość przekroju równolegle do podstawy. |
+| Wysokość przekroju | `wysokosc` | 5 mm | 0,4–100 | Wysokość przekroju bez zgniotu, od podstawy do strony roboczej. |
+| Grubość podstawy | `grubosc_podstawy` | 1,6 mm | 0,4–50 | Grubość pełnej stopy, z której wyrastają wargi. |
+| Grubość wargi u nasady | `grubosc_wargi` | 1,2 mm | 0,2–20 | Grubość wargi przy podstawie. Druk wymaga zwykle co najmniej dwóch ścieżek dyszy. |
+| Grubość wargi na końcu | `grubosc_konca` | 0,9 mm | 0,2–20 | Grubość przy czubku. Cieńszy koniec lepiej układa się na powierzchni. |
+| Pochylenie warg | `kat_wargi` | 20 ° | 0–55 | Kąt odchylenia wargi od prostopadłej do podstawy. Warga pochylona w stronę ciśnienia jest przez nie dociskana. |
+| Promień przy nasadzie | `promien_przejscia` | 0,5 mm | 0–20 | Zaokrąglenie między wargą i podstawą. Zmniejsza spiętrzenie naprężeń i ryzyko oderwania wargi. |
+| Promień spodu podstawy | `promien_podstawy` | 0 mm | 0–10 | Zaokrąglenie dolnych krawędzi. Zostaw zero, jeśli uszczelka ma leżeć płasko na stole. |
+| Kierunek warg | `kierunek_warg` | w prawo | w prawo; w lewo; rozbieżne; zbieżne; naprzemienne | W którą stronę pochylone są wargi patrząc na przekrój. Rozbieżne działają w obie strony. |
+| Rozstaw warg | `rozstaw_warg` | 0 mm | 0–100 | Odległość między osiami warg u nasady. Zero rozkłada je równo. |
+| Margines podstawy | `margines` | 0,8 mm | 0–50 | Odległość skrajnej wargi od krawędzi podstawy. |
+
+## Wielowargowy
+
+Kod: `wielowargowy`. Dowolna liczba warg o wspólnych wymiarach.
+
+![Wielowargowy](obrazy/przekroj_wielowargowy.svg)
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Szerokość przekroju | `szerokosc` | 14 mm | 0,4–200 | Szerokość przekroju równolegle do podstawy. |
+| Wysokość przekroju | `wysokosc` | 5 mm | 0,4–100 | Wysokość przekroju bez zgniotu, od podstawy do strony roboczej. |
+| Liczba warg | `liczba_warg` | 5 szt. | 1–20 | Ile warg umieścić na podstawie. |
+| Grubość podstawy | `grubosc_podstawy` | 1,6 mm | 0,4–50 | Grubość pełnej stopy, z której wyrastają wargi. |
+| Grubość wargi u nasady | `grubosc_wargi` | 1,2 mm | 0,2–20 | Grubość wargi przy podstawie. Druk wymaga zwykle co najmniej dwóch ścieżek dyszy. |
+| Grubość wargi na końcu | `grubosc_konca` | 0,9 mm | 0,2–20 | Grubość przy czubku. Cieńszy koniec lepiej układa się na powierzchni. |
+| Pochylenie warg | `kat_wargi` | 20 ° | 0–55 | Kąt odchylenia wargi od prostopadłej do podstawy. Warga pochylona w stronę ciśnienia jest przez nie dociskana. |
+| Promień przy nasadzie | `promien_przejscia` | 0,5 mm | 0–20 | Zaokrąglenie między wargą i podstawą. Zmniejsza spiętrzenie naprężeń i ryzyko oderwania wargi. |
+| Promień spodu podstawy | `promien_podstawy` | 0 mm | 0–10 | Zaokrąglenie dolnych krawędzi. Zostaw zero, jeśli uszczelka ma leżeć płasko na stole. |
+| Kierunek warg | `kierunek_warg` | w prawo | w prawo; w lewo; rozbieżne; zbieżne; naprzemienne | W którą stronę pochylone są wargi patrząc na przekrój. Rozbieżne działają w obie strony. |
+| Rozstaw warg | `rozstaw_warg` | 0 mm | 0–100 | Odległość między osiami warg u nasady. Zero rozkłada je równo. |
+| Margines podstawy | `margines` | 0,8 mm | 0–50 | Odległość skrajnej wargi od krawędzi podstawy. |
+
+## Profil U
+
+Kod: `profil_u`. Dwa ramiona na brzegach podstawy; ciśnienie od strony otwarcia rozchyla je na boki.
+
+![Profil U](obrazy/przekroj_profil_u.svg)
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Szerokość przekroju | `szerokosc` | 6 mm | 0,4–200 | Szerokość przekroju równolegle do podstawy. |
+| Wysokość przekroju | `wysokosc` | 5 mm | 0,4–100 | Wysokość przekroju bez zgniotu, od podstawy do strony roboczej. |
+| Grubość podstawy | `grubosc_podstawy` | 1,6 mm | 0,4–50 | Grubość pełnej stopy, z której wyrastają wargi. |
+| Grubość wargi u nasady | `grubosc_wargi` | 1,2 mm | 0,2–20 | Grubość wargi przy podstawie. Druk wymaga zwykle co najmniej dwóch ścieżek dyszy. |
+| Grubość wargi na końcu | `grubosc_konca` | 0,9 mm | 0,2–20 | Grubość przy czubku. Cieńszy koniec lepiej układa się na powierzchni. |
+| Promień przy nasadzie | `promien_przejscia` | 0,5 mm | 0–20 | Zaokrąglenie między wargą i podstawą. Zmniejsza spiętrzenie naprężeń i ryzyko oderwania wargi. |
+| Promień spodu podstawy | `promien_podstawy` | 0 mm | 0–10 | Zaokrąglenie dolnych krawędzi. Zostaw zero, jeśli uszczelka ma leżeć płasko na stole. |
+| Rozchylenie ramion | `kat_wargi` | 8 ° | 0–45 | Kąt odchylenia ramion na zewnątrz. |
+
+## Profil V
+
+Kod: `profil_v`. Dwa ramiona zbiegające się w stopce. Można układać jeden na drugim.
+
+![Profil V](obrazy/przekroj_profil_v.svg)
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Szerokość przekroju | `szerokosc` | 8 mm | 0,4–200 | Szerokość przekroju równolegle do podstawy. |
+| Wysokość przekroju | `wysokosc` | 5 mm | 0,4–100 | Wysokość przekroju bez zgniotu, od podstawy do strony roboczej. |
+| Grubość ramion | `grubosc_scianki` | 1,2 mm | 0,2–20 | Stała grubość ramion profilu. |
+| Szerokość stopki | `szerokosc_stopki` | 1,2 mm | 0,2–20 | Płaskie dno zgięcia, którym profil stoi na stole. |
+| Promień zgięcia | `promien_przejscia` | 0,5 mm | 0–20 | Wewnętrzny promień w zgięciach. |
+
+## Profil W
+
+Kod: `profil_w`. Dwa połączone V: trzy linie styku i duża podatność.
+
+![Profil W](obrazy/przekroj_profil_w.svg)
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Szerokość przekroju | `szerokosc` | 14 mm | 0,4–200 | Szerokość przekroju równolegle do podstawy. |
+| Wysokość przekroju | `wysokosc` | 5 mm | 0,4–100 | Wysokość przekroju bez zgniotu, od podstawy do strony roboczej. |
+| Grubość ramion | `grubosc_scianki` | 1,2 mm | 0,2–20 | Stała grubość ramion profilu. |
+| Szerokość stopki | `szerokosc_stopki` | 1,2 mm | 0,2–20 | Płaskie dno zgięcia, którym profil stoi na stole. |
+| Promień zgięcia | `promien_przejscia` | 0,5 mm | 0–20 | Wewnętrzny promień w zgięciach. |
+| Wysokość środka | `wysokosc_srodka` | 85 % | 20–100 | Wysokość środkowego grzbietu względem ramion. |
+
+## Komorowy
+
+Kod: `komorowy`. Jedna komora: duże ugięcie przy małym docisku.
+
+![Komorowy](obrazy/przekroj_komorowy.svg)
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Szerokość przekroju | `szerokosc` | 6 mm | 0,4–200 | Szerokość przekroju równolegle do podstawy. |
+| Wysokość przekroju | `wysokosc` | 6 mm | 0,4–100 | Wysokość przekroju bez zgniotu, od podstawy do strony roboczej. |
+| Obrys zewnętrzny | `obrys` | D | D; prostokąt | Kształt zewnętrzny profilu z komorą. |
+| Grubość ścianki | `grubosc_scianki` | 1,2 mm | 0,2–50 | Grubość ścianki wokół komory. Decyduje o miękkości profilu. |
+| Grubość dna | `grubosc_dna` | 1,2 mm | 0,2–50 | Grubość materiału między komorą a podstawą. |
+| Kształt komory | `ksztalt_komory` | kropla (bez podpór) | kropla (bez podpór); zgodna ze ścianką; okrągła | Kropla ma dach 45° i zamyka się w druku bez podpór. Komora zgodna ze ścianką jest największa, ale wymaga mostkowania. |
+| Wysokość prostej ścianki | `wysokosc_scianki` | 1 mm | 0–50 | Wysokość pionowych boków profilu D pod łukiem. |
+| Promień naroży | `promien` | 0,8 mm | 0–50 | Zaokrąglenie krawędzi przekroju. Za duża wartość jest zmniejszana do największej możliwej. |
+
+## Wielokomorowy
+
+Kod: `wielokomorowy`. Kilka komór obok siebie, rozdzielonych żebrami.
+
+![Wielokomorowy](obrazy/przekroj_wielokomorowy.svg)
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Szerokość przekroju | `szerokosc` | 12 mm | 0,4–200 | Szerokość przekroju równolegle do podstawy. |
+| Wysokość przekroju | `wysokosc` | 5 mm | 0,4–100 | Wysokość przekroju bez zgniotu, od podstawy do strony roboczej. |
+| Liczba komór | `liczba_komor` | 3 szt. | 1–12 | Ile komór w przekroju. |
+| Grubość ścianki | `grubosc_scianki` | 1 mm | 0,2–20 | Grubość ścianek zewnętrznych, dna i stropu. |
+| Grubość żebra | `grubosc_zebra` | 0,9 mm | 0,2–20 | Grubość ścianek między komorami. |
+| Dach dwuspadowy | `dach_komory` | tak | tak/nie | Skośny strop komory drukuje się bez podpór. |
+| Promień naroży | `promien` | 0,6 mm | 0–50 | Zaokrąglenie krawędzi przekroju. Za duża wartość jest zmniejszana do największej możliwej. |
+
+## Taśma z wypukłymi liniami
+
+Kod: `z_przetloczeniami`. Płaska uszczelka, której nacisk skupiają wypukłe linie.
+
+![Taśma z wypukłymi liniami](obrazy/przekroj_z_przetloczeniami.svg)
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Szerokość przekroju | `szerokosc` | 8 mm | 0,4–200 | Szerokość przekroju równolegle do podstawy. |
+| Grubość taśmy | `grubosc` | 1,6 mm | 0,4–50 | Grubość płaskiej części. |
+| Liczba linii | `liczba_linii` | 2 szt. | 1–10 | Ile wypukłych linii biegnie wzdłuż uszczelki. |
+| Szerokość linii | `szerokosc_linii` | 1,8 mm | 0,4–50 | Szerokość wypukłej linii u podstawy. |
+| Wysokość linii | `wysokosc_linii` | 0,8 mm | 0,1–20 | Wysokość wypukłej linii ponad taśmę. |
+
+## Z ogranicznikiem zgniotu
+
+Kod: `z_ogranicznikiem`. Po zgnieceniu garbu docisk przejmują barki, więc nie da się przekręcić śrub.
+
+![Z ogranicznikiem zgniotu](obrazy/przekroj_z_ogranicznikiem.svg)
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Szerokość przekroju | `szerokosc` | 9 mm | 0,4–200 | Szerokość przekroju równolegle do podstawy. |
+| Wysokość przekroju | `wysokosc` | 4 mm | 0,4–100 | Wysokość przekroju bez zgniotu, od podstawy do strony roboczej. |
+| Zgniot graniczny | `zgniot_graniczny` | 25 % | 5–60 | Zgniot garbu, przy którym pokrywa siada na barkach. |
+| Szerokość garbu | `szerokosc_garbu` | 3 mm | 0,4–100 | Szerokość części uszczelniającej. |
+| Szerokość barku | `szerokosc_barku` | 1,8 mm | 0,4–50 | Szerokość każdego z dwóch ograniczników. |
+| Grubość podstawy | `grubosc_podstawy` | 1,2 mm | 0,4–50 | Grubość dna między garbem i barkami. |
+
+## Nakładka na krawędź
+
+Kod: `krawedziowy`. Zaciska się na krawędzi ścianki. Z garbem rurowym uszczelnia pokrywę lub drzwiczki.
+
+![Nakładka na krawędź](obrazy/przekroj_krawedziowy.svg)
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Grubość ścianki obudowy | `grubosc_krawedzi_panelu` | 2 mm | 0,4–30 | Grubość krawędzi, na którą wchodzi profil. |
+| Głębokość osadzenia | `glebokosc_osadzenia` | 7 mm | 1–60 | Jak głęboko krawędź wchodzi w profil. |
+| Grubość ścianki profilu | `grubosc_scianki` | 1,6 mm | 0,4–20 | Grubość ramion obejmujących krawędź. |
+| Liczba zadziorów | `liczba_zadziorow` | 2 szt. | 0–8 | Zadziory na każdym ramieniu. |
+| Długość zadzioru | `dlugosc_zadzioru` | 0,6 mm | 0,1–5 | O ile zadzior wystaje do szczeliny. |
+| Średnica garbu | `srednica_garbu` | 6 mm | 0–60 | Zewnętrzna średnica pustej rurki na górze. Zero ją usuwa. |
+| Grubość ścianki garbu | `grubosc_garbu` | 1 mm | 0,2–10 | Grubość ścianki pustej rurki. |
+
+## Wciskany w rowek
+
+Kod: `wciskany`. Trzpień z zadziorami trzyma się rowka, np. w pokrywie zatrzaskowej.
+
+![Wciskany w rowek](obrazy/przekroj_wciskany.svg)
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Szerokość przekroju | `szerokosc` | 5 mm | 0,4–200 | Szerokość główki uszczelniającej. |
+| Wysokość główki | `wysokosc_glowki` | 2,5 mm | 0,4–60 | Wysokość zaokrąglonej główki. |
+| Szerokość trzpienia | `szerokosc_trzpienia` | 2 mm | 0,4–60 | Szerokość trzpienia bez zadziorów. |
+| Długość trzpienia | `glebokosc_trzpienia` | 4,5 mm | 1–60 | Długość trzpienia wchodzącego w rowek. |
+| Liczba zadziorów | `liczba_zadziorow` | 2 szt. | 0–8 | Zadziory po każdej stronie trzpienia. |
+| Wysięg zadzioru | `zadzior` | 0,4 mm | 0,1–5 | O ile zadzior wystaje z trzpienia. |
+
+## Labiryntowy
+
+Kod: `labiryntowy`. Bezstykowe zęby przeciw pyłowi i zachlapaniu. Nie zatrzyma wody pod ciśnieniem.
+
+![Labiryntowy](obrazy/przekroj_labiryntowy.svg)
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Wysokość przekroju | `wysokosc` | 5 mm | 0,4–100 | Wysokość zębów z podstawą. |
+| Grubość podstawy | `grubosc_podstawy` | 1,6 mm | 0,4–50 | Grubość pierścienia pod zębami. |
+| Liczba zębów | `liczba_zebow` | 3 szt. | 1–12 | Ile zębów ma pierścień. |
+| Grubość zęba | `grubosc_zeba` | 1,2 mm | 0,4–20 | Grubość pojedynczego zęba. |
+| Luz między zębami | `luz_labiryntu` | 0,5 mm | 0,1–10 | Szczelina między zębami obu połówek. |
+| Promień przy nasadzie | `promien_przejscia` | 0,3 mm | 0–10 | Zaokrąglenie u nasady zębów. |
+| Margines podstawy | `margines` | 0,8 mm | 0–50 | Szerokość podstawy poza skrajnymi zębami. |
+
+## Kształt, zabudowa i druk – wspólne dla wszystkich przekrojów
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Kształt uszczelki | `ksztalt_drogi` | okrąg | okrąg; owal; elipsa; prostokąt; wielokąt; kontur z modelu | Linia, wzdłuż której biegnie przekrój. „Kontur z modelu” bierze obrys z zaznaczonej ściany, krawędzi albo szkicu. |
+| Wymiar nadrzędny | `wymiar_nadrzedny` | średnica wewnętrzna | średnica wewnętrzna; średnica zewnętrzna; średnica podziałowa | Która średnica jest zadana. Pozostałe program przeliczy. |
+| Średnica | `srednica` | 40 mm | 1–2000 | Średnica pierścienia według wybranego wymiaru nadrzędnego. |
+| Długość konturu | `dlugosc_konturu` | 80 mm | 2–2000 | Długość linii środkowej uszczelki; dla wielokąta średnica okręgu przez wierzchołki. |
+| Szerokość konturu | `szerokosc_konturu` | 60 mm | 2–2000 | Szerokość linii środkowej uszczelki. |
+| Promień naroży | `promien_konturu` | 8 mm | 0–1000 | Promień linii środkowej w narożach. Musi być większy od połowy szerokości przekroju. |
+| Liczba boków | `liczba_bokow` | 6 szt. | 3–24 | Liczba boków wielokąta. |
+| Odsunięcie od konturu | `odsuniecie_konturu` | -4 mm | -500–500 | Odległość środka uszczelki od konturu z modelu. Ujemna prowadzi ją do wewnątrz, dodatnia na zewnątrz. |
+| Sposób zabudowy | `zabudowa` | czołowa (w płaszczyźnie) | czołowa (w płaszczyźnie); na wałku; w otworze; bez zabudowy | Czołowa: uszczelka w płaskiej powierzchni, dociskana pokrywą. Na wałku: podstawa na wałku, praca na zewnątrz. W otworze: podstawa w otworze, praca do środka. |
+| Strona robocza | `kierunek_swobodny` | w górę | w górę; w dół; na zewnątrz; do środka | Dokąd patrzy strona robocza, gdy nie ma zabudowy. |
+| Rodzaj pracy | `praca` | spoczynkowa | spoczynkowa; ruch posuwisty; ruch obrotowy | Spoczynkowa: części się nie poruszają. Ruchowa jest eksperymentem. |
+| Średnica wałka | `srednica_walka` | 40 mm | 1–2000 | Średnica wałka albo czopa. |
+| Średnica otworu | `srednica_otworu` | 40,4 mm | 1–2000 | Średnica otworu, w który wchodzi wałek. |
+| Bez rowka | `bez_rowka` | nie | tak/nie | Podstawa leży wprost na wałku, w otworze albo na powierzchni. Zgniot wynika wtedy ze szczeliny. |
+| Zgniot | `zgniot` | 20 % | 0–60 | O ile procent wysokość przekroju maleje po złożeniu. Dla twardego TPU zacznij od 10–20% i sprawdź próbką. |
+| Wypełnienie rowka | `wypelnienie_rowka` | 80 % | 40–110 | Ile wolnego pola rowka zajmuje uszczelka. Producenci podają najwyżej 85%. |
+| Naciąg pierścienia | `naciag` | 3 % | 0–30 | Rozciągnięcie pierścienia na wałku. W otworze to nadwyżka średnicy zewnętrznej. |
+| Szczelina między częściami | `szczelina` | 0 mm | 0–20 | Odległość powierzchni po złożeniu. Zero: pokrywa siada na obudowie. |
+| Głębokość istniejącego rowka | `glebokosc_rowka` | 0 mm | 0–100 | Zero: rowek wynika ze zgniotu. Wartość większa od zera: zgniot wynika z tej głębokości. |
+| Szerokość istniejącego rowka | `szerokosc_rowka` | 0 mm | 0–200 | Zero: szerokość wynika z wypełnienia rowka. |
+| Obroty wałka | `obroty` | nie | obr/min | Do obliczenia prędkości obwodowej. |
+| Odpowietrzenia komór | `liczba_odpowietrzen` | 0 szt. | 0–200 | Ile otworków łączy komorę ze spodem. Bez nich zamknięte powietrze usztywnia uszczelkę. |
+| Średnica odpowietrzeń | `srednica_odpowietrzen` | 1 mm | 0,2–10 | Średnica otworków w dnie komory. |
+| Materiał | `material` | Bambu TPU 95A HF | tekst | Profil z biblioteki materiałów. Decyduje o masie, ostrzeżeniach i ustawieniach druku. |
+| Dysza | `dysza` | 0,4 | 0,4; 0,2; 0,6; 0,8 | Średnica dyszy w milimetrach. Od niej zależy najcieńsza warga i ścianka. |
+| Wysokość warstwy | `warstwa` | 0,2 mm | 0–0,6 | Zero wybiera typową dla dyszy. Wartość jest przycinana do zakresu dyszy. |
+| Budowa wnętrza | `struktura` | szczelna | szczelna; miękka z wypełnieniem; komorowa; wzmocniona; hybrydowa | Szczelna: pełny materiał z ciągłych obrysów. Miękka: rzadkie wypełnienie w zamkniętej powłoce. |
+| Liczba obrysów | `obrysy` | 2 szt. | 1–20 | Obrysy zewnętrzne w strukturze miękkiej i hybrydowej. |
+| Wypełnienie | `wypelnienie_druku` | 15 % | 5–100 | Gęstość wypełnienia w strukturze miękkiej i hybrydowej. |
+| Skurcz w poziomie | `skurcz_xy` | 0 % | -5–10 | Z pomiaru próbki kalibracyjnej. Geometria do druku jest o tyle powiększana. |
+| Skurcz w pionie | `skurcz_z` | 0 % | -5–10 | Z pomiaru próbki kalibracyjnej, dla wysokości. |
+| Korekta średnicy | `korekta_srednicy` | 0 mm | -5–5 | Dodawana do średnicy pierścienia w geometrii do druku, gdy drukarka stale myli wymiar. |
+
+## Uszczelki płaskie
+
+- **Okrągła** (`plaska_okragla`): Płaski pierścień lub krążek.
+- **Owalna** (`plaska_owalna`): Boki proste i półokrągłe końce.
+- **Eliptyczna** (`plaska_eliptyczna`): Obrys w kształcie elipsy.
+- **Prostokątna** (`plaska_prostokatna`): Prostokąt o ostrych narożach.
+- **Prostokątna zaokrąglona** (`plaska_zaokraglona`): Prostokąt z promieniami w narożach.
+- **Wielokątna** (`plaska_wielokatna`): Wielokąt foremny.
+- **Kołnierzowa** (`plaska_kolnierzowa`): Pierścień z otworami na okręgu.
+- **Według konturu z modelu** (`plaska_z_konturu`): Obrys i otwory ze wskazanej ściany pokrywy.
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Kształt obrysu | `ksztalt_obrysu` | okrąg | okrąg; owal; elipsa; prostokąt; wielokąt; kontur z modelu | Zewnętrzny obrys uszczelki. |
+| Długość | `dlugosc` | 90 mm | 2–2000 | Długość zewnętrzna; dla okręgu i wielokąta średnica. |
+| Szerokość | `szerokosc` | 70 mm | 2–2000 | Szerokość zewnętrzna. |
+| Promień naroży | `promien_narozy` | 8 mm | 0–1000 | Zewnętrzny promień naroży. Zero daje ostre naroża. |
+| Liczba boków | `liczba_bokow` | 6 szt. | 3–24 | Liczba boków wielokąta. |
+| Cofnięcie od krawędzi | `cofniecie` | 0 mm | -50–200 | O ile obrys uszczelki cofa się od krawędzi wskazanej ściany. |
+| Szerokość pasa | `szerokosc_pasa` | 8 mm | 0–500 | Szerokość materiału wokół otworu środkowego. Zero daje pełną płytkę. |
+| Grubość | `grubosc` | 2 mm | 0,2–50 | Grubość płaskiej części. |
+| Otwory na śruby | `uklad_otworow` | brak | brak; w narożach; na okręgu; lista współrzędnych | Rozmieszczenie otworów. Otwory z modelu dodają się osobno. |
+| Średnica otworów | `srednica_otworow` | 3,4 mm | 0,5–200 | Otwór przelotowy: 3,4 mm pod M3 i 4,5 mm pod M4 (ISO 273, szereg średni). |
+| Rozstaw w długości | `rozstaw_x` | 81 mm | 0–2000 | Odległość otworów wzdłuż długości. |
+| Rozstaw w szerokości | `rozstaw_y` | 61 mm | 0–2000 | Odległość otworów wzdłuż szerokości. |
+| Liczba otworów | `liczba_otworow` | 4 szt. | 1–64 | Liczba otworów na okręgu. |
+| Średnica rozstawu | `srednica_rozstawu` | 80 mm | 1–2000 | Średnica okręgu, na którym leżą otwory. |
+| Kąt pierwszego otworu | `kat_otworow` | 45 ° | -360–360 | Położenie pierwszego otworu na okręgu. |
+| Lista otworów | `lista_otworow` | – | tekst | Własne otwory w postaci „x; y; średnica”, każdy oddzielony znakiem |. Przykład: 10; 20; 3,4 | -10; 20; 4,5. |
+| Naddatek otworów | `naddatek_otworow` | 0 mm | 0–50 | Powiększenie wszystkich otworów, np. pod tuleje dystansowe ograniczające zgniot. |
+| Wypukłe linie | `liczba_linii` | 0 szt. | 0–6 | Ile wypukłych linii biegnie wzdłuż pasa. Skupiają nacisk śrub. |
+| Szerokość linii | `szerokosc_linii` | 1,6 mm | 0,4–20 | Szerokość wypukłej linii. |
+| Wysokość linii | `wysokosc_linii` | 0,6 mm | 0,1–10 | Wysokość ponad płaską część. |
+| Położenie linii od środka | `polozenie_linii` | 0 mm | 0–200 | Odległość pierwszej linii od krawędzi wewnętrznej. Zero rozkłada linie równo na pasie. |
+| Linie wokół otworów | `linie_wokol_otworow` | nie | tak/nie | Dodaje wypukły pierścień wokół każdego otworu śruby. |
+| Szerokość grubszej strefy | `szerokosc_strefy` | 0 mm | 0–200 | Pogrubiony pas przy krawędzi wewnętrznej. Zero go wyłącza. |
+| Dodatkowa grubość strefy | `dodatek_strefy` | 0,6 mm | 0,1–20 | O ile strefa jest grubsza. |
+| Kołki ustalające | `liczba_kolkow` | 0 szt. | 0–40 | Kołki wchodzące w otwory pokrywy; trzymają uszczelkę podczas składania. |
+| Średnica kołka | `srednica_kolka` | 2,5 mm | 0,5–20 | Średnica kołka ustalającego. |
+| Wysokość kołka | `wysokosc_kolka` | 2 mm | 0,2–30 | Wysokość kołka ponad uszczelkę. |

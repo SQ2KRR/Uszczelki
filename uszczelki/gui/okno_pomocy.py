@@ -1,0 +1,36 @@
+"""Instrukcja w oknie programu.
+
+Osobna przeglądarka plików Markdown nie zawsze jest pod ręką (Flatpak,
+Windows), a Qt umie taki plik pokazać razem z obrazami.
+"""
+
+import os
+
+from PySide import QtCore, QtWidgets
+
+from ..sciezki import KATALOG_DODATKU
+from . import styl
+from .kontrolki import przycisk, rzad
+
+DOKUMENTACJA = os.path.join(KATALOG_DODATKU, "dokumentacja")
+DZIALY = (("Instrukcja", "INSTRUKCJA.md"), ("Biblioteka przekrojów", "BIBLIOTEKA_PRZEKROJOW.md"), ("Wzory", "WZORY.md"), ("Źródła", "ZRODLA.md"))
+
+
+class OknoPomocy(QtWidgets.QDialog):
+    def __init__(self, rodzic):
+        super().__init__(rodzic, objectName="UszczelkiOkno")
+        self.setWindowTitle("Uszczelki – instrukcja")
+        self.setStyleSheet(styl.arkusz(styl.kolory()))
+        self.resize(860, 760)
+        self.tresc = QtWidgets.QTextBrowser()
+        self.tresc.setOpenExternalLinks(True)
+        self.tresc.setSearchPaths([DOKUMENTACJA])
+        przyciski = [przycisk(nazwa, f"Pokazuje dział „{nazwa}”.", lambda p=plik: self.pokaz(p)) for nazwa, plik in DZIALY]
+        uklad = QtWidgets.QVBoxLayout(self)
+        uklad.addWidget(rzad(*przyciski))
+        uklad.addWidget(self.tresc, 1)
+        uklad.addWidget(przycisk("Zamknij", "Zamyka okno.", self.accept))
+        self.pokaz(DZIALY[0][1])
+
+    def pokaz(self, plik):
+        self.tresc.setSource(QtCore.QUrl.fromLocalFile(os.path.join(DOKUMENTACJA, plik)))

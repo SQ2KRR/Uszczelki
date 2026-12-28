@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<package format="1" xmlns="https://wiki.freecad.org/Package_Metadata">
+  <name>Uszczelki</name>
+  <description>Uszczelki z TPU i TPE do druku FDM, rowki, próbki technologiczne i ustawienia druku.</description>
+  <version>1.0</version>
+  <date>2026-12-27</date>
+  <maintainer email="">Stefan</maintainer>
+  <icon>ikony/uszczelki.svg</icon>
+  <url type="repository">https://github.com/SQ2KRR/Uszczelki</url>
+  <content>
+    <workbench>
+      <name>Uszczelki</name>
+      <classname>UszczelkiWorkbench</classname>
+      <subdirectory>./</subdirectory>
+      <icon>ikony/uszczelki.svg</icon>
+      <freecadmin>1.1.0</freecadmin>
+    </workbench>
+  </content>
+</package>

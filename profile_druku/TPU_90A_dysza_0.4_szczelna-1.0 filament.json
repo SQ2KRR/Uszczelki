@@ -1,0 +1,22 @@
+{
+  "type": "filament",
+  "name": "TPU_90A_dysza_0.4_szczelna-1.0 filament",
+  "from": "User",
+  "inherits": "Bambu TPU 90A @BBL X2D 0.4 nozzle",
+  "filament_settings_id": [
+    "TPU_90A_dysza_0.4_szczelna-1.0 filament"
+  ],
+  "version": "2.9.2.62",
+  "nozzle_temperature": [
+    "225"
+  ],
+  "nozzle_temperature_initial_layer": [
+    "225"
+  ],
+  "filament_max_volumetric_speed": [
+    "2.8"
+  ],
+  "filament_density": [
+    "1.24"
+  ]
+}

@@ -1,0 +1,285 @@
+"""Karta techniczna uszczelki: SVG, PDF i strona TechDraw."""
+
+import glob
+import os
+from dataclasses import dataclass, field
+from datetime import date
+from xml.sax.saxutils import escape
+
+import FreeCAD as App
+
+from . import WERSJA, obiekty, plaskie, rysunek, specjalne
+from . import obliczenia as obl
+from . import technologia as tech
+from .eksport import lista_ustawien, opis_masy
+from .kontur import BladGeometrii
+from .materialy import POLA, znajdz
+from .projekt import DO_DRUKU, DO_WYWINIECIA
+from .wywijanie import WZORY_WYWIJANIA
+
+ZASTRZEZENIE = ("Uszczelka drukowana z TPU nie zastępuje fabrycznego uszczelnienia technicznego. Szczelność, odporność i trwałość trzeba "
+                "potwierdzić próbą. Nie stosować do gazu, LPG, hydrauliki wysokociśnieniowej, hamulców, urządzeń medycznych ani innych "
+                "zastosowań krytycznych.")
+
+
+@dataclass
+class Karta:
+    """Treść dokumentu niezależna od formatu zapisu."""
+    tytul: str
+    rysunki: list = field(default_factory=list)     # [(podpis, svg)]
+    wyniki: list = field(default_factory=list)      # [(nazwa, wartość)]
+    material: list = field(default_factory=list)
+    ustawienia: list = field(default_factory=list)  # [(nazwa, wartość)]
+    uwagi: list = field(default_factory=list)
+    wzory: list = field(default_factory=list)       # [(nazwa, wzór, źródło, zakres)]
+
+
+def karta(obj):
+    rodzina = obiekty.rodzina(obj)
+    if rodzina == "profilowa":
+        return _karta_profilowej(obj)
+    if rodzina in ("płaska", "specjalna"):
+        return _karta_prosta(obj, rodzina)
+    raise BladGeometrii("Zaznacz uszczelkę utworzoną w tym dodatku.")
+
+
+def _karta_profilowej(obj):
+    p = obiekty.projekt_obiektu(obj)
+    k = Karta(obj.Label, wyniki=_pary(obj.Wyniki), uwagi=list(obj.Uwagi))
+    k.rysunki = [("Przekrój uszczelki", rysunek.przekroj(p.przekroj, bezstykowy=p.bezstykowy))]
+    if p.zabudowa.rodzaj != obl.SWOBODNA:
+        k.rysunki.append(("Rowek i złożenie", rysunek.zabudowa(p)))
+    k.rysunki.append(("Położenie podczas druku", rysunek.druk(p, DO_DRUKU)))
+    if obj.Postac == DO_WYWINIECIA and p.wywiniecie:
+        k.rysunki[-1] = ("Przed i po wywinięciu", rysunek.wywijanie(p))
+    k.material = opis_materialu(p.material)
+    k.ustawienia = [(n, w) for n, w, _ in lista_ustawien({**tech.ustawienia_procesu(p.druk, p.przekroj, p.material),
+                                                         **tech.ustawienia_filamentu(p.druk, p.material)})]
+    klucze = {w[0] for w in p.wyniki() if w[0]} | {"objetosc", "masa"} | ({"skurcz"} if p.w.skurcz_xy or p.w.skurcz_z else set())
+    k.wzory = [(w.nazwa, w.wzor, f"{w.zrodlo} [{w.rodzaj}]", w.zakres) for klucz, w in obl.WZORY.items() if klucz in klucze]
+    if obj.Postac == DO_WYWINIECIA:
+        k.wzory += [(n, w, z, "Model geometryczny, przekrój do 25% promienia pierścienia.") for n, w, z in WZORY_WYWIJANIA]
+    return k
+
+
+def _karta_prosta(obj, rodzina):
+    k = Karta(obj.Label, wyniki=_pary(obj.Wyniki), uwagi=list(obj.Uwagi), material=opis_materialu(znajdz(obj.Material)))
+    parametry = plaskie.PARAMETRY if rodzina == "płaska" else specjalne.RODZAJE[obj.Kod].parametry
+    k.wyniki = _opis_parametrow(obj, parametry) + k.wyniki
+    if rodzina == "specjalna":
+        przekroj = specjalne.RODZAJE[obj.Kod].przekroj(obiekty.wartosci_specjalnej(obj))
+        k.rysunki = [("Połowa przekroju; oś obrotu po lewej", rysunek.przekroj(przekroj, bezstykowy=True))]
+    else:
+        k.rysunki = [("Widok z góry", obrys_z_gory(obj.Shape, otwory=obiekty.otwory_zrodla(obj)))]
+    k.wzory = [(w.nazwa, w.wzor, w.zrodlo, w.zakres) for w in (obl.WZORY["masa"],)]
+    return k
+
+
+def _opis_parametrow(obj, parametry):
+    wynik = []
+    for p in parametry:
+        wartosc = obiekty.odczytaj(obj, [p])[p.nazwa]
+        if wartosc in ("", 0, 0.0, False) or p.zaawansowany:
+            continue
+        tekst = obiekty.liczba(wartosc) if isinstance(wartosc, (int, float)) and not isinstance(wartosc, bool) else str(wartosc)
+        jednostka = p.jednostka if p.jednostka in ("mm", "°", "%", "szt.") else ""
+        wynik.append((p.etykieta, f"{tekst} {jednostka}".strip()))
+    return wynik
+
+
+def obrys_z_gory(bryla, kolory=rysunek.JASNY, otwory=()):
+    """Rzut krawędzi poziomych w układzie uszczelki, z numerami otworów z modelu."""
+    # Uszczelka na skośnej ścianie nie ma krawędzi poziomych w układzie dokumentu.
+    bryla = bryla.copy()
+    bryla.Placement = App.Placement()
+    r = rysunek.Plotno(460, 300, kolory, (20, 20, 20, 30))
+    b = bryla.BoundBox
+    for krawedz in bryla.Edges:
+        if krawedz.BoundBox.ZLength < 1e-4:
+            punkty = [(p.x, p.y) for p in krawedz.discretize(Number=2 if "Line" in krawedz.Curve.TypeId else 60)]
+            for p, q in zip(punkty, punkty[1:]):
+                r.odcinek(p, q, kolory["linia"], 1.0)
+    for nr, (x, y, _) in enumerate(otwory, 1):
+        r.napis((x, y), str(nr), kolory["akcent"])
+    r.podpis(f"Gabaryt {obiekty.liczba(b.XLength, 1)} × {obiekty.liczba(b.YLength, 1)} × {obiekty.liczba(b.ZLength, 1)} mm")
+    return r.svg()
+
+
+def _pary(teksty):
+    return [tuple(t.split(": ", 1)) for t in teksty if ": " in t]
+
+
+def opis_materialu(material):
+    if not material:
+        return [("Materiał", "nieznany – wybierz profil z biblioteki")]
+    wynik = []
+    for klucz, etykieta, jednostka, _ in POLA:
+        wartosc = material.get(klucz)
+        if wartosc in (None, ""):
+            continue
+        tekst = obiekty.liczba(wartosc, 3) if isinstance(wartosc, (int, float)) else str(wartosc)
+        if klucz == "dysze":
+            tekst = tekst.replace(";", "; ").replace(".", ",")
+        wynik.append((etykieta, f"{tekst} {jednostka}".strip()))
+    return wynik
+
+
+# --- HTML i PDF ------------------------------------------------------------------
+
+def _tabela(naglowki, wiersze):
+    glowa = "".join(f'<th align="left" style="padding:3px 8px">{escape(n)}</th>' for n in naglowki)
+    tresc = "".join("<tr>" + "".join(f'<td style="padding:2px 8px">{escape(str(k))}</td>' for k in w) + "</tr>" for w in wiersze)
+    return f'<table width="100%" cellspacing="0" border="1" style="border-collapse:collapse;border-color:#D3D8DE"><tr>{glowa}</tr>{tresc}</table>'
+
+
+def tresc_html(k):
+    """Część opisowa dokumentu, bez rysunków."""
+    czesci = ["<h2>Wymiary i obliczenia</h2>", _tabela(("Wielkość", "Wartość"), k.wyniki)]
+    if k.uwagi:
+        czesci += ["<h2>Uwagi</h2>", *(f"<p>{escape(u)}</p>" for u in k.uwagi)]
+    if k.ustawienia:
+        czesci += ["<h2>Ustawienia druku</h2>", _tabela(("Ustawienie", "Wartość"), k.ustawienia)]
+    czesci += ["<h2>Materiał</h2>", _tabela(("Cecha", "Wartość"), k.material)]
+    if k.wzory:
+        czesci += ["<h2>Wzory i źródła</h2>", _tabela(("Wielkość", "Wzór", "Źródło", "Zakres stosowania"), k.wzory)]
+    return "".join(czesci) + f"<h2>Ograniczenia</h2><p>{escape(ZASTRZEZENIE)}</p>"
+
+
+def zapisz_svg(sciezka, k):
+    """Wszystkie rysunki karty jeden pod drugim w jednym pliku."""
+    wysokosc = 330 * len(k.rysunki)
+    czesci = [f'<svg xmlns="http://www.w3.org/2000/svg" width="460" height="{wysokosc}" viewBox="0 0 460 {wysokosc}">',
+              f'<rect width="460" height="{wysokosc}" fill="#FFFFFF"/>']
+    for i, (podpis, svg) in enumerate(k.rysunki):
+        srodek = svg[svg.index(">") + 1:svg.rindex("</svg>")]
+        czesci.append(f'<text x="12" y="{330 * i + 20}" font-family="{rysunek.PISMO}" font-size="13" font-weight="600">{escape(podpis)}</text>'
+                      f'<g transform="translate(0,{330 * i + 28})">{srodek}</g>')
+    with open(sciezka, "w", encoding="utf-8") as plik:
+        plik.write("".join(czesci) + "</svg>")
+    return sciezka
+
+
+def zapisz_pdf(sciezka, k):
+    from PySide import QtCore, QtGui
+    pisarz = QtGui.QPdfWriter(sciezka)
+    pisarz.setPageSize(QtGui.QPageSize(QtGui.QPageSize.PageSizeId.A4))
+    pisarz.setResolution(300)
+    pisarz.setTitle(k.tytul)
+    pisarz.setPageMargins(QtCore.QMarginsF(15, 15, 15, 15), QtGui.QPageLayout.Unit.Millimeter)
+    malarz = QtGui.QPainter(pisarz)
+    try:
+        # Jednostką rysowania jest 1/96 cala, taka sama jak w HTML i SVG.
+        malarz.scale(300 / 96, 300 / 96)
+        obszar = pisarz.pageLayout().paintRectPixels(96)
+        szer, wys = float(obszar.width()), float(obszar.height())
+        _strona_rysunkow(malarz, k, szer)
+        _strony_opisu(malarz, pisarz, k, szer, wys)
+    finally:
+        malarz.end()
+    return sciezka
+
+
+def _strona_rysunkow(malarz, k, szer):
+    from PySide import QtCore, QtGui, QtSvg
+    _dokument(f"<h1>{escape(k.tytul)}</h1><p>Karta techniczna, {date.today().isoformat()}. Uszczelki {WERSJA} dla FreeCAD.</p>",
+              szer).drawContents(malarz)
+    ramka = szer / 2 - 6 if len(k.rysunki) > 1 else szer * 0.8
+    pismo = QtGui.QFont("IBM Plex Sans")
+    pismo.setPixelSize(12)
+    malarz.setFont(pismo)
+    for i, (podpis, svg) in enumerate(k.rysunki):
+        x, y = (i % 2) * (ramka + 12), 100 + (i // 2) * (ramka * 0.652 + 40)
+        malarz.drawText(QtCore.QPointF(x, y), podpis)
+        QtSvg.QSvgRenderer(QtCore.QByteArray(svg.encode("utf-8"))).render(malarz, QtCore.QRectF(x, y + 8, ramka, ramka * 0.652))
+
+
+def _strony_opisu(malarz, pisarz, k, szer, wys):
+    from PySide import QtCore
+    dokument = _dokument(tresc_html(k), szer)
+    dokument.setPageSize(QtCore.QSizeF(szer, wys))
+    for strona in range(dokument.pageCount()):
+        pisarz.newPage()
+        malarz.save()
+        malarz.translate(0, -strona * wys)
+        dokument.drawContents(malarz, QtCore.QRectF(0, strona * wys, szer, wys))
+        malarz.restore()
+
+
+def _dokument(html, szer):
+    from PySide import QtGui
+    dokument = QtGui.QTextDocument()
+    dokument.setDefaultFont(QtGui.QFont("IBM Plex Sans", 8))
+    dokument.setDefaultStyleSheet("h1{font-size:16pt} h2{font-size:11pt;margin-top:12px} td,th{font-size:8pt} p{margin:3px 0}")
+    # Bez tego dokument liczy punkty dla ekranu i tekst w PDF ma zły rozmiar.
+    dokument.documentLayout().setPaintDevice(QtGui.QImage(1, 1, QtGui.QImage.Format.Format_RGB32))
+    dokument.setDocumentMargin(0)
+    dokument.setHtml(html)
+    dokument.setTextWidth(szer)
+    return dokument
+
+
+# --- TechDraw -----------------------------------------------------------------------
+
+def strona_techdraw(obj, szablon=None):
+    """Strona z rzutem, przekrojem osiowym i zwymiarowanym profilem."""
+    dokument, bb = obj.Document, obj.Shape.BoundBox
+    szablon = szablon or _szablon()
+    strona = dokument.addObject("TechDraw::DrawPage", "RysunekUszczelki")
+    strona.Label = f"Rysunek – {obj.Label}"
+    ramka = dokument.addObject("TechDraw::DrawSVGTemplate", "Szablon")
+    ramka.Template = szablon
+    strona.Template = ramka
+    skala = _skala(max(bb.XLength, bb.YLength), 90)
+    widok = _rzut(dokument, strona, obj, skala, (80, 125))
+    przekroj = dokument.addObject("TechDraw::DrawViewSection", "PrzekrojOsiowy")
+    strona.addView(przekroj)
+    przekroj.Source, przekroj.BaseView = [obj], widok
+    przekroj.SectionNormal, przekroj.SectionOrigin = App.Vector(0, -1, 0), bb.Center
+    przekroj.Direction, przekroj.SectionSymbol = App.Vector(0, -1, 0), "A"
+    przekroj.ScaleType, przekroj.Scale = "Custom", skala
+    przekroj.X, przekroj.Y = 80, 45
+    _symbole(dokument, strona, karta(obj))
+    dokument.recompute()
+    return strona
+
+
+def _rzut(dokument, strona, obj, skala, polozenie):
+    widok = dokument.addObject("TechDraw::DrawViewPart", "RzutZGory")
+    strona.addView(widok)
+    widok.Source, widok.Direction = [obj], App.Vector(0, 0, 1)
+    widok.XDirection = App.Vector(1, 0, 0)
+    widok.ScaleType, widok.Scale = "Custom", skala
+    widok.X, widok.Y = polozenie
+    dokument.recompute()
+    return widok
+
+
+def _symbole(dokument, strona, k):
+    for i, (podpis, svg) in enumerate(k.rysunki[:2]):
+        symbol = dokument.addObject("TechDraw::DrawViewSymbol", "RysunekProfilu")
+        symbol.Label = podpis
+        symbol.Symbol = svg
+        symbol.ScaleType, symbol.Scale = "Custom", 0.75
+        strona.addView(symbol)
+        symbol.X, symbol.Y = 215, 150 - 75 * i
+
+
+def _skala(wymiar, miejsce):
+    """Największa skala z szeregu ISO 5455, która mieści wymiar w miejscu."""
+    for skala in (10, 5, 2, 1, 0.5, 0.2, 0.1, 0.05, 0.02):
+        if wymiar * skala <= miejsce:
+            return skala
+    return 0.01
+
+
+def _szablon():
+    katalog = os.path.join(App.getResourceDir(), "Mod", "TechDraw", "Templates")
+    znalezione = sorted(glob.glob(os.path.join(katalog, "**", "*A4*andscape*.svg"), recursive=True))
+    czyste = [s for s in znalezione if "blank" in s.lower()] or znalezione
+    if not czyste:
+        raise BladGeometrii("Nie znaleziono szablonu A4 środowiska TechDraw.")
+    return czyste[0]
+
+
+def opis_masy_obiektu(obj):
+    return opis_masy(obj.Shape, znajdz(obj.Material), obj.Struktura)
