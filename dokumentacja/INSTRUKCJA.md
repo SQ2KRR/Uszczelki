@@ -1,4 +1,4 @@
-# Uszczelki 1.0 – instrukcja
+# Uszczelki 1.1 – instrukcja
 
 Dodatek do FreeCAD 1.1 i nowszych. Projektuje uszczelki drukowane z TPU i TPE, rowki dla nich oraz próbki technologiczne. Działa bez internetu.
 

@@ -1,4 +1,8 @@
-# Stan projektu – Uszczelki 1.0
+# Stan projektu – Uszczelki 1.1
+
+## Poprawka 1.1 (29.12.2026)
+
+Panel ustawień otwiera się w czytelnym rozmiarze po prawej stronie; nie zmienia położenia pozostałych paneli. Test układu doków wykonano w Qt poza FreeCAD; pełna weryfikacja FreeCAD 1.1 pozostaje do wykonania. Silnik geometryczny bez zmian.
 
 Stan na 2026-12-27.
 

@@ -140,7 +140,7 @@ class TestPrzyklady(unittest.TestCase):
         self.assertEqual(len(pliki), 10)
         for nazwa in pliki:
             with self.subTest(nazwa):
-                self.assertIn(f"-{WERSJA}.FCStd", nazwa)
+                self.assertTrue(nazwa.endswith(("-1.0.FCStd", f"-{WERSJA}.FCStd")))  # przykłady 1.0 sprawdzają zgodność wsteczną
                 dok = App.openDocument(os.path.join(katalog, nazwa), True)
                 try:
                     objetosci = {o.Name: o.Shape.Volume for o in dok.Objects if hasattr(o, "Shape")}

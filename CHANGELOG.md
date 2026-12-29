@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 1.1 — 29.12.2026
+
+Panel ustawień otwiera się w czytelnym rozmiarze po prawej stronie; nie zmienia położenia pozostałych paneli.
+
 ## 1.0 – 2026-12-27
 
 Pełne przejście z 0.1.0 na 1.0, bo dodatek działa inaczej: obiekty są parametryczne, a stare bryły nie.

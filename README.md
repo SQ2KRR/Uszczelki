@@ -1,10 +1,12 @@
-# Uszczelki 1.0
+# Uszczelki 1.1
+
+**Nowość 1.1:** Panel ustawień otwiera się w czytelnym rozmiarze po prawej stronie; nie zmienia położenia pozostałych paneli.
 
 Dodatek do FreeCAD 1.1 i nowszych. Projektuje uszczelki z TPU i TPE do druku FDM: 25 przekrojów, uszczelki płaskie, przepusty, membrany i mieszki, razem z rowkami, obliczeniami, próbkami i ustawieniami druku. Działa bez internetu.
 
 **Uszczelka z drukarki nie zastępuje fabrycznej.** Nie nadaje się do gazu, LPG, hydrauliki wysokociśnieniowej, hamulców, urządzeń medycznych ani innych zastosowań, w których przeciek zagraża ludziom.
 
-**[Pobierz paczkę instalacyjną z GitHub Releases](https://github.com/SQ2KRR/Uszczelki/releases/latest)**
+**[Pobierz paczkę instalacyjną z GitHub Releases](https://github.com/SQ2KRR/Uszczelki/releases/tag/v1.1)**
 
 ## Instalacja
 

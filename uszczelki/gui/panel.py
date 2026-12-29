@@ -16,6 +16,7 @@ from ..uklad import OKRAG
 from ..widocznosc import ukryte
 from ..zastosowania import ZASTOSOWANIA
 from . import styl
+from .uklad_okna import pokaz_czytelnie
 from .kontrolki import Lista, Podglad, Pole, Sekcja, etykieta, przycisk, rzad
 from .panel_modelu import DzialaniaModelu
 from .panel_plikow import DzialaniaPlikow
@@ -511,13 +512,12 @@ _obserwator = None
 def pokaz_panel():
     global _panel, _obserwator
     okno = Gui.getMainWindow()
-    if _panel is None:
+    pierwszy = _panel is None
+    if pierwszy:
         _panel = PanelUszczelek(okno)
-        okno.addDockWidget(QtCore.Qt.DockWidgetArea.RightDockWidgetArea, _panel)
         _obserwator = _Obserwator()
         Gui.Selection.addObserver(_obserwator)
-    _panel.show()
-    _panel.raise_()
+    pokaz_czytelnie(okno, _panel, pierwszy)
     return _panel
 
 
