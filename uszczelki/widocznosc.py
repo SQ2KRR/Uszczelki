@@ -6,7 +6,7 @@ Reguły są osobno od panelu, żeby dało się je sprawdzić bez okna.
 from . import obliczenia as obl
 from . import plaskie_opis as plaskie
 from . import technologia as tech
-from .uklad import OKRAG, Z_MODELU
+from .uklad import ODCINEK, OKRAG, Z_MODELU
 
 
 def ukryte(d, ma_komory=False):
@@ -18,7 +18,7 @@ def _ksztalt(d):
     ksztalt = d.get("ksztalt_drogi")
     if ksztalt is None:
         return set()
-    potrzebne = {OKRAG: {"wymiar_nadrzedny", "srednica"}, Z_MODELU: {"odsuniecie_konturu", "promien_konturu"},
+    potrzebne = {OKRAG: {"wymiar_nadrzedny", "srednica"}, ODCINEK: {"dlugosc_konturu"}, Z_MODELU: {"odsuniecie_konturu", "promien_konturu"},
                  "prostokąt": {"dlugosc_konturu", "szerokosc_konturu", "promien_konturu"},
                  "wielokąt": {"dlugosc_konturu", "promien_konturu", "liczba_bokow"}}.get(ksztalt, {"dlugosc_konturu", "szerokosc_konturu"})
     if ksztalt == OKRAG and d.get("zabudowa") in (obl.W_WALKU, obl.W_OTWORZE):

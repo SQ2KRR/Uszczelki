@@ -11,7 +11,7 @@ import Part
 
 from .bryly import pierscien, przesunieta, sprawdzona, wzdluz_sciezki
 from .kontur import BladGeometrii, Przekroj, Przeksztalcenie, przesuniecie, zaokraglona_lamana
-from .kontury import odsun
+from .kontury import odsun, pas
 from .obliczenia import OSIOWA, W_OTWORZE, W_WALKU, dlugosc_fazy
 from .parametry import KAT, Parametr, tak_nie, wybor
 from .uklad import DO_SRODKA, NA_ZEWNATRZ, ustaw_przekroj
@@ -166,7 +166,7 @@ def _pokaz_labiryntu(projekt, sciezka):
 def _obrys_pokazu(projekt, sciezka, zapas):
     if sciezka is None:
         sciezka = Part.Wire(Part.makeCircle(projekt.promien + sum(projekt.przekroj.zakres()[:2]) / 2))
-    return Part.Face(odsun(sciezka, zapas))
+    return pas(sciezka, zapas)
 
 
 def _pokaz_czolowy(projekt, w, sciezka):

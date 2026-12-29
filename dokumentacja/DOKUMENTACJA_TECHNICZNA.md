@@ -7,7 +7,11 @@ uszczelki_api.py        interfejs dla innych dodatków
 uszczelki/
   parametry.py          jedna definicja parametru: właściwość, pole, podpowiedź, zakres
   kontur.py             geometria 2D: odcinki, łuki, pole, momenty, samoprzecięcie, grubość
-  przekroje.py          25 przekrojów
+  przekroje.py          26 przekrojów
+  elementy_przekroju.py części wspólne: gabaryt, wielokąt, warga, komora
+  warga_osiowa.py       warga pod czapkę: kształt, ugięcie, docisk
+  nakladki.py           nakładki na krawędź blachy
+  dobor.py              od pomiarów do rodzaju i parametrów uszczelki
   uklad.py              kierunki przekroju i kształty linii
   obliczenia.py         zgniot, rowek, siła, masa; słownik WZORY ze źródłami
   wywijanie.py          model geometryczny wywijania
@@ -25,7 +29,7 @@ uszczelki/
 dane/materialy/         profile wbudowane
 ```
 
-Moduły od `parametry.py` do `projekt.py` oraz rysunki nie importują FreeCAD. Dzięki temu geometria i obliczenia mają szybkie testy w zwykłym Pythonie.
+Moduły od `parametry.py` do `projekt.py`, `dobor.py` oraz rysunki nie importują FreeCAD. Dzięki temu geometria i obliczenia mają szybkie testy w zwykłym Pythonie.
 
 ## Geometria
 
@@ -34,7 +38,7 @@ Moduły od `parametry.py` do `projekt.py` oraz rysunki nie importują FreeCAD. D
 - Pierścienie powstają przez obrót ściany (`revolve`), a uszczelki po konturze przez `BRepOffsetAPI_MakePipeShell` ze stałą binormalną. Komory odejmuje się na końcu.
 - Zaokrąglenie narożnika ścieżki musi być większe od połowy szerokości przekroju. Program sprawdza to przed budową bryły.
 
-Zgodność objętości z regułą Pappusa–Guldina: różnica poniżej 10⁻⁷ dla 25 przekrojów w czterech kierunkach.
+Zgodność objętości z regułą Pappusa–Guldina: różnica poniżej 10⁻⁷ dla 26 przekrojów w czterech kierunkach.
 
 ## Obiekty dokumentu
 
@@ -42,7 +46,7 @@ Zgodność objętości z regułą Pappusa–Guldina: różnica poniżej 10⁻⁷
 |---|---|
 | `UszczelkaProfilowa` | przekrój, linia, zabudowa, druk, model źródłowy |
 | `UszczelkaPlaska` | obrys, otwory, linie wypukłe |
-| `UszczelnienieSpecjalne` | przepust, membrana, mieszek |
+| `UszczelnienieSpecjalne` | przepust, przepust do przycięcia, zaślepka, membrana, mieszek |
 | `Rowek` | narzędzie rowka albo gniazdo przepustu |
 | `CzescWspolpracujaca` | wycinek części do obejrzenia złożenia |
 | `KopiaPostaci` | ta sama uszczelka przed wywinięciem albo po nim |
@@ -51,6 +55,27 @@ Zgodność objętości z regułą Pappusa–Guldina: różnica poniżej 10⁻⁷
 Wymiary są we właściwościach FreeCAD, więc działają wyrażenia i arkusze. Klasy nie trzymają własnego stanu. `onDocumentRestored` dodaje właściwości, których nie znała starsza wersja. Dokument otwarty bez dodatku zachowa bryły, ale nie przeliczy ich.
 
 Wycięcie rowka to `Part::Cut`. Oryginał pozostaje w dokumencie.
+
+## Warga pod czapkę
+
+Zwykła warga stoi prostopadle do podstawy. W rowku 2,3 mm miałaby długość około 1 mm, a w położeniu roboczym wisiałaby w powietrzu. Warga osiowa leży wzdłuż osi pierścienia, więc ma prawie całą szerokość rowka i rośnie ze stołu z pochyleniem około 20°.
+
+Ugięcie liczy się jak dla wspornika o szerokości 1 mm:
+
+`F/L = E/(1 − ν²)·t³·y/(4·l³) + 0,24·E·t·l·y/R²`
+
+Pierwszy człon to zginanie, drugi ściskanie wargi na obwodzie; liczy się dopiero przy małych średnicach. Test porównuje wzór z całką energii odkształcenia. Model zakłada małe ugięcia i materiał liniowy, więc daje rząd wielkości, a nie pomiar.
+
+Przykład: rowek 58,4 / 61,3 / 62 mm, szerokość 2,3 mm, TPU 95A HF (E = 9,8 MPa):
+
+| Pierścień | Docisk na obwodzie |
+|---|---|
+| O-ring drukowany, sznur 2,05 mm | około 180 N |
+| warga 0,45 mm, ugięcie 0,38 mm | około 5 N |
+
+### Ścieżki
+
+PrusaSlicer 2.7.2 z konfiguracją z dodatku (dysza 0,4, warstwa 0,15, Arachne): każda z 46 ścieżek jest pełną pętlą, warga to jedna pętla o szerokości 0,45 mm w każdej warstwie, a szczelina pod wargą jest otwarta od 0,6 mm. W Bambu Studio tego przekroju nie krojono.
 
 ## Wywijanie
 

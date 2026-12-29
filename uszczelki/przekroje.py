@@ -10,13 +10,15 @@ Aby dodać rodzaj: napisz funkcję przekroju i dopisz wpis w `PRZEKROJE`.
 import math
 from dataclasses import dataclass, field
 
+from . import nakladki, warga_osiowa
+from .elementy_przekroju import UWAGA_PROMIEN, kropla, warga_ukosna, wymiary_obrysu, z_wielokata
 from .kontur import (BladGeometrii, Kontur, Luk, Odcinek, Przekroj, Przeksztalcenie, Wymiar, elipsa, gruba_lamana,
                      luk_przez_punkty, okrag, przesuniecie, skalowanie, zaokraglona_lamana)
+from .obliczenia import W_WALKU
 from .parametry import KAT, LICZBA, PROCENT, Parametr, tak_nie, wartosci, wybor
 
 KIERUNKI_WARG = ("w prawo", "w lewo", "rozbieżne", "zbieżne", "naprzemienne")
 KSZTALTY_KOMORY = ("kropla (bez podpór)", "zgodna ze ścianką", "okrągła")
-UWAGA_PROMIEN = "Promień zaokrąglenia nie mieści się w przekroju – użyto największego możliwego."
 
 
 @dataclass(frozen=True)
@@ -30,6 +32,10 @@ class RodzajPrzekroju:
     stale: dict = field(default_factory=dict)
     strona_robocza: str = "góra przekroju"
     bezstykowy: bool = False
+    warga_osiowa: bool = False
+    # Zabudowa, dla której przekrój powstał. Zastępuje domyślne wartości
+    # wspólnych parametrów, ale nigdy tego, co wpisał użytkownik.
+    poczatkowe: dict = field(default_factory=dict)
 
     def buduj(self, podane=None):
         w = wartosci(self.parametry, podane)
@@ -39,19 +45,6 @@ class RodzajPrzekroju:
 
 
 # --- Elementy wspólne --------------------------------------------------------
-
-def _wymiary_obrysu(przekroj, opis_b="B", opis_h="H"):
-    u0, u1, v0, v1 = przekroj.zakres()
-    return [Wymiar((u0, v0), (u1, v0), opis_b, "poziomy", -1),
-            Wymiar((u0, v0), (u0, v1), opis_h, "pionowy", -1)]
-
-
-def _z_wielokata(punkty, komory=(), wymiary=None, opisy=("B", "H")):
-    obrys, zmniejszono = zaokraglona_lamana(punkty)
-    p = Przekroj(obrys, list(komory), uwagi=[UWAGA_PROMIEN] if zmniejszono else [])
-    p.wymiary = _wymiary_obrysu(p, *opisy) + list(wymiary or [])
-    return p
-
 
 def _dopasuj_do_gabarytu(buduj, szerokosc, wysokosc):
     """Koryguje wymiary osi tak, by gotowy kształt miał dokładnie zadany gabaryt.
@@ -93,13 +86,13 @@ def o_ring(w):
     s = w.srednica_przekroju / 2
     p.wymiary = [Wymiar((-s, s - w.splaszczenie), (s, s - w.splaszczenie), "d₂", "poziomy", -1.6)]
     if w.splaszczenie > 0:
-        p.wymiary += _wymiary_obrysu(p)[1:]
+        p.wymiary += wymiary_obrysu(p)[1:]
     return p
 
 
 def eliptyczny(w):
     p = Przekroj(_obly(w.szerokosc, w.wysokosc, w.splaszczenie))
-    p.wymiary = _wymiary_obrysu(p)
+    p.wymiary = wymiary_obrysu(p)
     return p
 
 
@@ -108,11 +101,11 @@ def _prostokat_punkty(b, h, r, v0=0.0):
 
 
 def kwadratowy(w):
-    return _z_wielokata(_prostokat_punkty(w.bok, w.bok, w.promien), opisy=("a", "a"))
+    return z_wielokata(_prostokat_punkty(w.bok, w.bok, w.promien), opisy=("a", "a"))
 
 
 def prostokatny(w):
-    return _z_wielokata(_prostokat_punkty(w.szerokosc, w.wysokosc, w.promien))
+    return z_wielokata(_prostokat_punkty(w.szerokosc, w.wysokosc, w.promien))
 
 
 def _kontur_d(b, h, scianka):
@@ -124,7 +117,7 @@ def _kontur_d(b, h, scianka):
 
 def profil_d(w):
     p = Przekroj(_kontur_d(w.szerokosc, w.wysokosc, w.wysokosc_scianki))
-    p.wymiary = _wymiary_obrysu(p)
+    p.wymiary = wymiary_obrysu(p)
     if w.wysokosc_scianki > 0:
         p.wymiary.append(Wymiar((w.szerokosc / 2, 0), (w.szerokosc / 2, w.wysokosc_scianki), "h₀", "pionowy", 1))
     return p
@@ -133,13 +126,13 @@ def profil_d(w):
 def profil_d_odwrocony(w):
     p = profil_d(w)
     odbite = p.przeksztalc(skalowanie(1, -1)).przeksztalc(przesuniecie(0, w.wysokosc))
-    odbite.wymiary = _wymiary_obrysu(odbite)
+    odbite.wymiary = wymiary_obrysu(odbite)
     return odbite
 
 
 def polokragly(w):
     p = Przekroj(_kontur_d(w.szerokosc, w.szerokosc / 2, 0.0))
-    p.wymiary = _wymiary_obrysu(p)
+    p.wymiary = wymiary_obrysu(p)
     return p
 
 
@@ -155,7 +148,7 @@ def _wielokat_w_gabarycie(w, punkty):
 
     p = Przekroj(_dopasuj_do_gabarytu(buduj, w.szerokosc, w.wysokosc),
                  uwagi=[UWAGA_PROMIEN] if zmniejszono[-1] else [])
-    p.wymiary = _wymiary_obrysu(p)
+    p.wymiary = wymiary_obrysu(p)
     return p
 
 
@@ -179,7 +172,7 @@ def soczewkowy(w):
     dol = luk_przez_punkty((-b / 2, v0), (0.0, 0.0), (b / 2, v0))
     gora = luk_przez_punkty((b / 2, v1), (0.0, h), (-b / 2, v1))
     p = Przekroj(Kontur([dol, Odcinek((b / 2, v0), (b / 2, v1)), gora, Odcinek((-b / 2, v1), (-b / 2, v0))]))
-    p.wymiary = _wymiary_obrysu(p) + [Wymiar((b / 2, v0), (b / 2, v1), "k", "pionowy", 1)]
+    p.wymiary = wymiary_obrysu(p) + [Wymiar((b / 2, v0), (b / 2, v1), "k", "pionowy", 1)]
     return p
 
 
@@ -223,7 +216,7 @@ def x_ring(w):
         segmenty.append(wklesly)
         segmenty.append(_luk_platka(platek, r, wklesly.punkt(1), nastepny.punkt(0)))
     p = Przekroj(Kontur(segmenty).przeksztalc(przesuniecie(0, h / 2)))
-    p.wymiary = _wymiary_obrysu(p) + [Wymiar((b / 2, h / 2), (b / 2 - g, h / 2), "g", "poziomy", 0.0)]
+    p.wymiary = wymiary_obrysu(p) + [Wymiar((b / 2, h / 2), (b / 2 - g, h / 2), "g", "poziomy", 0.0)]
     return p
 
 
@@ -258,18 +251,6 @@ def _osie_warg(w, katy):
     return [(i - (len(katy) - 1) / 2) * rozstaw for i in range(len(katy))]
 
 
-def _warga(os, kat, podstawa, czubek, nasada, koniec, przejscie):
-    """Wierzchołki wargi od prawej strony nasady do lewej (kierunek obiegu)."""
-    d, n = (math.sin(kat), math.cos(kat)), (math.cos(kat), -math.sin(kat))
-    pol = nasada / (2 * math.cos(kat))
-    s = (os + (czubek - koniec / 2 - podstawa) * math.tan(kat), czubek - koniec / 2)
-    # 0,49 zamiast 0,5: zostaje krótki odcinek między łukami czubka,
-    # którego potrzebuje Open CASCADE przy obrocie.
-    r, k = koniec * 0.49, koniec / 2
-    return [(os + pol, podstawa, przejscie), (s[0] + (d[0] + n[0]) * k, s[1] + (d[1] + n[1]) * k, r),
-            (s[0] + (d[0] - n[0]) * k, s[1] + (d[1] - n[1]) * k, r), (os - pol, podstawa, przejscie)]
-
-
 def wargowy(w):
     katy = [math.radians(k) for k in _katy_warg(w.kierunek_warg, w.liczba_warg, w.kat_wargi)]
     if w.wysokosc - w.grubosc_podstawy < w.grubosc_wargi:
@@ -280,7 +261,7 @@ def wargowy(w):
     def buduj(czubek):
         punkty = [(-b / 2, 0, w.promien_podstawy), (b / 2, 0, w.promien_podstawy), (b / 2, w.grubosc_podstawy, 0)]
         for os, kat in reversed(list(zip(osie, katy))):
-            punkty += _warga(os, kat, w.grubosc_podstawy, czubek, w.grubosc_wargi, koniec, w.promien_przejscia)
+            punkty += warga_ukosna(os, kat, w.grubosc_podstawy, czubek, w.grubosc_wargi, koniec, w.promien_przejscia)
         kontur, mniejsze = zaokraglona_lamana(punkty + [(-b / 2, w.grubosc_podstawy, 0)])
         zmniejszono.append(mniejsze)
         return kontur
@@ -323,7 +304,7 @@ def _profil_lamany(w, os):
 
     p = Przekroj(_dopasuj_do_gabarytu(buduj, w.szerokosc, w.wysokosc),
                  uwagi=[UWAGA_PROMIEN] if zmniejszono[-1] else [])
-    p.wymiary = _wymiary_obrysu(p)
+    p.wymiary = wymiary_obrysu(p)
     return p
 
 
@@ -346,20 +327,6 @@ def profil_w(w):
 
 # --- Przekroje komorowe ------------------------------------------------------
 
-def _kropla(srodek, r):
-    """Koło z dachem 45°: górna część komory drukuje się bez podpór."""
-    k = math.pi / 4
-    luk = Luk(srodek, (r, 0.0), (0.0, r), math.pi - k, 2 * math.pi + k)
-    szczyt = (srodek[0], srodek[1] + r * math.sqrt(2))
-    return Kontur([luk, Odcinek(luk.punkt(1), szczyt), Odcinek(szczyt, luk.punkt(0))])
-
-
-def _kropla_w_kole(srodek, r):
-    """Największa kropla w kole: dno i szczyt dotykają koła o promieniu r."""
-    rk = 2 * r / (1 + math.sqrt(2))
-    return _kropla((srodek[0], srodek[1] - (r - rk)), rk)
-
-
 def _komora_w_obrysie(w, b, h):
     """Największa komora wybranego kształtu z zachowaną grubością ścianek."""
     dol, bok = w.grubosc_dna, w.grubosc_scianki
@@ -375,7 +342,7 @@ def _komora_w_obrysie(w, b, h):
         r = min(wolne_b, wolne_h) / 2
         return okrag((0.0, dol + r), r)
     r = min(wolne_b / 2, wolne_h / (1 + math.sqrt(2)))
-    return _kropla((0.0, dol + r), r)
+    return kropla((0.0, dol + r), r)
 
 
 def komorowy(w):
@@ -383,9 +350,9 @@ def komorowy(w):
     komora = _komora_w_obrysie(w, b, h)
     if w.obrys == "D":
         p = Przekroj(_kontur_d(b, h, w.wysokosc_scianki), [komora])
-        p.wymiary = _wymiary_obrysu(p)
+        p.wymiary = wymiary_obrysu(p)
     else:
-        p = _z_wielokata(_prostokat_punkty(b, h, w.promien), [komora])
+        p = z_wielokata(_prostokat_punkty(b, h, w.promien), [komora])
     dol = komora.zakres()[2]
     p.wymiary.append(Wymiar((0, 0), (0, dol), "s₀", "pionowy", 0))
     return p
@@ -401,7 +368,7 @@ def wielokomorowy(w):
     for i in range(n):
         u = -b / 2 + s + szer / 2 + i * (szer + w.grubosc_zebra)
         komory.append(_komora_z_dachem(u, s, szer, wys, w.dach_komory))
-    p = _z_wielokata(_prostokat_punkty(b, h, w.promien), komory)
+    p = z_wielokata(_prostokat_punkty(b, h, w.promien), komory)
     p.wymiary.append(Wymiar((b / 2 - s, h / 2), (b / 2, h / 2), "s", "poziomy", 0))
     return p
 
@@ -428,7 +395,7 @@ def z_przetloczeniami(w):
     boki = [Odcinek((-b / 2, 0.0), (b / 2, 0.0)), Odcinek((b / 2, 0.0), (b / 2, g))]
     kontur = Kontur(_polacz(boki + gora + [Odcinek((-b / 2, g), (-b / 2, 0.0))]))
     p = Przekroj(kontur)
-    p.wymiary = _wymiary_obrysu(p) + [Wymiar((b / 2, 0), (b / 2, g), "g", "pionowy", 1)]
+    p.wymiary = wymiary_obrysu(p) + [Wymiar((b / 2, 0), (b / 2, g), "g", "pionowy", 1)]
     return p
 
 
@@ -460,7 +427,7 @@ def z_ogranicznikiem(w):
                 _kopula(garb, g, h), Odcinek((-x, g), (-x, wys_barku)),
                 Odcinek((-x, wys_barku), (-b / 2, wys_barku)), Odcinek((-b / 2, wys_barku), (-b / 2, 0.0))]
     p = Przekroj(Kontur(_polacz(segmenty)))
-    p.wymiary = _wymiary_obrysu(p) + [Wymiar((b / 2, 0), (b / 2, wys_barku), "hₒ", "pionowy", 1)]
+    p.wymiary = wymiary_obrysu(p) + [Wymiar((b / 2, 0), (b / 2, wys_barku), "hₒ", "pionowy", 1)]
     return p
 
 
@@ -474,56 +441,9 @@ def labiryntowy(w):
         u = (i - (n - 1) / 2) * podzialka
         punkty += [(u + t / 2, g, w.promien_przejscia), (u + t / 2, h, 0),
                    (u - t / 2, h, 0), (u - t / 2, g, w.promien_przejscia)]
-    p = _z_wielokata(punkty + [(-b / 2, g, 0)])
+    p = z_wielokata(punkty + [(-b / 2, g, 0)])
     p.wymiary.append(Wymiar((-podzialka * (n - 1) / 2, h), (-podzialka * (n - 1) / 2 + podzialka, h), "p", "poziomy", 1))
     return p
-
-
-def krawedziowy(w):
-    """Profil zaciskany na krawędzi ścianki, z wewnętrznymi zadziorami."""
-    g, l, s = w.grubosc_krawedzi_panelu, w.glebokosc_osadzenia, w.grubosc_scianki
-    prawa = [(g / 2 + s, 0, s * 0.3), (g / 2 + s, l + s, s * 0.6)]
-    zadziory = _zadziory(g / 2, l, w.liczba_zadziorow, w.dlugosc_zadzioru)
-    wnetrze = [(-x, y, r) for x, y, r in zadziory] + [(-g / 2, l, 0.2), (g / 2, l, 0.2)]
-    wnetrze += [(x, y, r) for x, y, r in reversed(zadziory)]
-    punkty = [(-g / 2 - s, 0, s * 0.3), (-g / 2, 0, s * 0.3)] + wnetrze + [(g / 2, 0, s * 0.3)] + prawa
-    punkty.append((-g / 2 - s, l + s, s * 0.6))
-    if not w.srednica_garbu:
-        p = _z_wielokata(punkty)
-    else:
-        p = _z_garbem_rurowym(punkty, l + s, w.srednica_garbu / 2, w.grubosc_garbu, g / 2 + s)
-    p.wymiary.append(Wymiar((-g / 2, 0), (g / 2, 0), "g", "poziomy", -2))
-    return p
-
-
-def _zadziory(polowa, glebokosc, n, dlugosc):
-    wynik = []
-    for i in range(n):
-        v = glebokosc * (i + 0.6) / (n + 0.4)
-        wynik += [(polowa, v - dlugosc * 1.2, 0), (polowa - dlugosc, v, 0.1), (polowa, v + dlugosc * 0.4, 0)]
-    return wynik
-
-
-def _z_garbem_rurowym(punkty, v, r, scianka, polowa):
-    """Dokłada na górze pustą rurkę – miękką część dociskaną pokrywą."""
-    if r - scianka < 0.3:
-        raise BladGeometrii("Ścianka garbu jest za gruba – komora w środku by zanikła.")
-    e = min(r * 0.8, polowa * 0.85)
-    srodek = (0.0, v + math.sqrt(r * r - e * e))
-    kat = math.asin((srodek[1] - v) / r)
-    bez_gory = [q for q in punkty if q[1] < v - 1e-6]
-    prawa = [(polowa, v, 0.0), (e, v, 0.0)]
-    lewa = [(-e, v, 0.0), (-polowa, v, 0.0)]
-    baza, _ = zaokraglona_lamana(bez_gory + prawa + lewa)
-    garb = Luk(srodek, (r, 0.0), (0.0, r), -kat, math.pi + kat)
-    segmenty = [garb if _laczy(s, (e, v), (-e, v)) else s for s in baza.segmenty]
-    p = Przekroj(Kontur(segmenty), [_kropla_w_kole(srodek, r - scianka)])
-    p.wymiary = _wymiary_obrysu(p)
-    return p
-
-
-def _laczy(s, p, q):
-    return math.dist(s.punkt(0), p) < 1e-6 and math.dist(s.punkt(1), q) < 1e-6
 
 
 def wciskany(w):
@@ -539,7 +459,7 @@ def wciskany(w):
     lustro = [Odcinek((-s.b[0], s.b[1]), (-s.a[0], s.a[1])) for s in reversed(boki)]
     spod = Odcinek((-a / 2, 0.0), (a / 2, 0.0))
     p = Przekroj(Kontur(_polacz([spod, *boki, _kopula(b, v, v + h), *lustro])))
-    p.wymiary = _wymiary_obrysu(p) + [Wymiar((b / 2, 0), (b / 2, v), "l", "pionowy", 1)]
+    p.wymiary = wymiary_obrysu(p) + [Wymiar((b / 2, 0), (b / 2, v), "l", "pionowy", 1)]
     return p
 
 
@@ -669,6 +589,9 @@ PRZEKROJE = (
                     (_szer(14.0), _wys(5.0), _SCIANKA_V, _STOPKA, _PROMIEN_V,
                      Parametr("wysokosc_srodka", "Wysokość środka", 85.0, "Wysokość środkowego grzbietu względem ramion.",
                               20, 100, PROCENT)), profil_w, {}, "końce ramion i grzbiet"),
+    RodzajPrzekroju("wargowy_osiowy", "Warga pod czapkę", WARGOWE, "Pierścień w rowku z cienką wargą leżącą wzdłuż osi. Miękko uszczelnia "
+                    "nasuwaną czapkę, osłonę anteny albo rurę; mieści się już w rowku 1,7 mm.", warga_osiowa.PARAMETRY, warga_osiowa.przekroj,
+                    {}, "czubek wargi", warga_osiowa=True, poczatkowe={"zabudowa": W_WALKU, "naciag": 1.5}),
     RodzajPrzekroju("komorowy", "Komorowy", KOMOROWE, "Jedna komora: duże ugięcie przy małym docisku.",
                     (_szer(6.0), _wys(6.0), *_KOMORA), komorowy),
     RodzajPrzekroju("wielokomorowy", "Wielokomorowy", KOMOROWE, "Kilka komór obok siebie, rozdzielonych żebrami.",
@@ -691,17 +614,8 @@ PRZEKROJE = (
                      Parametr("szerokosc_barku", "Szerokość barku", 1.8, "Szerokość każdego z dwóch ograniczników.", 0.4, 50),
                      Parametr("grubosc_podstawy", "Grubość podstawy", 1.2, "Grubość dna między garbem i barkami.", 0.4, 50, symbol="g")),
                     z_ogranicznikiem, {}, "garb"),
-    RodzajPrzekroju("krawedziowy", "Nakładka na krawędź", SZCZEGOLNE, "Zaciska się na krawędzi ścianki. Z garbem rurowym "
-                    "uszczelnia pokrywę lub drzwiczki.",
-                    (Parametr("grubosc_krawedzi_panelu", "Grubość ścianki obudowy", 2.0, "Grubość krawędzi, na którą wchodzi profil.",
-                              0.4, 30, symbol="g"),
-                     Parametr("glebokosc_osadzenia", "Głębokość osadzenia", 7.0, "Jak głęboko krawędź wchodzi w profil.", 1, 60, symbol="l"),
-                     Parametr("grubosc_scianki", "Grubość ścianki profilu", 1.6, "Grubość ramion obejmujących krawędź.", 0.4, 20, symbol="s"),
-                     Parametr("liczba_zadziorow", "Liczba zadziorów", 2, "Zadziory na każdym ramieniu.", 0, 8, LICZBA),
-                     Parametr("dlugosc_zadzioru", "Długość zadzioru", 0.6, "O ile zadzior wystaje do szczeliny.", 0.1, 5),
-                     Parametr("srednica_garbu", "Średnica garbu", 6.0, "Zewnętrzna średnica pustej rurki na górze. Zero ją usuwa.", 0, 60),
-                     Parametr("grubosc_garbu", "Grubość ścianki garbu", 1.0, "Grubość ścianki pustej rurki.", 0.2, 10)),
-                    krawedziowy, {}, "garb rurowy"),
+    RodzajPrzekroju("krawedziowy", "Nakładka na krawędź", SZCZEGOLNE, "Zaciska się na krawędzi blachy lub ścianki. Garb albo warga "
+                    "uszczelnia pokrywę lub drzwiczki.", nakladki.PARAMETRY, nakladki.nakladka, {}, "garb albo warga"),
     RodzajPrzekroju("wciskany", "Wciskany w rowek", SZCZEGOLNE, "Trzpień z zadziorami trzyma się rowka, np. w pokrywie "
                     "zatrzaskowej.",
                     (_szer(5.0, "Szerokość główki uszczelniającej."),
@@ -725,6 +639,11 @@ PRZEKROJE = (
 
 _WEDLUG_KODU = {r.kod: r for r in PRZEKROJE}
 KOD_WLASNEGO = "wlasny"
+
+
+def poczatkowe(kod):
+    """Wspólne parametry, od których zaczyna nowa uszczelka tego rodzaju."""
+    return dict(_WEDLUG_KODU[kod].poczatkowe) if kod in _WEDLUG_KODU else {}
 
 
 def rodzaj(kod):

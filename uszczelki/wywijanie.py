@@ -19,6 +19,7 @@ from dataclasses import dataclass, field
 
 from .kontur import BladGeometrii, obrot, przesuniecie
 from .uwagi import informacja, liczba, ostrzezenie
+from .warga_osiowa import dlugosc_wargi
 
 DO_WALKA = "podstawa na wałek"
 DO_OTWORU = "podstawa do otworu"
@@ -158,5 +159,7 @@ def najdluzsza_warga(w):
     """(grubość, długość, wysokość nasady) wargi albo None."""
     if not hasattr(w, "grubosc_wargi"):
         return None
+    if hasattr(w, "uklad_warg"):
+        return w.grubosc_wargi, dlugosc_wargi(w), w.grubosc_podstawy
     dlugosc = (w.wysokosc - w.grubosc_podstawy) / math.cos(math.radians(w.kat_wargi))
     return min(w.grubosc_wargi, w.grubosc_konca), dlugosc, w.grubosc_podstawy

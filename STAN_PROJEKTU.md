@@ -1,10 +1,6 @@
-# Stan projektu – Uszczelki 1.1
+# Stan projektu – Uszczelki 2.0
 
-## Poprawka 1.1 (29.12.2026)
-
-Panel ustawień otwiera się w czytelnym rozmiarze po prawej stronie; nie zmienia położenia pozostałych paneli. Test układu doków wykonano w Qt poza FreeCAD; pełna weryfikacja FreeCAD 1.1 pozostaje do wykonania. Silnik geometryczny bez zmian.
-
-Stan na 2026-12-27.
+Stan na 2026-12-29.
 
 - **Test** – sprawdza to test automatyczny.
 - **Okno** – działanie sprawdzone w uruchomionym FreeCAD 1.1.3 i 26.3 (Linux, wirtualny ekran).
@@ -12,9 +8,12 @@ Stan na 2026-12-27.
 
 | Funkcja | Test | Okno | Próba |
 |---|---|---|---|
-| 25 przekrojów, pierścienie i kontury | tak | tak | wymiary po druku |
+| Dobór z pomiarów (5 przypadków) | tak | tak | pasowanie |
+| Warga pod czapkę: kształt, ugięcie, docisk | tak | tak | **tak** – siła nasuwania i szczelność |
+| Nakładki na krawędź blachy, taśma prosta | tak | tak | trzymanie na blasze |
+| 26 przekrojów, pierścienie i kontury | tak | tak | wymiary po druku |
 | Uszczelki płaskie, otwory, linie wypukłe | tak | tak | docisk |
-| Przepust, membrana, mieszek | tak | tak | montaż, trwałość fałd |
+| Przepust, przepust do przycięcia, zaślepka, membrana, mieszek | tak | tak | montaż, trwałość fałd |
 | Obiekty parametryczne, zapis i odczyt, wyrażenia | tak | tak | – |
 | Dopasowanie do ściany, krawędzi, szkicu, wałka, otworu, rowka | tak | tak | – |
 | Rowki, wycięcie bez niszczenia oryginału, gniazdo przepustu | tak | tak | luzy drukarki |
@@ -34,22 +33,24 @@ Stan na 2026-12-27.
 | Własne przekroje: szkic, DXF, SVG, biblioteka | tak | tak | – |
 | API | tak | – | – |
 
-## Wyniki testów
+## Wyniki testów wersji 2.0
 
 | Środowisko | Uruchomione | Wynik | Pominięte |
 |---|---|---|---|
-| FreeCAD 1.1.3 z oknem (Linux) | 147 | wszystkie poprawne | 1 |
-| FreeCAD 26.3 z oknem (Linux) | 147 | wszystkie poprawne | 1 |
-| FreeCAD 26.3 bez okna | 128 | wszystkie poprawne | 20 (panel, kod Bambu Studio) |
-| Python bez FreeCAD, z kodem źródłowym Bambu Studio | 63 | wszystkie poprawne | 85 (bryły, dokumenty, panel) |
+| FreeCAD 1.1.3 z oknem (Linux) | 187 | wszystkie poprawne | 1 |
+| FreeCAD 26.3 z oknem (Linux) | 187 | wszystkie poprawne | 1 |
+| Python bez FreeCAD | 187 | wszystkie poprawne | 97 (bryły, dokumenty, panel, kod Bambu Studio) |
 
-Test pominięty w dwóch pierwszych wierszach porównuje nazwy ustawień z kodem źródłowym Bambu Studio. Przeszedł w ostatnim wierszu.
+Test pominięty w dwóch pierwszych wierszach porównuje nazwy ustawień z kodem źródłowym Bambu Studio. Przeszedł przy wersji 1.0, a nazwy się od tego czasu nie zmieniły.
+
+Krojenie w PrusaSlicerze 2.7.2 z konfiguracją z dodatku: warga pod czapkę (jedna, dwie, rozchylone), pięć nakładek na krawędź, trzy przepusty. Ścieżki wargi obejrzano warstwa po warstwie: same pełne pętle.
 
 ## Czego nie sprawdzono
 
 - Fizycznego wydruku, szczelności, siły, trwałości i odporności na temperaturę.
 - Windows, Flatpaka i AppImage. Kod używa ścieżek podanych przez FreeCAD, ale nie był tam uruchomiony.
-- Okna Bambu Studio i OrcaSlicera oraz wysłania zadania do drukarki.
+- Okna Bambu Studio i OrcaSlicera oraz wysłania zadania do drukarki. Nowych kształtów z wersji 2.0 nie krojono silnikiem Bambu Studio.
+- Pliku `przyklady/11_Oslona_anteny_warga-2.0.3mf` w Bambu Studio. Ustawienia drukarki i filamentu ma z przykładu 02, który tam krojono; zmienione są warstwa i liczba obrysów.
 - Bambu Handy. Nie wiadomo, czy zachowa ustawienia z projektu 3MF.
 
 ## Znane ograniczenia
@@ -62,11 +63,7 @@ Test pominięty w dwóch pierwszych wierszach porównuje nazwy ustawień z kodem
 
 ## Co dalej
 
-1. Wydrukować kalibrację wymiarów i jeden zestaw warg, wpisać wyniki do profilu materiału.
-2. Wydrukować pierścienie do wywijania i porównać z obliczonym naciągiem.
-3. Na podstawie wyników poprawić progi kontroli drukowalności.
+1. Wydrukować trzy pierścienie osłony anteny (przykład 11) i zapisać, który docisk pasuje.
+2. Wydrukować kalibrację wymiarów i jeden zestaw warg, wpisać wyniki do profilu materiału.
+3. Na podstawie wyników poprawić ugięcie wargi w `dobor.py` i progi kontroli drukowalności.
 4. Sprawdzić dodatek w Windows i we Flatpaku.
-
-## Odbiór publikacyjny 28.12.2026
-
-Python bez FreeCAD: 62 testów zaliczonych, 86 pominiętych, bez błędów. W środowisku odbiorczym był FreeCAD 1.0, dlatego nie powtarzano testów CAD/GUI wymagających co najmniej 1.1. Kod działania nie został zmieniony.

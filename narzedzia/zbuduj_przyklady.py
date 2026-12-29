@@ -1,4 +1,8 @@
-"""Buduje dziesięć przykładowych projektów w folderze `przyklady`.
+"""Buduje przykładowe projekty w folderze `przyklady`.
+
+Bez argumentów powstają wszystkie. Numery w zmiennej USZCZELKI_PRZYKLADY,
+np. „11 12”, budują tylko wybrane: starsze pliki zostają, bo testy
+sprawdzają na nich zgodność z poprzednimi wersjami.
 
 Uruchom w FreeCAD z oknem (Makro → Wykonaj), żeby pliki zapamiętały kolory
 i widoczność. Przykłady powstają z tych samych funkcji co w panelu, więc po
@@ -13,7 +17,7 @@ sys.path.insert(0, KATALOG)
 
 import FreeCAD as App  # noqa: E402
 import Part  # noqa: E402
-from uszczelki import WERSJA, kontury, obiekty, plaskie_opis, probki, wydruk, zalezne  # noqa: E402
+from uszczelki import WERSJA, dobor, kontury, obiekty, plaskie_opis, probki, wydruk, zalezne  # noqa: E402
 from uszczelki import obliczenia as obl  # noqa: E402
 from uszczelki import technologia as tech  # noqa: E402
 from uszczelki.projekt import DO_DRUKU, DO_WYWINIECIA, W_ZABUDOWIE  # noqa: E402
@@ -128,6 +132,22 @@ def probki_technologiczne(dok):
         y = wydruk.wstaw_zestaw(dok, nazwa, generator(druk), y)
 
 
+def oslona_anteny(dok):
+    """Miękka warga w rowku szyjki, pod nasuwaną osłonę Ø62."""
+    d = dobor.dobierz("czapka")
+    u = obiekty.utworz_profilowa(dok, d.kod, d.parametry, "Uszczelka osłony 62")
+    zalezne.utworz_zlozenie(u, zalezne.utworz_rowek(u))
+
+
+def krawedz_blachy(dok):
+    """Dwie taśmy na krawędź i osłona otworu z przewodem."""
+    for nr, dodatek in enumerate(("garb z boku", "bez dodatku")):
+        d = dobor.dobierz("blacha", {"dodatek_nakladki": dodatek})
+        obiekty.utworz_profilowa(dok, d.kod, d.parametry, f"Krawędź blachy – {dodatek}").Placement.Base = V(0, 20 * nr, 0)
+    d = dobor.dobierz("przewod", {"rodzaj_przepustu": dobor.STOPNIOWANY})
+    obiekty.utworz_specjalna(dok, d.kod, d.parametry).Placement.Base = V(0, -25, 0)
+
+
 PRZYKLADY = (
     ("01_O-ring_pokrywy_anteny", o_ring_pokrywy_anteny),
     ("02_Profil_D_drukowany_na_plasko", d_drukowana_na_plasko),
@@ -139,6 +159,8 @@ PRZYKLADY = (
     ("08_Komorowa", komorowa),
     ("09_Nieregularna_pokrywa", nieregularna_pokrywa),
     ("10_Probki_technologiczne", probki_technologiczne),
+    ("11_Oslona_anteny_warga", oslona_anteny),
+    ("12_Krawedz_blachy_i_przepust", krawedz_blachy),
 )
 
 
@@ -165,8 +187,10 @@ def _ustaw_widok(dok):
 
 def zbuduj_wszystkie(katalog=os.path.join(KATALOG, "przyklady")):
     os.makedirs(katalog, exist_ok=True)
+    wybrane = os.environ.get("USZCZELKI_PRZYKLADY", "").split()
     for nazwa, funkcja in PRZYKLADY:
-        zbuduj(nazwa, funkcja, katalog)
+        if not wybrane or nazwa[:2] in wybrane:
+            zbuduj(nazwa, funkcja, katalog)
 
 
 # --- Pliki do druku -------------------------------------------------------------

@@ -11,6 +11,21 @@ except ImportError:
     uszczelki_api = None  # ukryj funkcje uszczelek i działaj dalej
 ```
 
+## Uszczelka z samych pomiarów
+
+Najprostsza droga dla innego dodatku: podaj wymiary części, a dostaniesz rodzaj i parametry.
+
+```python
+import uszczelki_api
+
+dobor = uszczelki_api.dobierz("czapka", {
+    "dno_rowka": 58.4, "srednica_szyjki": 61.3, "srednica_czapki": 62.0, "szerokosc_rowka": 2.3})
+oslona = uszczelki_api.utworz(dokument, dobor["kod"], dobor["parametry"], "Uszczelka osłony")
+do_druku = uszczelki_api.bryla(dobor["kod"], dobor["parametry"], uszczelki_api.DO_DRUKU)
+```
+
+Przypadki: `czapka`, `otwor`, `pokrywa`, `blacha`, `przewod`. Nazwy, zakresy i opisy pomiarów zwraca `przypadki_doboru()`.
+
 ## Uszczelka z rowkiem na pokrywie
 
 ```python
@@ -56,6 +71,8 @@ obejma = uszczelki_api.utworz(dokument, "o_ring", {
 
 | Funkcja | Zwraca |
 |---|---|
+| `przypadki_doboru()` | `{kod: {nazwa, opis, pomiary}}` |
+| `dobierz(przypadek, pomiary, dysza)` | słownik `kod`, `parametry`, `opis` do użycia w pozostałych funkcjach |
 | `rodzaje()` | `{kod: nazwa}` wszystkich uszczelek |
 | `opis_parametrow(kod)` | listę słowników: nazwa, etykieta, wartość domyślna, zakres, jednostka, opcje, podpowiedź |
 | `oblicz(kod, parametry)` | słownik `wyniki`, `rowek`, `uwagi`; tylko uszczelki z przekrojem |

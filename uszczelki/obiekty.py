@@ -18,7 +18,7 @@ from .materialy import znajdz
 from .parametry import KAT, LICZBA, TAK_NIE, TEKST, WYBOR, Parametr, wartosci
 from .projekt import (DO_DRUKU, DO_WYWINIECIA, PARAMETRY_DROGI, PARAMETRY_DRUKU, PARAMETRY_ZABUDOWY, POSTACIE, ROBOCZA,
                       Projekt)
-from .przekroje import KOD_WLASNEGO, PRZEKROJE, rodzaj
+from .przekroje import KOD_WLASNEGO, PRZEKROJE, poczatkowe, rodzaj
 from .technologia import HYBRYDOWA, kontrola_druku, odwroc_do_druku
 from .uklad import W_GORE, ustaw_przekroj
 from .uwagi import liczba, ostrzezenie
@@ -53,11 +53,24 @@ def dodaj_wlasciwosci(obj, parametry, grupa):
     for p in parametry:
         nazwa = p.wlasciwosc()
         if nazwa in obj.PropertiesList:
+            if p.jednostka == WYBOR:
+                _odswiez_opcje(obj, nazwa, p.opcje)
             continue
         obj.addProperty(_typ(p), nazwa, grupa, f"{p.etykieta}. {p.podpowiedz}")
         if p.jednostka == WYBOR:
             setattr(obj, nazwa, list(p.opcje))
         setattr(obj, nazwa, p.domyslna)
+
+
+def _odswiez_opcje(obj, nazwa, opcje):
+    """Dokument pamięta listę z wersji, która go zapisała; bez tego nowe
+    kształty i rodzaje byłyby w nim niedostępne."""
+    if obj.getEnumerationsOfProperty(nazwa) == list(opcje):
+        return
+    obecna = getattr(obj, nazwa)
+    setattr(obj, nazwa, list(opcje))
+    if obecna in opcje:
+        setattr(obj, nazwa, obecna)
 
 
 def odczytaj(obj, parametry):
@@ -173,6 +186,7 @@ class UszczelkaProfilowa(Podstawa):
                             "Y wysokość, podstawa na dole.")
             obj.addProperty("App::PropertyString", "ZapisanyPrzekroj", G_PRZEKROJ, "Kontur własnego przekroju zapisany w dokumencie.")
             obj.setEditorMode("ZapisanyPrzekroj", 2)
+        _odswiez_opcje(obj, "Rodzaj", _KODY)
         dodaj_wlasciwosci(obj, PARAMETRY_DROGI, G_DROGA)
         dodaj_wlasciwosci(obj, PARAMETRY_ZABUDOWY, G_ZABUDOWA)
         dodaj_wlasciwosci(obj, PARAMETRY_DRUKU, G_DRUK)
@@ -338,9 +352,9 @@ def _ze_skurczem(obj):
 
 
 def przekroj_obiektu(obj):
-    """Przekrój decydujący o ustawieniach druku."""
+    """Przekrój decydujący o ustawieniach druku, tak jak leży na stole."""
     if rodzina(obj) == "profilowa":
-        return projekt_obiektu(obj).przekroj
+        return projekt_obiektu(obj).przekroj_na_stole(obj.Postac == DO_WYWINIECIA)
     if rodzina(obj) == "specjalna":
         return specjalne.RODZAJE[obj.Kod].przekroj(wartosci_specjalnej(obj))
     szerokosc = obj.SzerokoscPasa.Value or min(obj.Shape.BoundBox.XLength, obj.Shape.BoundBox.YLength)
@@ -364,10 +378,10 @@ def _ustaw_polozenie(obj):
 def _osadzenie(obj, znalezione):
     """Uszczelnienia specjalne stoją na swoim dole, a nie na środku źródła."""
     w = wartosci_specjalnej(obj)
-    if obj.Kod == "przepust" and isinstance(znalezione, dop.ObrysZModelu):
+    if obj.Kod in specjalne.W_SCIANCE and isinstance(znalezione, dop.ObrysZModelu):
         # Kontur leży na powierzchni ścianki: kołnierz zostaje nad nią, szyjka idzie w głąb.
         return App.Placement(App.Vector(0, 0, w.grubosc_kolnierza), App.Rotation(App.Vector(1, 0, 0), 180))
-    if obj.Kod == "przepust":
+    if obj.Kod in specjalne.W_SCIANCE:
         return App.Placement(App.Vector(0, 0, -w.grubosc_kolnierza - w.grubosc_scianki / 2), App.Rotation())
     if obj.Kod == "mieszek" and isinstance(znalezione, dop.Walec):
         return App.Placement(App.Vector(0, 0, -znalezione.dlugosc / 2), App.Rotation())
@@ -454,14 +468,14 @@ def wartosci_specjalnej(obj):
 
 def wymiary_ze_zrodla(kod, znalezione):
     """Które wymiary uszczelnienia specjalnego wynikają ze wskazanego elementu."""
-    if isinstance(znalezione, dop.ObrysZModelu) and kod == "przepust":
+    if isinstance(znalezione, dop.ObrysZModelu) and kod in specjalne.W_SCIANCE:
         okrag = dop.jako_okrag(znalezione.zewnetrzny)
         if okrag is None:
-            raise BladGeometrii("Przepust potrzebuje okrągłego otworu. Zaznacz jego ściankę albo krawędź.")
+            raise BladGeometrii("Przepust i zaślepka potrzebują okrągłego otworu. Zaznacz jego ściankę albo krawędź.")
         return {"srednica_otworu": okrag[2]}
     if not isinstance(znalezione, dop.Walec):
         return {}
-    if kod == "przepust" and znalezione.otwor:
+    if kod in specjalne.W_SCIANCE and znalezione.otwor:
         return {"srednica_otworu": znalezione.srednica, "grubosc_scianki": znalezione.dlugosc}
     if kod == "membrana" and znalezione.otwor:
         return {"srednica": znalezione.srednica}
@@ -493,7 +507,8 @@ def nowy(dokument, nazwa, etykieta, klasa, *argumenty):
 def utworz_profilowa(dokument, kod, dane=None, etykieta=None):
     obj = nowy(dokument, "Uszczelka", etykieta or _etykieta(nazwa_rodzaju(kod)), UszczelkaProfilowa)
     obj.Rodzaj = nazwa_rodzaju(kod)
-    ustaw(obj, (*parametry_przekroju(obj), *PARAMETRY_DROGI, *PARAMETRY_ZABUDOWY, *PARAMETRY_DRUKU, *PARAMETRY_ZRODLA), dane or {})
+    ustaw(obj, (*parametry_przekroju(obj), *PARAMETRY_DROGI, *PARAMETRY_ZABUDOWY, *PARAMETRY_DRUKU, *PARAMETRY_ZRODLA),
+          {**poczatkowe(kod), **(dane or {})})
     return obj
 
 

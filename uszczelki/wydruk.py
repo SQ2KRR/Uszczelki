@@ -13,7 +13,8 @@ from .sciezki import nazwa_pliku
 def ustawienia(obj):
     """(druk, materiał, ustawienia procesu) dla obiektu dodatku."""
     druk, material = obiekty.druk_obiektu(obj), materialy.znajdz(obj.Material)
-    return druk, material, tech.ustawienia_procesu(druk, obiekty.przekroj_obiektu(obj), material)
+    tasma = obiekty.rodzina(obj) == "profilowa" and obiekty.projekt_obiektu(obj).tasma
+    return druk, material, tech.ustawienia_procesu(druk, obiekty.przekroj_obiektu(obj), material, tasma)
 
 
 def obiekt_druku(obj):

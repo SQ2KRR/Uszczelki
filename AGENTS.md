@@ -21,9 +21,13 @@
 
 ## Nowy przekrój
 
-1. Funkcja budująca `Przekroj` i wpis w `PRZEKROJE` w `przekroje.py`. Podstawa na `v = 0`.
+1. Funkcja budująca `Przekroj` i wpis w `PRZEKROJE` w `przekroje.py`. Podstawa na `v = 0`. Większa rodzina (np. `nakladki.py`) dostaje własny moduł, a części wspólne są w `elementy_przekroju.py`.
 2. `python3 testy/uruchom_testy.py` – testy przechodzą po wszystkich przekrojach same.
 3. `python3 narzedzia/zbuduj_dokumentacje.py`.
+
+## Nowy przypadek doboru
+
+Wpis w `PRZYPADKI` w `dobor.py`: pomiary jako `Parametr` i funkcja, która zwraca `Dobor`. Panel, API i testy biorą go stamtąd same. Wynik nie może zawierać uwag poziomu „błąd”; gdy się nie da, zgłoś `BladGeometrii` z brakującym wymiarem.
 
 ## Wydanie
 

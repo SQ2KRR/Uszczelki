@@ -13,6 +13,7 @@ Opis i przykłady: dokumentacja/API.md.
 """
 
 from uszczelki import WERSJA
+from uszczelki import dobor as _dobor
 from uszczelki import obiekty as _obiekty
 from uszczelki import plaskie as _plaskie
 from uszczelki import rowki as _rowki
@@ -28,7 +29,7 @@ from uszczelki.przekroje import PRZEKROJE as _PRZEKROJE
 from uszczelki.przekroje import rodzaj as _rodzaj
 
 WERSJA_API = 1
-__all__ = ["WERSJA", "WERSJA_API", "BladGeometrii", "DO_DRUKU", "DO_WYWINIECIA", "ROBOCZA", "W_ZABUDOWIE", "rodzaje", "opis_parametrow",
+__all__ = ["dobierz", "przypadki_doboru", "WERSJA", "WERSJA_API", "BladGeometrii", "DO_DRUKU", "DO_WYWINIECIA", "ROBOCZA", "W_ZABUDOWIE", "rodzaje", "opis_parametrow",
            "oblicz", "bryla", "bryla_rowka", "utworz", "dopasuj", "utworz_rowek", "utworz_zlozenie", "wytnij_rowek"]
 
 
@@ -38,6 +39,23 @@ def rodzaje():
     wynik.update({kod: opis[0] for kod, opis in _plaskie.RODZAJE.items()})
     wynik.update({kod: r.nazwa for kod, r in _specjalne.RODZAJE.items()})
     return wynik
+
+
+def przypadki_doboru():
+    """{kod: {nazwa, opis, pomiary}} – co można dobrać z samych pomiarów."""
+    return {p.kod: {"nazwa": p.nazwa, "opis": p.opis, "pomiary": _opis(p.parametry)} for p in _dobor.PRZYPADKI.values()}
+
+
+def dobierz(przypadek, pomiary=None, dysza=0.4):
+    """Uszczelka z pomiarów części: słownik `kod`, `parametry`, `opis`.
+
+    Wynik podaj dalej do `utworz`, `bryla` albo `oblicz`.
+    """
+    pomiary = dict(pomiary or {})
+    if przypadek in _dobor.PRZYPADKI:
+        _sprawdz_parametry(f"Dobór „{przypadek}”", _dobor.PRZYPADKI[przypadek].parametry, pomiary)
+    d = _dobor.dobierz(przypadek, pomiary, dysza)
+    return {"kod": d.kod, "parametry": d.parametry, "opis": d.opis}
 
 
 def _parametry(kod):
@@ -50,16 +68,24 @@ def _parametry(kod):
 
 def opis_parametrow(kod):
     """Lista słowników: nazwa, etykieta, wartość domyślna, zakres, jednostka, opcje, podpowiedź."""
+    return _opis(_parametry(kod))
+
+
+def _opis(parametry):
     return [{"nazwa": p.nazwa, "etykieta": p.etykieta, "domyslna": p.domyslna, "minimum": p.minimum, "maksimum": p.maksimum,
-             "jednostka": p.jednostka, "opcje": list(p.opcje), "podpowiedz": p.podpowiedz} for p in _parametry(kod)]
+             "jednostka": p.jednostka, "opcje": list(p.opcje), "podpowiedz": p.podpowiedz} for p in parametry]
 
 
 def _sprawdz(kod, parametry):
+    _sprawdz_parametry(f"Uszczelka „{kod}”", _parametry(kod), parametry)
+
+
+def _sprawdz_parametry(nazwa, znane, parametry):
     """Literówka albo wartość spoza zakresu bez tego przeszłaby niezauważona."""
-    obce = _nieznane(_parametry(kod), parametry)
+    obce = _nieznane(znane, parametry)
     if obce:
-        raise BladGeometrii(f"Uszczelka „{kod}” nie ma parametrów: {', '.join(obce)}.")
-    zle = _poza_zakresem(_parametry(kod), parametry)
+        raise BladGeometrii(f"{nazwa} nie ma parametrów: {', '.join(obce)}.")
+    zle = _poza_zakresem(znane, parametry)
     if zle:
         raise BladGeometrii(f"Niedozwolone wartości: {'; '.join(zle)}.")
 

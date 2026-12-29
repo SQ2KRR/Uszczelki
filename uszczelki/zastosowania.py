@@ -6,6 +6,7 @@ Zastosowanie tylko wypełnia parametry; dalej obiekt zachowuje się jak każdy.
 
 from dataclasses import dataclass
 
+from . import dobor
 from . import obliczenia as obl
 from . import plaskie_opis as plaskie
 from .projekt import DO_WYWINIECIA
@@ -20,7 +21,15 @@ class Zastosowanie:
     postac: str = ""
 
 
+def _z_doboru(nazwa, opis, przypadek, pomiary=None):
+    """Przykład policzony tym samym kodem co dobór, więc nie rozjedzie się z nim."""
+    d = dobor.dobierz(przypadek, pomiary)
+    return Zastosowanie(nazwa, d.kod, opis, d.parametry)
+
+
 ZASTOSOWANIA = (
+    _z_doboru("Osłona anteny – miękka warga", "Pierścień w rowku szyjki Ø61,3 pod nasuwaną osłonę Ø62. Swoje wymiary wpisz w sekcji "
+              "„Dobór z pomiarów”.", "czapka"),
     Zastosowanie("Pokrywa anteny – O-ring", "o_ring", "O-ring w rowku płaskiej pokrywy. Zmień średnicę na wymiar swojej anteny.",
                  {"srednica": 60.0, "srednica_przekroju": 3.0, "splaszczenie": 0.3, "zabudowa": obl.OSIOWA}),
     Zastosowanie("Pokrywa obudowy elektroniki", "profil_d", "Profil D po obwodzie prostokątnej pokrywy, z rowkiem.",
@@ -37,6 +46,9 @@ ZASTOSOWANIA = (
     Zastosowanie("Połączenie gwintowane G 1/2", "plaska_okragla", "Podkładka na gwint rurowy G 1/2 (średnica zewnętrzna 20,955 mm "
                  "według ISO 228-1).", {"dlugosc": 40.0, "szerokosc_pasa": 9.4, "grubosc": 2.0, "liczba_linii": 1}),
     Zastosowanie("Przepust przewodu", "przepust", "Wciskany w ściankę; zmierz przewód i grubość ścianki.", {}),
+    _z_doboru("Przepust do przycięcia", "Stożek ze stopni: utnij tam, gdzie pasuje do przewodu.", "przewod",
+              {"rodzaj_przepustu": dobor.STOPNIOWANY}),
+    _z_doboru("Zaślepka otworu", "Zamyka nieużywany otwór w obudowie.", "przewod", {"rodzaj_przepustu": dobor.ZASLEPKA}),
     Zastosowanie("Kołnierz rurowy", "plaska_kolnierzowa", "Pierścień z otworami na okręgu.", {}),
     Zastosowanie("Mocowanie na rurze", "o_ring", "O-ring w rowku obejmy zsuwanej na rurę Ø50.",
                  {"zabudowa": obl.W_OTWORZE, "srednica_walka": 50.0, "srednica_otworu": 50.6, "srednica_przekroju": 3.5}),
@@ -48,6 +60,9 @@ ZASTOSOWANIA = (
     Zastosowanie("Drzwiczki – nakładka na krawędź", "krawedziowy", "Profil wciskany na krawędź ścianki, z miękkim garbem.",
                  {"ksztalt_drogi": "prostokąt", "dlugosc_konturu": 120.0, "szerokosc_konturu": 80.0, "promien_konturu": 15.0,
                   "zabudowa": obl.SWOBODNA}),
+    _z_doboru("Krawędź blachy – garb z boku", "Taśma na krawędź otworu drzwiczek; garb uszczelnia skrzydło obok krawędzi.", "blacha",
+              {"dodatek_nakladki": "garb z boku"}),
+    _z_doboru("Krawędź blachy – sama osłona", "Taśma, która zakrywa ostrą krawędź blachy.", "blacha", {"dodatek_nakladki": "bez dodatku"}),
     Zastosowanie("Pokrywa zatrzaskowa", "wciskany", "Trzpień z zadziorami trzyma uszczelkę w rowku otwartej pokrywy.",
                  {"ksztalt_drogi": "prostokąt", "dlugosc_konturu": 100.0, "szerokosc_konturu": 70.0, "promien_konturu": 10.0,
                   "zabudowa": obl.SWOBODNA}),

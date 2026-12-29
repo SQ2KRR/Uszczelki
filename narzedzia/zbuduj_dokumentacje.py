@@ -15,7 +15,7 @@ sys.path.insert(0, KATALOG)
 # Własne profile z tego komputera nie mogą trafić do dokumentacji.
 os.environ["USZCZELKI_DANE"] = tempfile.mkdtemp(prefix="uszczelki_dok_")
 
-from uszczelki import WERSJA, plaskie_opis, przekroje, rysunek, wywijanie  # noqa: E402
+from uszczelki import WERSJA, dobor, plaskie_opis, przekroje, rysunek, wywijanie  # noqa: E402
 from uszczelki import obliczenia as obl  # noqa: E402
 from uszczelki.projekt import DO_WYWINIECIA, PARAMETRY_WSPOLNE, W_ZABUDOWIE, Projekt  # noqa: E402
 
@@ -62,6 +62,8 @@ def biblioteka():
 def rysunki_instrukcji():
     na_walku = {"zabudowa": obl.W_WALKU, "bez_rowka": True, "srednica_walka": 33.0, "srednica_otworu": 39.6, "naciag": 7.0}
     _zapisz("wywijanie.svg", rysunek.dla_postaci(Projekt("profil_d", na_walku), DO_WYWINIECIA), OBRAZY)
+    warga = dobor.dobierz("czapka")
+    _zapisz("warga_w_rowku.svg", rysunek.dla_postaci(Projekt(warga.kod, warga.parametry), W_ZABUDOWIE), OBRAZY)
     _zapisz("zlozenie.svg", rysunek.dla_postaci(Projekt("wargowy_2", {"srednica": 60.0}), W_ZABUDOWIE), OBRAZY)
 
 

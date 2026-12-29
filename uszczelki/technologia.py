@@ -80,9 +80,18 @@ def odwroc_do_druku(przekroj):
     """Czy przekrój lepiej wydrukować stroną roboczą do stołu.
 
     Decyduje szerokość płaskiego styku: bez niego trzeba podpór,
-    a na powierzchni uszczelniającej zostają ich ślady.
+    a na powierzchni uszczelniającej zostają ich ślady. Przekrój, który stoi
+    sam, zostaje jak jest, jeżeli po odwróceniu zacząłby zwisać.
     """
-    return _odbity(przekroj).szerokosc_podstawy() > przekroj.szerokosc_podstawy() + 1e-6
+    odbity = _odbity(przekroj)
+    if odbity.szerokosc_podstawy() <= przekroj.szerokosc_podstawy() + 1e-6:
+        return False
+    return not _stoi_bez_podpor(przekroj) or _stoi_bez_podpor(odbity)
+
+
+def _stoi_bez_podpor(przekroj):
+    druk = Druk()
+    return szerokosc_styku(przekroj, druk.warstwa) >= 3 * druk.sciezka and all(n.mostek for n in nawisy(przekroj, druk))
 
 
 def _odbity(przekroj):
@@ -116,8 +125,8 @@ def nawisy(przekroj, druk):
                 ciag = []
         if ciag:
             wynik.append(_zbierz_nawis(ciag, krawedzie))
-    # Występ do jednej ścieżki utrzyma się na poprzedniej warstwie.
-    return [n for n in wynik if n.rozpietosc > druk.sciezka]
+    # Występ niewiele szerszy od ścieżki utrzyma się na poprzedniej warstwie.
+    return [n for n in wynik if n.rozpietosc > 1.25 * druk.sciezka]
 
 
 def _krawedzie(kontur, komora):
@@ -181,10 +190,13 @@ def sprawdz_geometrie(przekroj):
     return grubosc
 
 
-def kontrola_druku(przekroj, druk, material=None, warga=None):
-    """Ostrzeżenia technologiczne dla przekroju w położeniu do druku."""
+def kontrola_druku(przekroj, druk, material=None, warga=None, warga_osiowa=False):
+    """Ostrzeżenia technologiczne dla przekroju w położeniu do druku.
+
+    `warga_osiowa`: warga z jednej ścieżki to zamysł, a nie przeoczenie.
+    """
     p = przekroj_do_druku(przekroj)
-    uwagi = _kontrola_grubosci(p, druk) + _kontrola_wargi(warga, druk, material) + _kontrola_nawisow(p, druk)
+    uwagi = (_kontrola_wargi_osiowej(warga, druk) if warga_osiowa else _kontrola_grubosci(p, druk)) + _kontrola_wargi(warga, druk, material) + _kontrola_nawisow(p, druk)
     uwagi += _kontrola_styku(p, druk) + _kontrola_materialu(material, druk) + _kontrola_struktury(p, druk)
     if odwroc_do_druku(przekroj):
         uwagi.append(informacja("Do druku przekrój jest odwrócony: strona robocza leży na stole."))
@@ -195,16 +207,30 @@ def _kontrola_grubosci(p, druk):
     g = najmniejsza_grubosc(p)
     if not g:
         return []
-    pozioma = g.przewaznie_pozioma()
+    pozioma, grubosc = g.przewaznie_pozioma(), g.w_druku()
     minimum, zalecana = minimalna_grubosc(druk, pozioma), minimalna_grubosc(druk, pozioma, True)
     miara = f"ścieżki {liczba(druk.sciezka)} mm" if pozioma else f"warstwy {liczba(druk.warstwa)} mm"
-    if g.wartosc < minimum:
-        return [blad(f"Najcieńsze miejsce ma {liczba(g.wartosc)} mm, mniej niż {liczba(minimum)} mm wynikające ze {miara}. "
+    if grubosc < minimum - 0.005:
+        return [blad(f"Najcieńsze miejsce ma {liczba(grubosc)} mm, mniej niż {liczba(minimum)} mm wynikające ze {miara}. "
                      "Program tnący je pominie. Pogrub je albo wybierz mniejszą dyszę.")]
-    if g.wartosc < zalecana - 0.02:
-        return [ostrzezenie(f"Najcieńsze miejsce ma {liczba(g.wartosc)} mm. Przy tej dyszy lepiej co najmniej "
+    if grubosc < zalecana - 0.02:
+        return [ostrzezenie(f"Najcieńsze miejsce ma {liczba(grubosc)} mm. Przy tej dyszy lepiej co najmniej "
                             f"{liczba(zalecana)} mm: pojedyncza ścieżka lub warstwa łatwo przecieka i pęka.")]
     return []
+
+
+def _kontrola_wargi_osiowej(warga, druk):
+    """Grubości znamy z parametrów. Pomiar z konturu trafiałby
+    w zaokrąglony czubek i zgłaszał błąd, którego nie ma."""
+    grubosc, _, podstawa = warga
+    najcienszy, minimum = min(grubosc, podstawa), minimalna_grubosc(druk, True)
+    if najcienszy < minimum - 0.005:
+        return [blad(f"Warga albo podstawa ma {liczba(najcienszy)} mm, a ścieżka dyszy {liczba(druk.dysza)} mm ma {liczba(minimum)} mm. "
+                     "Program tnący ją pominie. Pogrub ją albo wybierz mniejszą dyszę.")]
+    if grubosc >= minimalna_grubosc(druk, True, True) - 0.02:
+        return []
+    return [informacja(f"Warga ma {liczba(grubosc)} mm, czyli jedną ścieżkę dookoła, i dlatego jest miękka. Drukuj z suchego filamentu "
+                       "i obejrzyj ją pod światło: nie może mieć dziur.")]
 
 
 def _kontrola_wargi(warga, druk, material):
@@ -279,8 +305,12 @@ def predkosc_zewnetrzna(material):
     return int(min((material or {}).get("predkosc") or 40, 40))
 
 
-def ustawienia_procesu(druk, przekroj, material=None):
-    """Ustawienia w nazwach Bambu Studio i OrcaSlicer (jednostki: mm, mm/s, %)."""
+def ustawienia_procesu(druk, przekroj, material=None, tasma=False):
+    """Ustawienia w nazwach Bambu Studio i OrcaSlicer (jednostki: mm, mm/s, %).
+
+    `tasma`: prosty odcinek potrafi się przewrócić pod dyszą, bo nie trzyma
+    go kształt pierścienia, więc zawsze dostaje obrzeże.
+    """
     pelna = druk.struktura in (SZCZELNA, KOMOROWA, WZMOCNIONA)
     warstwa = _warstwa_struktury(druk)
     ustawienia = _wspolne_ustawienia(druk, warstwa, predkosc_zewnetrzna(material))
@@ -288,7 +318,7 @@ def ustawienia_procesu(druk, przekroj, material=None):
         ustawienia.update(_pelne_wnetrze(druk, przekroj))
     else:
         ustawienia.update(_rzadkie_wnetrze(druk, warstwa))
-    if szerokosc_styku(przekroj_do_druku(przekroj), warstwa) < 3 * druk.sciezka:
+    if tasma or szerokosc_styku(przekroj_do_druku(przekroj), warstwa) < 3 * druk.sciezka:
         ustawienia.update(brim_type="outer_and_inner", brim_width="3")
     return ustawienia
 

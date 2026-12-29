@@ -4,7 +4,7 @@ import os
 import tempfile
 import unittest
 
-from pomoc import JEST_FREECAD, wymaga_freecad
+from pomoc import JEST_FREECAD, KATALOG, wymaga_freecad
 
 if JEST_FREECAD:
     import FreeCAD as App
@@ -92,6 +92,31 @@ class TestDokument(unittest.TestCase):
         self.assertIn("Wargi", obj.getStatusString())
         obj.GruboscWargi = 1.2
         self._bez_bledow()
+
+    def test_stary_dokument_dostaje_nowe_opcje(self):
+        """Lista wyboru jest zapisana w pliku, więc trzeba ją uzupełnić po otwarciu."""
+        katalog = os.path.join(KATALOG, "przyklady")
+        nazwa = next(n for n in os.listdir(katalog) if n.startswith("04_"))
+        dok = App.openDocument(os.path.join(katalog, nazwa), True)
+        try:
+            u = next(o for o in dok.Objects if obiekty.rodzina(o) == "profilowa")
+            self.assertEqual(u.Rodzaj, "Dwuwargowy")
+            u.KsztaltDrogi = "odcinek prosty"
+            u.Rodzaj = "Nakładka na krawędź"
+            u.DodatekNakladki = "garb z boku"
+            dok.recompute()
+            self.assertTrue(u.isValid(), u.getStatusString())
+        finally:
+            App.closeDocument(dok.Name)
+
+    def test_tasma_z_rowkiem_i_zlozeniem(self):
+        u = obiekty.utworz_profilowa(self.dok, "profil_d", {"ksztalt_drogi": "odcinek prosty", "dlugosc_konturu": 90, "zabudowa": obl.OSIOWA})
+        zalezne.utworz_zlozenie(u, zalezne.utworz_rowek(u))
+        self._bez_bledow()
+        dolna = next(o for o in self.dok.Objects if obiekty.rodzina(o) == "pokaz")
+        dolna.OdslonWnetrze = False
+        self.dok.recompute()
+        self.assertLess(u.Shape.common(dolna.Shape).Volume, 1e-3 * u.Shape.Volume)
 
     def test_zapis_i_odczyt(self):
         p = pokrywa(self.dok)
@@ -334,7 +359,10 @@ class TestObiektyZalezne(unittest.TestCase):
         u = obiekty.utworz_specjalna(self.dok, "przepust")
         r = zalezne.utworz_rowek(u)
         w = zalezne.wytnij(s, r)
-        self._przelicz()
+        for kod in ("przepust_stopniowany", "zaslepka", "przepust"):
+            u = r.Uszczelka = obiekty.utworz_specjalna(self.dok, kod)
+            self._przelicz()
+            self.assertLess(u.Shape.common(w.Shape).Volume, 1e-6)
         self.assertTrue(any(isinstance(f.Surface, Part.Cylinder) and abs(f.Surface.Radius - 6) < 1e-6 for f in w.Shape.Faces))
         self.assertLess(u.Shape.common(w.Shape).Volume, 1e-6)
         r.Uszczelka = obiekty.utworz_specjalna(self.dok, "membrana")

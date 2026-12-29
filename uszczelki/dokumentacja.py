@@ -8,10 +8,9 @@ from xml.sax.saxutils import escape
 
 import FreeCAD as App
 
-from . import WERSJA, obiekty, plaskie, rysunek, specjalne
+from . import WERSJA, obiekty, plaskie, rysunek, specjalne, wydruk
 from . import obliczenia as obl
-from . import technologia as tech
-from .eksport import lista_ustawien, opis_masy
+from .eksport import opis_masy
 from .kontur import BladGeometrii
 from .materialy import POLA, znajdz
 from .projekt import DO_DRUKU, DO_WYWINIECIA
@@ -53,8 +52,7 @@ def _karta_profilowej(obj):
     if obj.Postac == DO_WYWINIECIA and p.wywiniecie:
         k.rysunki[-1] = ("Przed i po wywinięciu", rysunek.wywijanie(p))
     k.material = opis_materialu(p.material)
-    k.ustawienia = [(n, w) for n, w, _ in lista_ustawien({**tech.ustawienia_procesu(p.druk, p.przekroj, p.material),
-                                                         **tech.ustawienia_filamentu(p.druk, p.material)})]
+    k.ustawienia = [(n, w) for n, w, _ in wydruk.lista_ustawien(obj)]
     klucze = {w[0] for w in p.wyniki() if w[0]} | {"objetosc", "masa"} | ({"skurcz"} if p.w.skurcz_xy or p.w.skurcz_z else set())
     k.wzory = [(w.nazwa, w.wzor, f"{w.zrodlo} [{w.rodzaj}]", w.zakres) for klucz, w in obl.WZORY.items() if klucz in klucze]
     if obj.Postac == DO_WYWINIECIA:

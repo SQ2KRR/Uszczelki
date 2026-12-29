@@ -21,6 +21,7 @@ Katalogi Trelleborg i Parker przeczytałem tylko w częściach dotyczących dobo
 |---|---|
 | P. B. Lindley, *Compression characteristics of laterally-unrestrained rubber O-rings*, J. IRI 1 (1967) | siła docisku O-ringu |
 | S. Timoshenko, *Strength of Materials*, część II | moment powrotny obracanego pierścienia |
+| S. Timoshenko, *Strength of Materials*, zginanie wspornika | ugięcie, docisk i odkształcenie wargi pod czapkę |
 | S. Timoshenko, J. Gere, *Theory of Elastic Stability* | pofalowanie wolnego brzegu i wyboczenie pierścienia |
 | *Eversion Buckling of Toroidal Shells*, arXiv:2512.19987 | tło: wywijanie cienkich powłok. Modelu z pracy nie użyto |
 
@@ -42,4 +43,5 @@ Nie pochodzą z normy ani z katalogu. To punkty startowe, które sprawdza zestaw
 - długość mostka nad komorą: do 3 mm,
 - smukłość cienkiej ścianki: 8 dla 95A, 6 dla 85A, 4 dla miększych,
 - nawis do 50° od pionu,
-- zapas naciągu przy wywijaniu: dwukrotność wartości obliczonej.
+- zapas naciągu przy wywijaniu: dwukrotność wartości obliczonej,
+- warga pod czapkę: ugięcie 0,35 mm albo luz czapki na stronę plus 0,05 mm, odkształcenie u nasady do 20%, co najmniej 0,15 mm miejsca pod ugiętą wargą.

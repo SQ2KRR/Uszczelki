@@ -10,26 +10,28 @@ from functools import cached_property
 
 from . import obliczenia as obl
 from . import technologia as tech
+from . import warga_osiowa
 from . import wywijanie as wyw
 from .kontur import BladGeometrii, skalowanie
 from .materialy import znajdz
 from .parametry import LICZBA, PROCENT, Parametr, tak_nie, wartosci, wybor
+from .przekroje import poczatkowe
 from .przekroje import rodzaj as rodzaj_przekroju
-from .uklad import DO_SRODKA, KIERUNKI, KSZTALTY, NA_ZEWNATRZ, OKRAG, PIONOWE, W_GORE, ustaw_przekroj
-from .uwagi import informacja, liczba
+from .uklad import DO_SRODKA, KIERUNKI, KSZTALTY_DROGI, NA_ZEWNATRZ, ODCINEK, OKRAG, PIONOWE, W_GORE, ustaw_przekroj
+from .uwagi import informacja, liczba, ostrzezenie
 
 WEWNETRZNA, ZEWNETRZNA, PODZIALOWA = "średnica wewnętrzna", "średnica zewnętrzna", "średnica podziałowa"
 ROBOCZA, W_ZABUDOWIE, DO_DRUKU, DO_WYWINIECIA = "robocza (luzem)", "w zabudowie", "do druku", "do wywinięcia"
 POSTACIE = (ROBOCZA, W_ZABUDOWIE, DO_DRUKU, DO_WYWINIECIA)
 
 PARAMETRY_DROGI = (
-    wybor("ksztalt_drogi", "Kształt uszczelki", KSZTALTY, "Linia, wzdłuż której biegnie przekrój. „Kontur z modelu” "
-          "bierze obrys z zaznaczonej ściany, krawędzi albo szkicu."),
+    wybor("ksztalt_drogi", "Kształt uszczelki", KSZTALTY_DROGI, "Linia, wzdłuż której biegnie przekrój. „Kontur z modelu” "
+          "bierze obrys z zaznaczonej ściany, krawędzi albo szkicu. „Odcinek prosty” to taśma do przycięcia."),
     wybor("wymiar_nadrzedny", "Wymiar nadrzędny", (WEWNETRZNA, ZEWNETRZNA, PODZIALOWA), "Która średnica jest zadana. "
           "Pozostałe program przeliczy."),
     Parametr("srednica", "Średnica", 40.0, "Średnica pierścienia według wybranego wymiaru nadrzędnego.", 1, 2000, symbol="D"),
     Parametr("dlugosc_konturu", "Długość konturu", 80.0, "Długość linii środkowej uszczelki; dla wielokąta średnica okręgu "
-             "przez wierzchołki.", 2, 2000, symbol="L"),
+             "przez wierzchołki, dla odcinka prostego długość taśmy.", 2, 2000, symbol="L"),
     Parametr("szerokosc_konturu", "Szerokość konturu", 60.0, "Szerokość linii środkowej uszczelki.", 2, 2000, symbol="W"),
     Parametr("promien_konturu", "Promień naroży", 8.0, "Promień linii środkowej w narożach. Musi być większy od połowy "
              "szerokości przekroju.", 0, 1000, symbol="R"),
@@ -85,6 +87,7 @@ PARAMETRY_DRUKU = (
 )
 
 PARAMETRY_WSPOLNE = PARAMETRY_DROGI + PARAMETRY_ZABUDOWY + PARAMETRY_DRUKU
+STOL = 256.0  # mm, bok stołu Bambu Lab X2D
 _KIERUNEK_ZABUDOWY = {obl.OSIOWA: W_GORE, obl.W_WALKU: NA_ZEWNATRZ, obl.W_OTWORZE: DO_SRODKA}
 
 
@@ -94,7 +97,7 @@ class Projekt:
 
     def __init__(self, kod, podane=None, przekroj=None, sciezka_jest_okregiem=None):
         self.kod = kod
-        self.podane = dict(podane or {})
+        self.podane = {**poczatkowe(kod), **(podane or {})}
         self.w = wartosci(PARAMETRY_WSPOLNE, self.podane)
         self._wlasny = przekroj
         self.pierscieniowy = self.w.ksztalt_drogi == OKRAG if sciezka_jest_okregiem is None else sciezka_jest_okregiem
@@ -123,16 +126,20 @@ class Projekt:
 
     @cached_property
     def zabudowa_rodzaj(self):
-        """Uszczelka po konturze nie ma wałka ani otworu – zostaje zabudowa czołowa."""
+        """Uszczelka po konturze nie ma wałka ani otworu – zostaje zabudowa czołowa.
+        Warga pod czapkę musi jednak dalej patrzeć w bok, więc tylko traci obliczenia."""
         if self.bezstykowy:
             return obl.SWOBODNA
-        promieniowa = self.w.zabudowa in (obl.W_WALKU, obl.W_OTWORZE)
-        return obl.OSIOWA if promieniowa and not self.pierscieniowy else self.w.zabudowa
+        if self.w.zabudowa not in (obl.W_WALKU, obl.W_OTWORZE) or self.pierscieniowy:
+            return self.w.zabudowa
+        return obl.SWOBODNA if self.ma_warge_osiowa else obl.OSIOWA
 
     @cached_property
     def kierunek(self):
         if self.bezstykowy:
             return W_GORE
+        if self.ma_warge_osiowa and self.w.zabudowa in (obl.W_WALKU, obl.W_OTWORZE):
+            return _KIERUNEK_ZABUDOWY[self.w.zabudowa]
         return _KIERUNEK_ZABUDOWY.get(self.zabudowa_rodzaj, self.w.kierunek_swobodny)
 
     @cached_property
@@ -140,8 +147,26 @@ class Projekt:
         w = self.w
         z = obl.dobierz_zabudowe(self.zabudowa_rodzaj, self.przekroj, w.zgniot, w.wypelnienie_rowka, w.naciag, w.szczelina,
                                  w.srednica_walka, w.srednica_otworu, w.glebokosc_rowka, w.szerokosc_rowka, w.bez_rowka)
-        z.uwagi = obl.ocen_zabudowe(z, w.praca, w.obroty, w.srednica_walka)
+        z.uwagi = obl.ocen_zabudowe(z, w.praca, w.obroty, w.srednica_walka, self.ma_warge_osiowa)
         return z
+
+    @cached_property
+    def ma_warge_osiowa(self):
+        return bool(self.rodzaj and self.rodzaj.warga_osiowa)
+
+    @cached_property
+    def praca_wargi(self):
+        """Ugięcie i docisk wargi pod czapkę; None dla innych przekrojów."""
+        z = self.zabudowa
+        if not self.ma_warge_osiowa or z.rodzaj == obl.SWOBODNA:
+            return None
+        return warga_osiowa.praca(self.wartosci_przekroju, z.wysokosc_po_naciagnieciu, z.wysokosc_wolna, self._promien_styku(),
+                                  (self.material or {}).get("modul"))
+
+    def _promien_styku(self):
+        """Promień powierzchni, której dotyka strona robocza; zero, gdy to nie pierścień promieniowy."""
+        z = self.zabudowa
+        return z.promien_dna + (z.wysokosc_wolna if z.rodzaj == obl.W_WALKU else -z.wysokosc_wolna) if z.promien_dna else 0.0
 
     # --- Promienie i postacie ---
 
@@ -168,7 +193,7 @@ class Projekt:
     @cached_property
     def wywiniecie(self):
         """Analiza wywijania albo None, gdy nie ma czego wywijać."""
-        if not self.pierscieniowy or self.kierunek in PIONOWE:
+        if not self.pierscieniowy or self.kierunek in PIONOWE or self.ma_warge_osiowa:
             return None
         srednica, naciag = 2 * self.promien, 0.0
         if self.zabudowa_rodzaj != obl.SWOBODNA:
@@ -198,13 +223,18 @@ class Projekt:
 
     def _ulozenie_do_druku(self):
         """Pierścień promieniowy drukuje się w położeniu roboczym, bo bez wywijania
-        nie da się go obrócić. Czołowy kładzie się na szerszą płaską stronę."""
+        nie da się go obrócić na bok; można go tylko postawić drugą stroną do
+        góry. Czołowy kładzie się na szerszą płaską stronę."""
         if self.kierunek not in PIONOWE:
-            return self._ze_skurczem(self.przekroj, self.kierunek, self.promien, pionowy_przekroj=False)
+            odwrocony = tech.odwroc_do_druku(self.przekroj_na_stole(False))
+            przekroj = self.przekroj.przeksztalc(skalowanie(-1, 1)) if odwrocony else self.przekroj
+            return self._ze_skurczem(przekroj, self.kierunek, self.promien, pionowy_przekroj=False)
         plaski = tech.przekroj_do_druku(self.przekroj)
         return self._ze_skurczem(plaski, W_GORE, self.promien, pionowy_przekroj=True)
 
     def _ulozenie_do_wywiniecia(self):
+        if self.ma_warge_osiowa:
+            raise BladGeometrii("Warga pod czapkę drukuje się od razu w położeniu roboczym. Wybierz widok „Na stole”.")
         if not self.wywiniecie:
             raise BladGeometrii("Wywija się tylko pierścienie na wałek albo do otworu. Zmień sposób zabudowy.")
         promien = self.wywiniecie.promien_druku - self.przekroj.momenty().su
@@ -250,11 +280,13 @@ class Projekt:
         wywijany = postac == DO_WYWINIECIA
         warga = wyw.najdluzsza_warga(self.wartosci_przekroju) if self.wartosci_przekroju else None
         uwagi = [informacja(t) for t in self.przekroj.uwagi]
-        uwagi += tech.kontrola_druku(self.przekroj_na_stole(wywijany), self.druk, self.material, warga)
+        uwagi += tech.kontrola_druku(self.przekroj_na_stole(wywijany), self.druk, self.material, warga, self.ma_warge_osiowa)
         uwagi += self.zabudowa.uwagi
+        if self.praca_wargi:
+            uwagi += warga_osiowa.ocena(self.wartosci_przekroju, self.praca_wargi, self.zabudowa.szczelina)
         if wywijany and self.wywiniecie:
             uwagi += self.wywiniecie.uwagi
-        uwagi += self._uwagi_komory()
+        uwagi += self._uwagi_komory() + self._uwagi_dlugosci()
         return sorted(uwagi, key=lambda u: ("błąd", "ostrzeżenie", "informacja").index(u.poziom))
 
     def _uwagi_komory(self):
@@ -262,6 +294,19 @@ class Projekt:
             return [informacja("Komora jest zamknięta. Uwięzione powietrze usztywnia uszczelkę i zmienia nacisk z temperaturą; "
                                "odpowietrzenia to usuwają, ale otwierają drogę wodzie od spodu.")]
         return []
+
+    @property
+    def tasma(self):
+        return self.w.ksztalt_drogi == ODCINEK
+
+    def _uwagi_dlugosci(self):
+        if not self.tasma:
+            return []
+        obrzeze = informacja("Prostą taśmę drukuj z obrzeżem 3 mm, żeby się nie przewróciła. Projekt i profile z dodatku już je mają.")
+        if self.w.dlugosc_konturu <= STOL - 10:
+            return [obrzeze]
+        return [obrzeze, ostrzezenie(f"Taśma {liczba(self.w.dlugosc_konturu, 0)} mm nie zmieści się prosto na stole {liczba(STOL, 0)} mm. Podziel ją "
+                            "na krótsze odcinki; końce utnij prosto i sklej.")]
 
     # --- Wyniki ---
 
@@ -271,7 +316,9 @@ class Projekt:
         wynik = [("pole", "Pole przekroju", m.pole, "mm²")]
         if self.pierscieniowy:
             wynik += self._wyniki_pierscienia()
-        if z.rodzaj != obl.SWOBODNA:
+        if self.praca_wargi:
+            wynik += self._wyniki_wargi()
+        elif z.rodzaj != obl.SWOBODNA:
             wynik += [("zgniot", "Zgniot", z.zgniot, "%"), ("", "Wysokość po złożeniu", z.wysokosc_wolna, "mm")]
         if z.glebokosc > 0:
             wynik += [("wypelnienie", "Wypełnienie rowka", z.wypelnienie, "%"), ("", "Głębokość rowka", z.glebokosc, "mm"),
@@ -289,12 +336,28 @@ class Projekt:
         return [("", "Średnica wewnętrzna luzem", d1, "mm"), ("", "Średnica zewnętrzna luzem", d2, "mm"),
                 ("", "Średnica podziałowa luzem", dp, "mm"), ("obwod", "Obwód", 2 * math.pi * ciezkosci, "mm")]
 
+    def _wyniki_wargi(self):
+        p = self.praca_wargi
+        z = self.zabudowa
+        # Tę średnicę da się sprawdzić suwmiarką na założonym pierścieniu.
+        znak = 1 if z.rodzaj == obl.W_WALKU else -1
+        wynik = [("", "Średnica wargi w rowku, bez drugiej części", 2 * (z.promien_dna + znak * z.wysokosc_po_naciagnieciu), "mm")] if z.promien_dna else []
+        wynik += [("", "Ugięcie wargi", p.ugiecie, "mm"), ("", "Miejsce pod ugiętą wargą", p.zapas, "mm"),
+                 ("odksztalcenie_wargi", "Odkształcenie u nasady wargi", p.odksztalcenie, "%")]
+        if p.sila:
+            wynik += [("sila_wargi", "Szacowany docisk wargi", p.sila, "N/mm"), *self._docisk_obwodu(p.sila)]
+        return wynik
+
+    def _docisk_obwodu(self, sila):
+        r = self._promien_styku()
+        return [("docisk_obwodu", "Docisk na całym obwodzie", 2 * math.pi * r * sila, "N")] if r and self.pierscieniowy else []
+
     def _wynik_sily(self):
         """Wzór Lindleya dotyczy wyłącznie litego O-ringu o znanym module."""
         if self.kod != "o_ring" or self.w.struktura not in (tech.SZCZELNA, tech.WZMOCNIONA) or not self.material:
             return []
         sila = obl.sila_o_ringu(self.przekroj.szerokosc(), self.zabudowa.zgniot, self.material.get("modul"))
-        return [("sila", "Szacowana siła docisku", sila, "N/mm")] if sila else []
+        return [("sila", "Szacowana siła docisku", sila, "N/mm"), *self._docisk_obwodu(sila)] if sila else []
 
     def opis(self):
         nazwa = self.rodzaj.nazwa if self.rodzaj else "Przekrój własny"

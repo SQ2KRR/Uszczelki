@@ -10,6 +10,9 @@ PIONOWE = (W_GORE, W_DOL)
 # Kształty linii, wzdłuż której biegnie uszczelka, i obrysu płaskiej uszczelki.
 OKRAG, OWAL, ELIPSA, PROSTOKAT, WIELOKAT, Z_MODELU = ("okrąg", "owal", "elipsa", "prostokąt", "wielokąt", "kontur z modelu")
 KSZTALTY = (OKRAG, OWAL, ELIPSA, PROSTOKAT, WIELOKAT, Z_MODELU)
+# Odcinek ma tylko uszczelka z przekrojem: taśma cięta na wymiar i nakładka na krawędź.
+ODCINEK = "odcinek prosty"
+KSZTALTY_DROGI = (*KSZTALTY, ODCINEK)
 
 
 def ustaw_przekroj(przekroj, kierunek, promien=0.0):

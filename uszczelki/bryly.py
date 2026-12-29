@@ -78,11 +78,13 @@ def _obrot(d):
 # --- Prowadzenie po ścieżce --------------------------------------------------
 
 def wzdluz_sciezki(przekroj, sciezka, kierunek=W_GORE):
-    """Prowadzi przekrój po zamkniętej ścieżce leżącej w płaszczyźnie XY.
+    """Prowadzi przekrój po ścieżce leżącej w płaszczyźnie XY.
 
     Stały wektor binormalny (oś Z) trzyma przekrój pionowo na łukach
     i narożach; zwykłe prowadzenie Freneta skręcałoby go na przegięciach.
     """
+    if not sciezka.isClosed():
+        return _wzdluz_odcinka(ustaw_przekroj(przekroj, kierunek), sciezka)
     okrag = _jeden_okrag(sciezka)
     if okrag:
         bryla = pierscien(ustaw_przekroj(przekroj, kierunek, okrag.Radius))
@@ -94,6 +96,15 @@ def wzdluz_sciezki(przekroj, sciezka, kierunek=W_GORE):
     for komora in druty[1:]:
         bryla = bryla.cut(_prowadz(sciezka, komora))
     return sprawdzona(bryla)
+
+
+def _wzdluz_odcinka(ustawiony, sciezka):
+    """Prosty odcinek to wyciągnięta ściana; prowadzenie nie jest potrzebne."""
+    if len(sciezka.Edges) != 1 or not isinstance(sciezka.Edges[0].Curve, (Part.Line, Part.LineSegment)):
+        raise BladGeometrii("Otwarta ścieżka musi być jednym prostym odcinkiem.")
+    druty = [_drut_na_sciezce(k, sciezka) for k in ustawiony.kontury()]
+    p, q = (w.Point for w in sciezka.OrderedVertexes)
+    return sprawdzona(Part.Face(druty, "Part::FaceMakerBullseye").extrude(q - p))
 
 
 def _jeden_okrag(sciezka):
@@ -109,6 +120,8 @@ def normalna_zewnetrzna(sciezka, krawedz, t):
     """Kierunek „na zewnątrz” obszaru otoczonego ścieżką."""
     styczna = krawedz.tangentAt(t)
     n = V(styczna.y, -styczna.x, 0).normalize()
+    if not sciezka.isClosed():
+        return n
     p = krawedz.valueAt(t)
     return n * -1 if Part.Face(sciezka).isInside(p + n * 1e-3, 1e-6, True) else n
 

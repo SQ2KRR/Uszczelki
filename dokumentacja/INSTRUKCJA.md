@@ -1,4 +1,4 @@
-# Uszczelki 1.1 – instrukcja
+# Uszczelki 2.0 – instrukcja
 
 Dodatek do FreeCAD 1.1 i nowszych. Projektuje uszczelki drukowane z TPU i TPE, rowki dla nich oraz próbki technologiczne. Działa bez internetu.
 
@@ -17,11 +17,13 @@ Typowe położenie w Linux Mint: `~/.local/share/FreeCAD/v1-1/Mod`, w Windows: `
 
 ![Panel](obrazy/panel.png)
 
-1. W sekcji **Rodzaj uszczelnienia** wybierz gotowe zastosowanie albo grupę i rodzaj.
-2. Wpisz wymiary. Rysunek u góry zmienia się od razu.
-3. Przeczytaj uwagi nad przyciskiem: ■ błąd, ▲ ostrzeżenie, ○ informacja.
+1. W sekcji **Dobór z pomiarów** wybierz, co uszczelniasz, i wpisz wymiary z suwmiarki.
+2. Naciśnij **Dobierz uszczelkę**. Program ustawi rodzaj, przekrój i montaż, a pod przyciskiem opisze, co wybrał.
+3. Przeczytaj uwagi na dole: ■ błąd, ▲ ostrzeżenie, ○ informacja.
 4. Naciśnij **Utwórz uszczelkę**. Od tej chwili każda zmiana w panelu przelicza bryłę.
 5. W sekcji **Eksport** zapisz plik do druku.
+
+Zamiast doboru możesz w sekcji **Rodzaj uszczelnienia** wybrać gotowe zastosowanie albo rodzaj i wpisać wymiary samemu.
 
 Do wcześniejszej uszczelki wrócisz podwójnym kliknięciem w drzewie. **Nowa** zaczyna kolejną, a poprzednia zostaje w dokumencie. Kółko myszy przewija panel i nigdy nie zmienia wartości. Tryb **Zaawansowany** pokazuje resztę pól. Najedź na dowolne pole albo wynik, żeby zobaczyć opis, zakres i wzór.
 
@@ -33,6 +35,27 @@ Cztery widoki pod rysunkiem zmieniają też położenie bryły w modelu:
 | Złożenie | uszczelkę w rowku, z częścią współpracującą |
 | Na stole | położenie do druku, warstwy i nawisy |
 | Wywijanie | wersję drukowaną płasko i przekrój po wywinięciu |
+
+### Co zmierzyć
+
+| Przypadek | Pomiary |
+|---|---|
+| Czapka lub osłona na szyjce z rowkiem | dno rowka, szyjka obok rowka, wnętrze czapki, szerokość rowka |
+| Wałek lub rura w otworze z rowkiem | wałek, otwór, dno rowka w otworze, szerokość rowka |
+| Okrągły rowek w płaskiej pokrywie | obie średnice rowka, głębokość, szczelina między częściami |
+| Nakładka na krawędź blachy | grubość blachy z lakierem, głębokość osadzenia, długość |
+| Przewód przez ściankę | otwór, grubość ścianki, przewód |
+
+### Gdy czapka wchodzi za ciasno
+
+Lity pierścień z TPU prawie się nie ściska: w rowku 2,3 mm drukowany O-ring naciska kilkadziesiąt razy mocniej niż warga. Wybierz **warga (miękka)**. Warga tylko się ugina.
+
+![Warga pod czapkę](obrazy/warga_w_rowku.svg)
+
+- **Która strona:** ta, która leżała na stole, idzie w głąb osłony. Otwarta szczelina patrzy na zewnątrz. Czapka wsuwa się wtedy po wardze gładko, a woda z zewnątrz dociska wargę.
+- **Za lekko albo za ciężko:** zmień **Docisk**. Lekki ugina wargę o około 0,3 mm, normalny o 0,4 mm, mocny o ponad 0,5 mm.
+- **Dwie wargi** potrzebują rowka od około 4 mm. **Rozchylone** działają w obie strony i pasują dowolną stroną.
+- **Druk:** suchy filament, warstwa z doboru (0,15 mm), bez podpór. Warga to jedna ścieżka, więc obejrzyj ją pod światło. Odrobina smaru silikonowego ułatwia nasuwanie i wypełnia ślad szwu.
 
 ## 3. Dopasowanie do modelu
 
@@ -128,7 +151,13 @@ Kubek do próby szczelności służy tylko do wody bez ciśnienia. Nie podłącz
 
 Uszczelki płaskie mają otwory w narożach, na okręgu albo z listy `x; y; średnica`, kolejne po znaku `|`. Wypukła linia zmniejsza potrzebny docisk. **Dodaj tuleje dystansowe** wstawia w otwory tuleje, na których opiera się śruba; zgniot nie zależy wtedy od siły dokręcania. Tuleje wydrukuj ze sztywnego materiału.
 
-Przepust, membrana i mieszek mają własne wymiary w sekcji **Przekrój**. Dla przepustu sekcja **Rowek** wycina otwór z załamanymi krawędziami.
+Przepust, membrana i mieszek mają własne wymiary w sekcji **Przekrój**. **Przepust do przycięcia** to stożek ze stopni: utnij go nożem na stopniu trochę mniejszym od przewodu. **Zaślepka** zamyka nieużywany otwór. Dla przepustów i zaślepki sekcja **Rowek** wycina otwór z załamanymi krawędziami.
+
+### Nakładki na krawędź blachy
+
+Profil U z zadziorami wciska się na krawędź. **Garb na górze** uszczelnia część dociskaną z góry, **garb z boku** drzwiczki zamykane obok krawędzi, **warga** potrzebuje najmniejszego docisku, a **bez dodatku** zostaje osłona ostrej krawędzi.
+
+Kształt **odcinek prosty** daje taśmę do przycięcia; na stole X2D mieści się około 245 mm. Dłuższy obwód złóż z kilku odcinków albo wybierz prostokąt lub kontur z modelu.
 
 ## 11. Własny przekrój
 
@@ -146,3 +175,4 @@ Wybierz grupę **Własne przekroje**. Narysuj zamknięty szkic podstawą na dole
 | Obiekt z czerwonym znakiem w drzewie | Kliknij go dwa razy; panel pokaże przyczynę |
 | Uszczelka zgłasza błąd po dużej zmianie modelu | Ściana dostała inny numer. Zaznacz ją i użyj **Z zaznaczenia** |
 | Pokrywa nie domyka się | Zmniejsz zgniot albo wybierz profil komorowy lub wargowy |
+| Nasuwana czapka wchodzi za ciasno | W **Doborze z pomiarów** wybierz „warga (miękka)” i lżejszy docisk |

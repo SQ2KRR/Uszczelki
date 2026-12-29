@@ -5,7 +5,7 @@ import FreeCAD as App
 import Part
 
 from . import dopasowanie as dop
-from . import plaskie, rowki
+from . import plaskie, rowki, specjalne
 from .bryly import przesunieta
 from .kontur import BladGeometrii
 from .obiekty import (Podstawa, Z_MODELU, bryla_uszczelki, dodaj_wlasciwosci, droga_uszczelki, nowy, odczytaj, projekt_obiektu, rodzina,
@@ -62,8 +62,8 @@ def _rowek(uszczelka, w):
 
 
 def _gniazdo(uszczelka, w):
-    if uszczelka.Kod != "przepust":
-        raise BladGeometrii("Gniazdo można wyciąć tylko dla przepustu.")
+    if uszczelka.Kod not in specjalne.W_SCIANCE:
+        raise BladGeometrii("Gniazdo można wyciąć tylko dla przepustu i zaślepki.")
     p = wartosci_specjalnej(uszczelka)
     bryla = rowki.gniazdo_przepustu(p.srednica_otworu, p.grubosc_scianki, w.faza_krawedzi)
     return przesunieta(bryla, App.Vector(0, 0, p.grubosc_kolnierza)), [f"Średnica: {liczba(p.srednica_otworu, 2)} mm"]

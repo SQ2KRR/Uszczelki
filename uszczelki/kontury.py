@@ -1,6 +1,7 @@
 """Ścieżki i obrysy: owal, prostokąt, wielokąt, kontur z modelu.
 
-Wszystkie funkcje oddają zamknięty Part.Wire w płaszczyźnie XY.
+Wszystkie funkcje oddają Part.Wire w płaszczyźnie XY: zamknięty, a dla
+odcinka prostego otwarty.
 """
 
 import math
@@ -9,7 +10,7 @@ import FreeCAD as App
 import Part
 
 from .kontur import BladGeometrii, zaokraglona_lamana
-from .uklad import ELIPSA, OKRAG, OWAL, PROSTOKAT, WIELOKAT, Z_MODELU
+from .uklad import ELIPSA, ODCINEK, OKRAG, OWAL, PROSTOKAT, WIELOKAT, Z_MODELU
 
 V = App.Vector
 
@@ -20,6 +21,8 @@ def kontur(ksztalt, dlugosc, szerokosc=0.0, promien=0.0, boki=6):
         raise BladGeometrii("Wymiary konturu muszą być dodatnie.")
     if ksztalt == OKRAG:
         return Part.Wire(Part.makeCircle(dlugosc / 2))
+    if ksztalt == ODCINEK:
+        return Part.Wire(Part.makeLine(V(-dlugosc / 2, 0, 0), V(dlugosc / 2, 0, 0)))
     if ksztalt == ELIPSA:
         return _elipsa(dlugosc / 2, szerokosc / 2)
     if ksztalt == OWAL:
@@ -66,6 +69,8 @@ def odsun(drut, odleglosc):
     """Kontur równoległy: dodatnia odległość na zewnątrz, ujemna do środka."""
     if abs(odleglosc) < 1e-9:
         return drut
+    if not drut.isClosed():
+        return _odsuniety_odcinek(drut, odleglosc)
     okrag = drut.Edges[0].Curve if len(drut.Edges) == 1 else None
     if isinstance(okrag, Part.Circle):
         return _odsuniety_okrag(okrag, odleglosc)
@@ -78,6 +83,20 @@ def odsun(drut, odleglosc):
     if len(druty) != 1 or not druty[0].isClosed():
         raise BladGeometrii("Po odsunięciu kontur rozpada się na części. Zmniejsz odsunięcie albo szerokość.")
     return uporzadkuj(druty[0])
+
+
+def _odsuniety_odcinek(drut, odleglosc):
+    p, q = (w.Point for w in drut.OrderedVertexes)
+    n = V(q.y - p.y, p.x - q.x, 0).normalize() * odleglosc
+    return Part.Wire(Part.makeLine(p + n, q + n))
+
+
+def pas(drut, zapas):
+    """Pole objęte ścieżką z zapasem; dla odcinka pas po obu stronach."""
+    if drut.isClosed():
+        return Part.Face(odsun(drut, zapas))
+    prawa, lewa = (odsun(drut, x).OrderedVertexes for x in (zapas, -zapas))
+    return Part.Face(Part.makePolygon([w.Point for w in (*prawa, *reversed(lewa), prawa[0])]))
 
 
 def _odsuniety_okrag(okrag, odleglosc):
@@ -157,5 +176,5 @@ def gabaryt(drut):
     return b.XLength, b.YLength
 
 
-__all__ = ["ELIPSA", "OKRAG", "OWAL", "PROSTOKAT", "WIELOKAT", "Z_MODELU", "gabaryt", "kontur", "ma_ostre_naroza", "odsun",
+__all__ = ["ELIPSA", "ODCINEK", "OKRAG", "OWAL", "PROSTOKAT", "WIELOKAT", "Z_MODELU", "gabaryt", "kontur", "ma_ostre_naroza", "odsun", "pas",
            "prostokat", "uporzadkuj", "wielokat", "zaokraglij_naroza"]

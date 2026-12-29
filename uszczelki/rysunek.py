@@ -14,6 +14,7 @@ from .kontur import Odcinek, Wymiar, przesuniecie
 from .projekt import DO_DRUKU, DO_WYWINIECIA, W_ZABUDOWIE
 from .uklad import DO_SRODKA, PIONOWE, ustaw_przekroj
 from .uwagi import liczba
+from .warga_osiowa import ROZCHYLONE
 
 JASNY = {"tlo": "#FFFFFF", "material": "#CFE3EA", "linia": "#16191E", "czesc": "#E4E7EB", "linia_czesci": "#5F6874", "wymiar": "#4B535E",
          "tekst": "#16191E", "akcent": "#0B6E8F", "uwaga": "#BE1E2D", "warstwa": "#9FC3CF", "naklad": "#F2A900"}
@@ -157,8 +158,9 @@ def przekroj(p, kolory=JASNY, szerokosc=460, wysokosc=300, podpis="", bezstykowy
     u0, u1, v0, v1 = p.zakres()
     zapas = (u1 - u0) * 0.12
     r.odcinek((u0 - zapas, v0), (u1 + zapas, v0), kolory["linia_czesci"], 1.0, True)
-    if not bezstykowy:
-        r.strzalka((_miejsce_docisku(p), v1), (0, -1), kolory["akcent"], 18, "docisk")
+    docisk = ((_miejsce_docisku(p), v1), (0, -1)) if p.docisk is None else p.docisk
+    if docisk and not bezstykowy:
+        r.strzalka(*docisk, kolory["akcent"], 18, "docisk")
     for w in p.wymiary:
         r.wymiar(w, f"{w.opis} {liczba(_dlugosc_wymiaru(w) if w.wartosc is None else w.wartosc)}")
     if podpis:
@@ -192,8 +194,18 @@ def zabudowa(projekt, kolory=JASNY, szerokosc=460, wysokosc=300, przekroj_narzed
     r.ksztalt([obrot(k.lamana(4)) for k in p.kontury()], kolory["material"], kolory["linia"], 1.8, 0.85)
     _rysuj_zgniot(r, p, h, obrot)
     _wymiary_rowka(r, b, t, h, g, obrot)
-    r.podpis(f"Zgniot {liczba(z.zgniot, 1)}%. Strefa żółta: materiał, który musi się odkształcić.", y=wysokosc - 8)
+    r.podpis(_opis_pracy(projekt), y=wysokosc - 8)
+    if projekt.praca_wargi and projekt.wartosci_przekroju.uklad_warg != ROZCHYLONE:
+        # Pierścień założony odwrotnie też wejdzie, ale czapka podwinie wargę.
+        r.podpis("← wnętrze osłony", y=16, x=10, kolor=kolory["akcent"])
+        r.podpis("na zewnątrz →", y=16, x=szerokosc - 10, kolor=kolory["akcent"], wyrownanie="end")
     return r.svg()
+
+
+def _opis_pracy(projekt):
+    if projekt.praca_wargi:
+        return f"Warga ugnie się o {liczba(projekt.praca_wargi.ugiecie)} mm; żółty czubek położy się na czapce."
+    return f"Zgniot {liczba(projekt.zabudowa.zgniot, 1)}%. Strefa żółta: materiał, który musi się odkształcić."
 
 
 def _obrot_widoku(projekt):
@@ -279,7 +291,7 @@ def _na_stole(projekt, postac):
         return p
     ustawiony = ustaw_przekroj(projekt.przekroj, projekt.kierunek, 0.0)
     u0, u1, *_ = ustawiony.zakres()
-    return ustawiony.przeksztalc(przesuniecie(-(u0 + u1) / 2, 0))
+    return tech.przekroj_do_druku(ustawiony.przeksztalc(przesuniecie(-(u0 + u1) / 2, 0)))
 
 
 def _rysuj_warstwy(r, p, d):

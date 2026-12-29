@@ -254,6 +254,7 @@ class Przekroj:
     komory: list = field(default_factory=list)
     wymiary: list = field(default_factory=list)
     uwagi: list = field(default_factory=list)
+    docisk: tuple = None  # (punkt, kierunek) na rysunku; None: z góry, (): brak
 
     def przeksztalc(self, m):
         return Przekroj(self.obrys.przeksztalc(m), [k.przeksztalc(m) for k in self.komory], [], list(self.uwagi))
@@ -485,6 +486,11 @@ class Grubosc:
         """Grubość mierzona wzdłuż stołu zależy od szerokości ścieżki,
         a mierzona w pionie – od wysokości warstwy."""
         return abs(self.kierunek[0]) >= abs(self.kierunek[1])
+
+    def w_druku(self):
+        """Program tnący mierzy pochyłą ściankę poziomo w warstwie, a nie
+        prostopadle, więc widzi ją grubszą."""
+        return self.wartosc / max(abs(k) for k in self.kierunek)
 
 
 def najmniejsza_grubosc(przekroj):

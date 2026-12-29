@@ -1,5 +1,5 @@
 """Uszczelnienia, które nie są przekrojem prowadzonym po linii:
-przepusty kablowe, membrany, mieszki i osłony."""
+przepusty kablowe, zaślepki, membrany, mieszki i osłony."""
 
 import math
 from dataclasses import dataclass
@@ -12,6 +12,8 @@ from .kontur import BladGeometrii, Przekroj, gruba_lamana, przesuniecie, zaokrag
 from .parametry import LICZBA, PROCENT, Parametr, tak_nie
 
 V = App.Vector
+# Rodzaje wciskane w otwór ścianki: mają wspólny kołnierz, szyjkę, zaczep i gniazdo.
+W_SCIANCE = ("przepust", "przepust_stopniowany", "zaslepka")
 
 
 @dataclass(frozen=True)
@@ -35,19 +37,31 @@ def zbuduj(rodzaj, w):
 
 def _przekroj_przepustu(w):
     """Kołnierz, szyjka w otworze ścianki i stożkowy zaczep po drugiej stronie."""
-    szyjka = w.srednica_otworu / 2 - w.luz_przepustu / 2
-    zaczep = w.srednica_otworu / 2 * (1 + w.zaczep / 100)
+    os = 0.0 if _osobne_otwory(w) else _promien_przewodu(w)
+    punkty = [(os, 0, 0), *_zewnetrze(w, os + 0.6), (os, _wysokosc_zaczepu(w), 0)]
+    if _promien_szyjki(w) - os < 0.8:
+        raise BladGeometrii("Między przewodem i ścianką zostaje mniej niż 0,8 mm materiału.")
+    return Przekroj(zaokraglona_lamana(punkty)[0])
+
+
+def _promien_szyjki(w):
+    return w.srednica_otworu / 2 - w.luz_przepustu / 2
+
+
+def _wysokosc_zaczepu(w):
+    return w.grubosc_kolnierza + w.grubosc_scianki + w.dlugosc_zaczepu
+
+
+def _zewnetrze(w, najmniejszy_koniec):
+    """Zewnętrzny zarys od spodu kołnierza do końca zaczepu."""
+    szyjka, zaczep = _promien_szyjki(w), w.srednica_otworu / 2 * (1 + w.zaczep / 100)
     kolnierz = w.srednica_kolnierza / 2
     if kolnierz <= w.srednica_otworu / 2 + 0.5:
-        raise BladGeometrii("Kołnierz przepustu musi być większy od otworu w ściance.")
+        raise BladGeometrii("Kołnierz musi być większy od otworu w ściance.")
     k, g, a = w.grubosc_kolnierza, w.grubosc_scianki, w.dlugosc_zaczepu
-    os = 0.0 if _osobne_otwory(w) else _promien_przewodu(w)
-    if szyjka - os < 0.8:
-        raise BladGeometrii("Między przewodem i ścianką zostaje mniej niż 0,8 mm materiału.")
-    stozek = max(szyjka * 0.85, os + 0.6)
-    punkty = [(os, 0, 0), (kolnierz, 0, 0), (kolnierz, k, min(0.4, k * 0.3)), (szyjka, k, 0.2), (szyjka, k + g, 0.2),
-              (zaczep, k + g, 0.3), (zaczep, k + g + a * 0.3, 0.3), (stozek, k + g + a, 0.3), (os, k + g + a, 0)]
-    return Przekroj(zaokraglona_lamana(punkty)[0])
+    stozek = max(szyjka * 0.85, najmniejszy_koniec)
+    return [(kolnierz, 0, 0), (kolnierz, k, min(0.4, k * 0.3)), (szyjka, k, 0.2), (szyjka, k + g, 0.2),
+            (zaczep, k + g, 0.3), (zaczep, k + g + a * 0.3, 0.3), (stozek, k + g + a, 0.3)]
 
 
 def _promien_przewodu(w):
@@ -91,6 +105,42 @@ def _dodatki_przepustu(bryla, w):
     return bryla
 
 
+def _przekroj_stopniowanego(w):
+    """Przepust z zamkniętym stożkiem ze stopni. Ucina się go na stopniu
+    pasującym do przewodu; nieucięty jest zaślepką."""
+    n, t, h = w.liczba_stopni, w.grubosc_stozka, w.wysokosc_stopnia
+    if w.srednica_najmniejsza >= w.srednica_najwieksza:
+        raise BladGeometrii("Najmniejszy stopień musi być węższy od największego.")
+    if _promien_szyjki(w) - w.srednica_najwieksza / 2 < 0.8:
+        raise BladGeometrii("Między największym stopniem i ścianką zostaje mniej niż 0,8 mm. Zmniejsz stopień albo powiększ otwór.")
+    promienie = [(w.srednica_najwieksza + (w.srednica_najmniejsza - w.srednica_najwieksza) * i / (n - 1)) / 2 for i in range(n)]
+    uskok = promienie[0] - promienie[1]
+    if h < uskok + 1:
+        raise BladGeometrii("Stopnie są za niskie na tę różnicę średnic. Zwiększ wysokość stopnia albo ich liczbę.")
+    dol = _wysokosc_zaczepu(w)
+    wnetrze, zewnatrz = [(promienie[0], 0, 0)], []
+    for nr, r in enumerate(promienie):
+        poczatek = dol + nr * h
+        if nr:
+            # Przejście pod 45° drukuje się bez podpór, a przewód się po nim ślizga.
+            wnetrze.append((r, poczatek + uskok, 0.2))
+            zewnatrz.append((r + t, poczatek + uskok + 0.414 * t, 0.2))
+        wnetrze.append((r, poczatek + h, 0.2))
+        zewnatrz.append((r + t, poczatek + h + 0.414 * t, 0.2))
+    szczyt = dol + n * h + promienie[-1]
+    punkty = [*wnetrze, (0, szczyt, 0), (0, szczyt + math.sqrt(2) * t, 0), *reversed(zewnatrz), (promienie[0] + t, dol, 0.2)]
+    return Przekroj(zaokraglona_lamana(punkty + list(reversed(_zewnetrze(w, promienie[0] + t + 0.05))))[0])
+
+
+def _przekroj_zaslepki(w):
+    """Kołnierz z pustym trzpieniem: pusty ugina się przy wciskaniu."""
+    zaczep, srodek = _wysokosc_zaczepu(w), _promien_szyjki(w) - w.grubosc_trzpienia
+    if srodek < 0.8:
+        return Przekroj(zaokraglona_lamana([(0, 0, 0), *_zewnetrze(w, 0.5), (0, zaczep, 0)])[0])
+    punkty = [(0, 0, 0), *_zewnetrze(w, srodek + 0.6), (srodek, zaczep, 0.2), (srodek, w.grubosc_kolnierza, 0.3), (0, w.grubosc_kolnierza, 0)]
+    return Przekroj(zaokraglona_lamana(punkty)[0])
+
+
 # --- Membrana i mieszek ------------------------------------------------------
 
 def _przekroj_membrany(w):
@@ -130,24 +180,46 @@ def _przekroj_mieszka(w):
 
 # --- Parametry ---------------------------------------------------------------
 
+_OTWOR = (
+    Parametr("srednica_otworu", "Otwór w ściance", 12.0, "Średnica otworu w obudowie.", 3, 200, symbol="D"),
+    Parametr("grubosc_scianki", "Grubość ścianki", 2.5, "Grubość ścianki obudowy, którą obejmuje przepust.", 0.5, 30, symbol="g"),
+)
+_KOLNIERZ = (
+    Parametr("srednica_kolnierza", "Średnica kołnierza", 18.0, "Kołnierz od strony zewnętrznej obudowy.", 4, 250, symbol="K"),
+    Parametr("grubosc_kolnierza", "Grubość kołnierza", 2.0, "Grubość kołnierza.", 0.4, 20),
+    Parametr("dlugosc_zaczepu", "Długość zaczepu", 4.0, "Długość części za ścianką.", 1, 40),
+    Parametr("zaczep", "Wysięg zaczepu", 10.0, "O ile procent zaczep jest większy od otworu.", 0, 40, PROCENT, zaawansowany=True),
+    Parametr("luz_przepustu", "Luz szyjki", 0.0, "Różnica średnic otworu i szyjki. Zero: szyjka dotyka ścianki.", -1, 3, zaawansowany=True),
+)
+
 RODZAJE = {r.kod: r for r in (
     RodzajSpecjalny("przepust", "Przepust kablowy", "Wciskany w otwór ścianki; obejmuje jeden lub kilka przewodów.", (
-        Parametr("srednica_otworu", "Otwór w ściance", 12.0, "Średnica otworu w obudowie.", 3, 200, symbol="D"),
-        Parametr("grubosc_scianki", "Grubość ścianki", 2.5, "Grubość ścianki obudowy, którą obejmuje przepust.", 0.5, 30, symbol="g"),
+        *_OTWOR,
         Parametr("srednica_przewodu", "Średnica przewodu", 5.0, "Zmierzona średnica zewnętrzna przewodu.", 0.5, 150, symbol="d"),
         Parametr("zacisk", "Zacisk na przewodzie", 10.0, "O ile procent otwór jest mniejszy od przewodu.", 0, 40, PROCENT),
         Parametr("liczba_przewodow", "Liczba przewodów", 1, "Ile jednakowych przewodów przechodzi przez przepust.", 1, 13, LICZBA),
         Parametr("odstep_przewodow", "Odstęp przewodów", 1.2, "Materiał między sąsiednimi przewodami.", 0.6, 20, zaawansowany=True),
-        Parametr("srednica_kolnierza", "Średnica kołnierza", 18.0, "Kołnierz od strony zewnętrznej obudowy.", 4, 250, symbol="K"),
-        Parametr("grubosc_kolnierza", "Grubość kołnierza", 2.0, "Grubość kołnierza.", 0.4, 20),
-        Parametr("dlugosc_zaczepu", "Długość zaczepu", 4.0, "Długość części za ścianką.", 1, 40),
-        Parametr("zaczep", "Wysięg zaczepu", 10.0, "O ile procent zaczep jest większy od otworu.", 0, 40, PROCENT, zaawansowany=True),
-        Parametr("luz_przepustu", "Luz szyjki", 0.0, "Różnica średnic otworu i szyjki. Zero: szyjka dotyka ścianki.", -1, 3, zaawansowany=True),
+        *_KOLNIERZ,
         Parametr("grubosc_membrany", "Membrana do przebicia", 0.0, "Cienkie dno zamiast otwartego otworu. Zero je usuwa.", 0, 5, zaawansowany=True),
         tak_nie("naciecie", "Nacięcie montażowe", False, "Rozcina przepust, żeby założyć go na przewód z wtyczką. "
                 "Nacięcie jest drogą przecieku."),
         Parametr("szerokosc_naciecia", "Szerokość nacięcia", 0.2, "Szerokość szczeliny nacięcia.", 0.05, 3, zaawansowany=True)),
         _przekroj_przepustu, _dodatki_przepustu),
+    RodzajSpecjalny("przepust_stopniowany", "Przepust do przycięcia", "Zamknięty stożek ze stopni: utnij go tam, gdzie pasuje do przewodu. "
+                    "Nieucięty zaślepia otwór.", (
+        *_OTWOR,
+        Parametr("srednica_najwieksza", "Największy przewód", 7.0, "Wewnętrzna średnica pierwszego stopnia.", 1, 150),
+        Parametr("srednica_najmniejsza", "Najmniejszy przewód", 2.5, "Wewnętrzna średnica ostatniego stopnia.", 0.8, 140),
+        Parametr("liczba_stopni", "Liczba stopni", 4, "Im więcej stopni, tym łatwiej trafić w średnicę przewodu.", 2, 12, LICZBA),
+        Parametr("wysokosc_stopnia", "Wysokość stopnia", 4.0, "Długość jednego stopnia. Na niej przewód jest uszczelniony.", 1.5, 40),
+        Parametr("grubosc_stozka", "Ścianka stożka", 0.9, "Cienka ścianka lepiej obejmuje przewód. Dysza 0,4 potrzebuje co najmniej "
+                 "0,84 mm na dwie ścieżki.", 0.4, 10, symbol="t"),
+        *_KOLNIERZ), _przekroj_stopniowanego),
+    RodzajSpecjalny("zaslepka", "Zaślepka otworu", "Zamyka nieużywany otwór w obudowie.", (
+        *_OTWOR,
+        Parametr("grubosc_trzpienia", "Ścianka trzpienia", 1.6, "Trzpień jest pusty, więc ugina się przy wciskaniu. Większa od promienia "
+                 "otworu daje pełny.", 0.6, 30, symbol="t"),
+        *_KOLNIERZ), _przekroj_zaslepki),
     RodzajSpecjalny("membrana", "Membrana", "Cienka przegroda z grubszym obrzeżem; fale zwiększają skok.", (
         Parametr("srednica", "Średnica zewnętrzna", 50.0, "Średnica z obrzeżem.", 5, 500, symbol="D"),
         Parametr("grubosc_membrany", "Grubość membrany", 0.8, "Grubość cienkiej części.", 0.2, 10, symbol="t"),

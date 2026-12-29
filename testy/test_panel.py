@@ -13,7 +13,7 @@ if JEST_OKNO:
     import FreeCADGui as Gui
     import Part
     from PySide import QtCore, QtGui, QtWidgets
-    from uszczelki import materialy, obiekty, wlasne_profile
+    from uszczelki import dobor, materialy, obiekty, wlasne_profile
     from uszczelki import obliczenia as obl
     from uszczelki.gui import panel as modul_panelu
     from uszczelki.gui.okno_materialow import OknoMaterialow
@@ -79,6 +79,49 @@ class TestPanel(unittest.TestCase):
                                           QtCore.Qt.MouseButton.NoButton, QtCore.Qt.KeyboardModifier.NoModifier, QtCore.Qt.ScrollPhase.NoScrollPhase, False)
                 QtWidgets.QApplication.sendEvent(k, kolko)
                 self.assertEqual(odczyt(), przed, nazwa)
+
+    def _dobierz(self, kod, **pomiary):
+        self.p.lista_doboru.setCurrentIndex(self.p.lista_doboru.findData(kod))
+        for pole in self.p.pola_doboru[kod]:
+            if pole.parametr.nazwa in pomiary:
+                wartosc = pomiary[pole.parametr.nazwa]
+                (pole.kontrolka.setCurrentText if isinstance(wartosc, str) else pole.kontrolka.setValue)(wartosc)
+        self.p._dobierz()
+
+    def test_dobor_kazdego_przypadku_daje_bryle(self):
+        for kod in dobor.PRZYPADKI:
+            with self.subTest(kod):
+                self.p._nowa()
+                self._dobierz(kod)
+                self.assertTrue(self.p.wynik_doboru.text())
+                self.p._utworz()
+                self.assertTrue(self.p.stan.obiekt.isValid(), self.p.komunikat.text())
+                self.assertNotIn("■", self.p.komunikat.text())
+
+    def test_dobor_zmienia_biezaca_uszczelke(self):
+        self._wpisz("skurcz_xy", 1.5)
+        self._dobierz("czapka", srednica_czapki=62.0)
+        self.p._utworz()
+        obj, przed = self.p.stan.obiekt, self.p.stan.obiekt.Shape.Volume
+        self._dobierz("czapka", srednica_czapki=62.4)
+        self.p.zegar.stop()
+        self.p._zastosuj()
+        self.assertEqual(self.p.stan.obiekt.Name, obj.Name)
+        self.assertNotAlmostEqual(obj.Shape.Volume, przed, places=1)
+        self.assertAlmostEqual(obj.SkurczXy, 1.5)
+
+    def test_nieudany_dobor_nic_nie_zmienia(self):
+        przed = (self.p.stan.kod, dict(self.p.stan.dane))
+        self._dobierz("czapka", srednica_czapki=61.0)
+        self.assertIn("muszą rosnąć", self.p.komunikat.text())
+        self.assertEqual((self.p.stan.kod, self.p.stan.dane), przed)
+        self._dobierz("czapka", srednica_czapki=62.0)
+
+    def test_pomiary_nie_gina_przy_zmianie_przypadku(self):
+        self._dobierz("blacha", grubosc_blachy=1.2)
+        self._dobierz("przewod")
+        self._dobierz("blacha")
+        self.assertAlmostEqual(self.p.stan.dane["grubosc_krawedzi_panelu"], 1.3)
 
     def test_kropka_i_przecinek(self):
         k = self.p.pola["srednica"].kontrolka

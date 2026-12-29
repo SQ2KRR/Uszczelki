@@ -11,7 +11,7 @@ from .. import dopasowanie as dop
 from .. import obliczenia as obl
 from ..kontur import BladGeometrii
 from ..projekt import (DO_WYWINIECIA, PARAMETRY_DROGI, PARAMETRY_DRUKU, PARAMETRY_ZABUDOWY, ROBOCZA, Projekt)
-from ..przekroje import KOD_WLASNEGO, PRZEKROJE, rodzaj
+from ..przekroje import KOD_WLASNEGO, PRZEKROJE, poczatkowe, rodzaj
 from ..uwagi import liczba
 
 # Błędy, które panel pokazuje w pasku uwag zamiast w konsoli.
@@ -28,6 +28,11 @@ def grupy():
     wynik[GRUPA_SPECJALNE] = [(r.kod, r.nazwa, r.opis) for r in specjalne.RODZAJE.values()]
     wynik[GRUPA_WLASNE] = [(KOD_WLASNEGO, obiekty.NAZWA_WLASNEGO, "Zamknięty szkic, plik DXF/SVG albo przekrój z biblioteki.")]
     return wynik
+
+
+def _startowe(kod):
+    """Wartości, od których zaczyna dany rodzaj, inne niż ogólne domyślne."""
+    return plaskie.RODZAJE[kod][2] if kod in plaskie.RODZAJE else poczatkowe(kod)
 
 
 def rodzina_kodu(kod):
@@ -83,21 +88,29 @@ class Stan:
             zmienione = {k: v for k, v in zmienione.items() if k in wspolne}
             self.obiekt, self.postac = None, ROBOCZA
         self.kod = kod
-        poczatkowe = plaskie.RODZAJE[kod][2] if kod in plaskie.RODZAJE else {}
-        self.dane = {**poczatkowe, **zmienione}
-        self.dane.update({k: v for k, v in poczatkowe.items() if k == "ksztalt_obrysu"})
+        startowe = _startowe(kod)
+        self.dane = {**startowe, **zmienione}
+        self.dane.update({k: v for k, v in startowe.items() if k == "ksztalt_obrysu"})
         self.uzupelnij()
 
     def _domyslna(self, p):
-        if self.kod in plaskie.RODZAJE:
-            return plaskie.RODZAJE[self.kod][2].get(p.nazwa, p.domyslna)
-        return p.domyslna
+        return _startowe(self.kod).get(p.nazwa, p.domyslna)
+
+    def przyjmij_dobor(self, d):
+        """Wynik doboru zmienia bieżącą uszczelkę. Materiał, zmierzony skurcz
+        i struktura zostają, bo nie zależą od uszczelnianej części."""
+        if self.rodzina != rodzina_kodu(d.kod):
+            self.obiekt = None
+        self.zrodlo, self.szkic, self.zapisany = None, None, ""
+        self.kod, self.postac = d.kod, ROBOCZA
+        druk = {p.nazwa: self.dane[p.nazwa] for p in PARAMETRY_DRUKU}
+        self.dane = {**_startowe(d.kod), **druk, **d.parametry}
+        self.uzupelnij()
 
     def zastosowanie(self, z):
         self.__init__()
         self.kod, self.postac = z.rodzaj, z.postac or ROBOCZA
-        poczatkowe = plaskie.RODZAJE[z.rodzaj][2] if z.rodzaj in plaskie.RODZAJE else {}
-        self.dane = {**poczatkowe, **z.parametry}
+        self.dane = {**_startowe(z.rodzaj), **z.parametry}
         self.uzupelnij()
 
     # --- Obiekt w dokumencie ---
@@ -201,9 +214,9 @@ class Stan:
         zmierzone = obiekty.wymiary_ze_zrodla(self.kod, znalezione)
         if not zmierzone:
             self.zrodlo = None
-            raise BladGeometrii("Z tego elementu nie wynika żaden wymiar uszczelnienia. Przepust i membrana potrzebują otworu, mieszek wałka.")
+            raise BladGeometrii("Z tego elementu nie wynika żaden wymiar uszczelnienia. Przepust, zaślepka i membrana potrzebują otworu, mieszek wałka.")
         self.dane.update(zmierzone)
-        if self.kod == "przepust":
+        if self.kod in specjalne.W_SCIANCE:
             # Kołnierz musi zakryć otwór; mniejszy od niego dałby błąd zamiast bryły.
             self.dane["srednica_kolnierza"] = max(self.dane["srednica_kolnierza"], round(self.dane["srednica_otworu"] * 1.4, 1))
         opisy = {p.nazwa: p.etykieta for p in self.parametry_przekroju()}

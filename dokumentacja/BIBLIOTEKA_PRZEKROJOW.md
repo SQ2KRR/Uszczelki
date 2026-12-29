@@ -1,4 +1,4 @@
-# Biblioteka przekrojów – Uszczelki 1.1
+# Biblioteka przekrojów – Uszczelki 2.0
 
 Plik powstaje z kodu poleceniem `python3 narzedzia/zbuduj_dokumentacje.py`. Rysunki pokazują wymiary domyślne.
 
@@ -258,6 +258,23 @@ Kod: `profil_w`. Dwa połączone V: trzy linie styku i duża podatność.
 | Promień zgięcia | `promien_przejscia` | 0,5 mm | 0–20 | Wewnętrzny promień w zgięciach. |
 | Wysokość środka | `wysokosc_srodka` | 85 % | 20–100 | Wysokość środkowego grzbietu względem ramion. |
 
+## Warga pod czapkę
+
+Kod: `wargowy_osiowy`. Pierścień w rowku z cienką wargą leżącą wzdłuż osi. Miękko uszczelnia nasuwaną czapkę, osłonę anteny albo rurę; mieści się już w rowku 1,7 mm.
+
+![Warga pod czapkę](obrazy/przekroj_wargowy_osiowy.svg)
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Szerokość pierścienia | `szerokosc` | 2,1 mm | 1,2–60 | Wymiar wzdłuż osi, czyli wysokość wydruku. Ma być o około 0,2 mm mniejszy od szerokości rowka. |
+| Wysokość luzem | `wysokosc` | 2,2 mm | 0,8–60 | Od podstawy do czubka wargi przed założeniem. Nadwyżka ponad miejsce między dnem rowka i czapką to ugięcie wargi. |
+| Układ warg | `uklad_warg` | jedna | jedna; dwie w jedną stronę; trzy w jedną stronę; dwie rozchylone | Jedna warga wystarcza w wąskim rowku. Dwie w jedną stronę potrzebują rowka od około 4 mm. Rozchylone działają w obie strony i nie trzeba pilnować, którą stroną założyć pierścień. |
+| Grubość podstawy | `grubosc_podstawy` | 0,84 mm | 0,2–50 | Grubość pierścienia, który leży na dnie rowka. |
+| Grubość wargi | `grubosc_wargi` | 0,45 mm | 0,2–10 | Mierzona w poprzek pierścienia: jedna ścieżka dyszy 0,4 to około 0,45 mm. Dwa razy grubsza warga jest osiem razy sztywniejsza. |
+| Wygięcie wargi | `wygiecie_wargi` | 10 ° | 0–40 | O ile bardziej odchylony jest czubek niż nasada. Dzięki temu po ugięciu styka się czubek, a nie środek wargi. |
+| Szczelina przy nasadzie | `szczelina_wargi` | 0,25 mm | 0,1–10 | Odstęp wargi od podstawy u nasady. Mniejszy niż połowa ścieżki skleiłby się w druku. |
+| Grubość nasady | `grubosc_nasady` | 0,45 mm | 0,2–20 | Pełny materiał, z którego wyrasta warga. |
+
 ## Komorowy
 
 Kod: `komorowy`. Jedna komora: duże ugięcie przy małym docisku.
@@ -322,19 +339,20 @@ Kod: `z_ogranicznikiem`. Po zgnieceniu garbu docisk przejmują barki, więc nie 
 
 ## Nakładka na krawędź
 
-Kod: `krawedziowy`. Zaciska się na krawędzi ścianki. Z garbem rurowym uszczelnia pokrywę lub drzwiczki.
+Kod: `krawedziowy`. Zaciska się na krawędzi blachy lub ścianki. Garb albo warga uszczelnia pokrywę lub drzwiczki.
 
 ![Nakładka na krawędź](obrazy/przekroj_krawedziowy.svg)
 
 | Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
 |---|---|---|---|---|
-| Grubość ścianki obudowy | `grubosc_krawedzi_panelu` | 2 mm | 0,4–30 | Grubość krawędzi, na którą wchodzi profil. |
+| Grubość blachy lub ścianki | `grubosc_krawedzi_panelu` | 2 mm | 0,4–30 | Grubość krawędzi, na którą wchodzi profil. Zmierz razem z lakierem. |
 | Głębokość osadzenia | `glebokosc_osadzenia` | 7 mm | 1–60 | Jak głęboko krawędź wchodzi w profil. |
 | Grubość ścianki profilu | `grubosc_scianki` | 1,6 mm | 0,4–20 | Grubość ramion obejmujących krawędź. |
 | Liczba zadziorów | `liczba_zadziorow` | 2 szt. | 0–8 | Zadziory na każdym ramieniu. |
 | Długość zadzioru | `dlugosc_zadzioru` | 0,6 mm | 0,1–5 | O ile zadzior wystaje do szczeliny. |
-| Średnica garbu | `srednica_garbu` | 6 mm | 0–60 | Zewnętrzna średnica pustej rurki na górze. Zero ją usuwa. |
-| Grubość ścianki garbu | `grubosc_garbu` | 1 mm | 0,2–10 | Grubość ścianki pustej rurki. |
+| Część uszczelniająca | `dodatek_nakladki` | garb na górze | garb na górze; garb z boku; warga na górze; warga z boku; bez dodatku | Garb na górze uszczelnia pokrywę dociskaną z góry, garb z boku drzwiczki, które zamykają się obok krawędzi. Warga potrzebuje mniejszego docisku. Bez dodatku zostaje sama osłona ostrej krawędzi. |
+| Wielkość garbu lub wargi | `srednica_garbu` | 6 mm | 0–60 | Średnica pustej rurki albo wysięg wargi. Zero usuwa dodatek. |
+| Ścianka garbu lub grubość wargi | `grubosc_garbu` | 1 mm | 0,2–10 | Grubość ścianki rurki albo wargi. Decyduje o miękkości. |
 
 ## Wciskany w rowek
 
@@ -371,10 +389,10 @@ Kod: `labiryntowy`. Bezstykowe zęby przeciw pyłowi i zachlapaniu. Nie zatrzyma
 
 | Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
 |---|---|---|---|---|
-| Kształt uszczelki | `ksztalt_drogi` | okrąg | okrąg; owal; elipsa; prostokąt; wielokąt; kontur z modelu | Linia, wzdłuż której biegnie przekrój. „Kontur z modelu” bierze obrys z zaznaczonej ściany, krawędzi albo szkicu. |
+| Kształt uszczelki | `ksztalt_drogi` | okrąg | okrąg; owal; elipsa; prostokąt; wielokąt; kontur z modelu; odcinek prosty | Linia, wzdłuż której biegnie przekrój. „Kontur z modelu” bierze obrys z zaznaczonej ściany, krawędzi albo szkicu. „Odcinek prosty” to taśma do przycięcia. |
 | Wymiar nadrzędny | `wymiar_nadrzedny` | średnica wewnętrzna | średnica wewnętrzna; średnica zewnętrzna; średnica podziałowa | Która średnica jest zadana. Pozostałe program przeliczy. |
 | Średnica | `srednica` | 40 mm | 1–2000 | Średnica pierścienia według wybranego wymiaru nadrzędnego. |
-| Długość konturu | `dlugosc_konturu` | 80 mm | 2–2000 | Długość linii środkowej uszczelki; dla wielokąta średnica okręgu przez wierzchołki. |
+| Długość konturu | `dlugosc_konturu` | 80 mm | 2–2000 | Długość linii środkowej uszczelki; dla wielokąta średnica okręgu przez wierzchołki, dla odcinka prostego długość taśmy. |
 | Szerokość konturu | `szerokosc_konturu` | 60 mm | 2–2000 | Szerokość linii środkowej uszczelki. |
 | Promień naroży | `promien_konturu` | 8 mm | 0–1000 | Promień linii środkowej w narożach. Musi być większy od połowy szerokości przekroju. |
 | Liczba boków | `liczba_bokow` | 6 szt. | 3–24 | Liczba boków wielokąta. |

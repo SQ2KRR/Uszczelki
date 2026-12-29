@@ -18,6 +18,7 @@ from ..zastosowania import ZASTOSOWANIA
 from . import styl
 from .uklad_okna import pokaz_czytelnie
 from .kontrolki import Lista, Podglad, Pole, Sekcja, etykieta, przycisk, rzad
+from .panel_doboru import DoborZPomiarow
 from .panel_modelu import DzialaniaModelu
 from .panel_plikow import DzialaniaPlikow
 from .stan import BLEDY, Stan, grupy
@@ -27,7 +28,7 @@ OPOZNIENIE = 350  # ms; tyle czekamy na koniec wpisywania, zanim przeliczymy bry
 _panel = None
 
 
-class PanelUszczelek(DzialaniaModelu, DzialaniaPlikow, QtWidgets.QDockWidget):
+class PanelUszczelek(DoborZPomiarow, DzialaniaModelu, DzialaniaPlikow, QtWidgets.QDockWidget):
     def __init__(self, rodzic):
         super().__init__("Uszczelki", rodzic)
         self.setObjectName("UszczelkiPanelBoczny")
@@ -102,6 +103,7 @@ class PanelUszczelek(DzialaniaModelu, DzialaniaPlikow, QtWidgets.QDockWidget):
         self.uklad_sekcji.setSpacing(0)
         self.sekcje = {}
         for klucz, tytul, opis, otwarta in (
+                ("dobor", "Dobór z pomiarów", "Wpisz wymiary zmierzone suwmiarką; program dobierze rodzaj i przekrój.", True),
                 ("rodzaj", "Rodzaj uszczelnienia", "Gotowe zastosowania i pełna lista rodzajów.", True),
                 ("model", "Dopasowanie do modelu", "Uszczelka według zaznaczonej ściany, krawędzi, szkicu, otworu albo rowka.", True),
                 ("wymiary", "Wymiary", "Kształt i wielkość całej uszczelki.", True),
@@ -127,6 +129,7 @@ class PanelUszczelek(DzialaniaModelu, DzialaniaPlikow, QtWidgets.QDockWidget):
 
     def _sekcje_stale(self):
         """Sekcje, których zawartość nie zależy od rodzaju uszczelki."""
+        self._sekcja_doboru()
         self._sekcja_rodzaju()
         self._sekcja_modelu()
         self._sekcja_rowka()
@@ -252,7 +255,7 @@ class PanelUszczelek(DzialaniaModelu, DzialaniaPlikow, QtWidgets.QDockWidget):
         for nazwa, pole in {**self.pola, **self.pola_rowka}.items():
             pole.pokaz(nazwa not in niepotrzebne and (zaaw or not pole.parametr.zaawansowany))
         widoczne = {"montaz": bool(self.stan.parametry_zabudowy()), "przekroj": self.stan.rodzina != "płaska", "wymiary": self.stan.rodzina != "specjalna",
-                    "rowek": profilowa or self.stan.kod == "przepust", "struktura": zaaw, "druk": True, "obliczenia": zaaw or profilowa, "dokumentacja": True}
+                    "rowek": profilowa or self.stan.kod in specjalne.W_SCIANCE, "struktura": zaaw, "druk": True, "obliczenia": zaaw or profilowa, "dokumentacja": True}
         for klucz, pokaz in widoczne.items():
             self.sekcje[klucz].setVisible(pokaz)
         self.opis_struktury.setText(tech.OPISY_STRUKTUR[d["struktura"]])
