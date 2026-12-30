@@ -8,9 +8,10 @@ import os
 
 from PySide import QtCore, QtWidgets
 
+from ..jezyk import T, jezyk
 from ..sciezki import KATALOG_DODATKU
 from . import styl
-from .kontrolki import przycisk, rzad
+from .kontrolki import etykieta, przycisk, rzad
 
 DOKUMENTACJA = os.path.join(KATALOG_DODATKU, "dokumentacja")
 DZIALY = (("Instrukcja", "INSTRUKCJA.md"), ("Przyssawki", "PRZYSSAWKI.md"), ("Druk z TPU", "DRUK_TPU.md"),
@@ -20,17 +21,19 @@ DZIALY = (("Instrukcja", "INSTRUKCJA.md"), ("Przyssawki", "PRZYSSAWKI.md"), ("Dr
 class OknoPomocy(QtWidgets.QDialog):
     def __init__(self, rodzic):
         super().__init__(rodzic, objectName="UszczelkiOkno")
-        self.setWindowTitle("Uszczelki – instrukcja")
+        self.setWindowTitle(T("Uszczelki – instrukcja"))
         self.setStyleSheet(styl.arkusz(styl.kolory()))
         self.resize(860, 760)
         self.tresc = QtWidgets.QTextBrowser()
         self.tresc.setOpenExternalLinks(True)
         self.tresc.setSearchPaths([DOKUMENTACJA])
-        przyciski = [przycisk(nazwa, f"Pokazuje dział „{nazwa}”.", lambda p=plik: self.pokaz(p)) for nazwa, plik in DZIALY]
+        przyciski = [przycisk(T(nazwa), T("Pokazuje dział „{0}”.").format(T(nazwa)), lambda p=plik: self.pokaz(p)) for nazwa, plik in DZIALY]
         uklad = QtWidgets.QVBoxLayout(self)
         uklad.addWidget(rzad(*przyciski))
+        if jezyk() != "pl":
+            uklad.addWidget(etykieta(T("Instrukcja jest tylko po polsku.")))
         uklad.addWidget(self.tresc, 1)
-        uklad.addWidget(przycisk("Zamknij", "Zamyka okno.", self.accept))
+        uklad.addWidget(przycisk(T("Zamknij"), T("Zamyka okno."), self.accept))
         self.pokaz(DZIALY[0][1])
 
     def pokaz(self, plik):

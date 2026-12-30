@@ -9,6 +9,7 @@ import math
 import FreeCAD as App
 import Part
 
+from .jezyk import T
 from .kontur import BladGeometrii, zaokraglona_lamana
 from .uklad import ELIPSA, ODCINEK, OKRAG, OWAL, PROSTOKAT, WIELOKAT, Z_MODELU
 
@@ -18,7 +19,7 @@ V = App.Vector
 def kontur(ksztalt, dlugosc, szerokosc=0.0, promien=0.0, boki=6):
     """Kontur o zadanym gabarycie, ze środkiem w początku układu."""
     if min(dlugosc, szerokosc or dlugosc) <= 0:
-        raise BladGeometrii("Wymiary konturu muszą być dodatnie.")
+        raise BladGeometrii(T("Wymiary konturu muszą być dodatnie."))
     if ksztalt == OKRAG:
         return Part.Wire(Part.makeCircle(dlugosc / 2))
     if ksztalt == ODCINEK:
@@ -31,7 +32,7 @@ def kontur(ksztalt, dlugosc, szerokosc=0.0, promien=0.0, boki=6):
         return prostokat(dlugosc, szerokosc, promien)
     if ksztalt == WIELOKAT:
         return wielokat(dlugosc, int(boki), promien)
-    raise BladGeometrii(f"Kształt „{ksztalt}” wymaga wskazania konturu w modelu.")
+    raise BladGeometrii(T("Kształt „{0}” wymaga wskazania konturu w modelu.").format(T(ksztalt)))
 
 
 def _elipsa(a, b):
@@ -54,7 +55,7 @@ def prostokat(dlugosc, szerokosc, promien):
 
 def wielokat(srednica_opisana, boki, promien):
     if boki < 3:
-        raise BladGeometrii("Wielokąt musi mieć co najmniej 3 boki.")
+        raise BladGeometrii(T("Wielokąt musi mieć co najmniej 3 boki."))
     r = srednica_opisana / 2
     katy = [2 * math.pi * i / boki + math.pi / 2 for i in range(boki)]
     return _z_punktow([(r * math.cos(k), r * math.sin(k), promien) for k in katy])
@@ -78,10 +79,10 @@ def odsun(drut, odleglosc):
         wynik = drut.makeOffset2D(odleglosc, 0, False, False, True)
     except (Part.OCCError, App.Base.FreeCADError, ValueError, RuntimeError) as blad:
         # Wersje FreeCAD zgłaszają pusty wynik odsunięcia różnymi wyjątkami.
-        raise BladGeometrii("Nie da się odsunąć konturu o tyle. Zmniejsz szerokość albo odsunięcie.") from blad
+        raise BladGeometrii(T("Nie da się odsunąć konturu o tyle. Zmniejsz szerokość albo odsunięcie.")) from blad
     druty = wynik.Wires
     if len(druty) != 1 or not druty[0].isClosed():
-        raise BladGeometrii("Po odsunięciu kontur rozpada się na części. Zmniejsz odsunięcie albo szerokość.")
+        raise BladGeometrii(T("Po odsunięciu kontur rozpada się na części. Zmniejsz odsunięcie albo szerokość."))
     return uporzadkuj(druty[0])
 
 
@@ -102,7 +103,7 @@ def pas(drut, zapas):
 def _odsuniety_okrag(okrag, odleglosc):
     r = okrag.Radius + odleglosc
     if r <= 1e-3:
-        raise BladGeometrii("Okrąg jest za mały na takie odsunięcie.")
+        raise BladGeometrii(T("Okrąg jest za mały na takie odsunięcie."))
     return Part.Wire(Part.makeCircle(r, okrag.Center, V(0, 0, 1)))
 
 
@@ -111,10 +112,10 @@ def uporzadkuj(drut):
     krawedzie = [k for k in drut.Edges if k.Length > 1e-6]
     grupy = Part.sortEdges(krawedzie)
     if len(grupy) != 1:
-        raise BladGeometrii("Kontur składa się z rozłącznych części.")
+        raise BladGeometrii(T("Kontur składa się z rozłącznych części."))
     wynik = Part.Wire(grupy[0])
     if not wynik.isClosed():
-        raise BladGeometrii("Kontur nie jest zamknięty.")
+        raise BladGeometrii(T("Kontur nie jest zamknięty."))
     return wynik
 
 

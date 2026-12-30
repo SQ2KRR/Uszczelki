@@ -6,6 +6,7 @@ import FreeCADGui as Gui
 from PySide import QtWidgets
 
 from .. import obiekty, rowki, wlasne_profile, zalezne
+from ..jezyk import T
 from ..kontur import BladGeometrii
 from ..uwagi import liczba
 from .kontrolki import Pole, etykieta, przycisk, rzad
@@ -18,11 +19,11 @@ class DzialaniaModelu:
     def _sekcja_modelu(self):
         s = self.sekcje["model"]
         s.dodaj_szeroko(rzad(
-            przycisk("Z zaznaczenia", "Zaznacz w modelu ścianę, zamknięte krawędzie, szkic, wałek albo otwór i naciśnij. Położenie "
-                     "uszczelki zostanie dobrane tak, by ominąć otwory na śruby.", self._z_zaznaczenia),
-            przycisk("Istniejący rowek", "Zaznacz dno rowka. Program zmierzy jego głębokość i szerokość i policzy zgniot.",
+            przycisk(T("Z zaznaczenia"), T("Zaznacz w modelu ścianę, zamknięte krawędzie, szkic, wałek albo otwór i naciśnij. Położenie uszczelki "
+                                        "zostanie dobrane tak, by ominąć otwory na śruby."), self._z_zaznaczenia),
+            przycisk(T("Istniejący rowek"), T("Zaznacz dno rowka. Program zmierzy jego głębokość i szerokość i policzy zgniot."),
                      lambda: self._z_zaznaczenia(True)),
-            przycisk("Odepnij", "Zrywa powiązanie z modelem. Uszczelka zostaje w ostatnim położeniu.", self._odepnij)))
+            przycisk(T("Odepnij"), T("Zrywa powiązanie z modelem. Uszczelka zostaje w ostatnim położeniu."), self._odepnij)))
         self.opis_zrodla = etykieta("")
         s.dodaj_szeroko(self.opis_zrodla)
         for p in obiekty.PARAMETRY_ZRODLA:
@@ -37,21 +38,21 @@ class DzialaniaModelu:
             pole.ustaw(p.domyslna)
             self.pola_rowka[p.nazwa] = pole
             s.dodaj_pole(pole)
-        s.dodaj_szeroko(przycisk("Wytnij w zaznaczonej części", "Zaznacz obudowę, wałek albo pokrywę. Powstaje nowe wycięcie, a oryginał "
-                                 "zostaje w dokumencie. Ctrl+Z cofa zmianę.", self._wytnij_rowek))
-        s.dodaj_szeroko(przycisk("Utwórz samo narzędzie", "Dodaje przezroczystą bryłę rowka albo gniazda, zależną od uszczelki. Odejmij ją "
-                                 "sam, jeśli część powstaje w innym miejscu.", self._utworz_rowek))
-        self.przycisk_zlozenia = przycisk("Pokaż złożenie w modelu", "Dodaje wycinki obu części z odsłoniętą ćwiartką i przestawia uszczelkę "
-                                          "w położenie po założeniu.", self._pokaz_zlozenie)
+        s.dodaj_szeroko(przycisk(T("Wytnij w zaznaczonej części"), T("Zaznacz obudowę, wałek albo pokrywę. Powstaje nowe wycięcie, a oryginał "
+                                                                     "zostaje w dokumencie. Ctrl+Z cofa zmianę."), self._wytnij_rowek))
+        s.dodaj_szeroko(przycisk(T("Utwórz samo narzędzie"), T("Dodaje przezroczystą bryłę rowka albo gniazda, zależną od uszczelki. Odejmij ją "
+                                                               "sam, jeśli część powstaje w innym miejscu."), self._utworz_rowek))
+        self.przycisk_zlozenia = przycisk(T("Pokaż złożenie w modelu"), T("Dodaje wycinki obu części z odsłoniętą ćwiartką i przestawia uszczelkę "
+                                                                          "w położenie po założeniu."), self._pokaz_zlozenie)
         s.dodaj_szeroko(self.przycisk_zlozenia)
 
     def _dodatki_montazu(self):
         s = self.sekcje["montaz"]
         if self.stan.rodzina == "płaska":
-            s.dodaj_szeroko(przycisk("Dodaj tuleje dystansowe", "Sztywne tuleje w otworach śrub. Po dokręceniu śruby opierają się na nich, "
-                                     "więc zgniot uszczelki nie zależy od siły dokręcania.", self._dodaj_tuleje))
-        self.przycisk_porownania = przycisk("Porównaj przed i po wywinięciu", "Stawia obok kopię uszczelki w drugiej postaci. Pokazuje samą "
-                                            "geometrię, a nie symulację materiału.", self._porownaj)
+            s.dodaj_szeroko(przycisk(T("Dodaj tuleje dystansowe"), T("Sztywne tuleje w otworach śrub. Po dokręceniu śruby opierają się na nich, "
+                                                                     "więc zgniot uszczelki nie zależy od siły dokręcania."), self._dodaj_tuleje))
+        self.przycisk_porownania = przycisk(T("Porównaj przed i po wywinięciu"), T("Stawia obok kopię uszczelki w drugiej postaci. Pokazuje samą "
+                                                                                   "geometrię, a nie symulację materiału."), self._porownaj)
         s.dodaj_szeroko(self.przycisk_porownania)
 
     # --- Obiekt i model ---
@@ -85,7 +86,7 @@ class DzialaniaModelu:
         def dzialanie():
             wybor = [s for s in Gui.Selection.getSelectionEx("", 0) if not obiekty.jest_uszczelka(s.Object)]
             if len(wybor) != 1:
-                raise BladGeometrii("Zaznacz elementy jednego obiektu: ścianę, krawędzie, szkic, wałek albo otwór.")
+                raise BladGeometrii(T("Zaznacz elementy jednego obiektu: ścianę, krawędzie, szkic, wałek albo otwór."))
             elementy = [n.split(".")[-1] for n in wybor[0].SubElementNames if n.split(".")[-1]]
             obj, elementy = _obiekt_i_elementy(wybor[0], elementy)
             przed = dict(self.stan.dane), self.stan.zrodlo
@@ -114,7 +115,7 @@ class DzialaniaModelu:
 
     def _istniejaca(self):
         if not self.stan.obiekt_istnieje():
-            raise BladGeometrii("Najpierw utwórz uszczelkę.")
+            raise BladGeometrii(T("Najpierw utwórz uszczelkę."))
         return self.stan.obiekt
 
     def _rowek_uszczelki(self):
@@ -123,12 +124,12 @@ class DzialaniaModelu:
     def _utworz_rowek(self):
         rowek = self._wykonaj(self._rowek_albo_nowy)
         if rowek:
-            self.pokaz_komunikat(f"● Narzędzie: {'; '.join(rowek.Wyniki).lower()}.", "ok")
+            self.pokaz_komunikat(T("● Narzędzie: {0}.").format('; '.join(rowek.Wyniki).lower()), "ok")
         return rowek
 
     def _rowek_albo_nowy(self):
         uszczelka = self._istniejaca()
-        return self._rowek_uszczelki() or self._dodaj_zalezny("narzędzie rowka", lambda: zalezne.utworz_rowek(uszczelka, self.parametry_rowka))
+        return self._rowek_uszczelki() or self._dodaj_zalezny(T("narzędzie rowka"), lambda: zalezne.utworz_rowek(uszczelka, self.parametry_rowka))
 
     def _dodaj_zalezny(self, nazwa, tworz):
         """Nieudany obiekt nie zostaje w drzewie: błąd cofa całą operację."""
@@ -139,20 +140,20 @@ class DzialaniaModelu:
                 if not obj.isValid():
                     raise BladGeometrii(obj.getStatusString())
             return wynik
-        return self._w_transakcji(f"Uszczelki: {nazwa}", dzialanie)
+        return self._w_transakcji(T("Uszczelki: {0}").format(nazwa), dzialanie)
 
     def _pokaz_zlozenie(self):
         def dzialanie():
             uszczelka = self._istniejaca()
-            czesci = self._dodaj_zalezny("złożenie", lambda: zalezne.utworz_zlozenie(uszczelka, self._rowek_uszczelki()))
+            czesci = self._dodaj_zalezny(T("złożenie"), lambda: zalezne.utworz_zlozenie(uszczelka, self._rowek_uszczelki()))
             self.wczytaj_obiekt(uszczelka)
             return czesci
         if self._wykonaj(dzialanie):
-            self.pokaz_komunikat("● Dodano obie części. Właściwość „OdslonWnetrze” zamyka odsłoniętą ćwiartkę.", "ok")
+            self.pokaz_komunikat(T("● Dodano obie części. Właściwość „OdslonWnetrze” zamyka odsłoniętą ćwiartkę."), "ok")
 
     def _porownaj(self):
-        if self._wykonaj(lambda: self._dodaj_zalezny("porównanie", lambda: zalezne.utworz_porownanie(self._istniejaca()))):
-            self.pokaz_komunikat("● Obok stoi ta sama uszczelka przed wywinięciem albo po nim. Obie zmieniają się razem.", "ok")
+        if self._wykonaj(lambda: self._dodaj_zalezny(T("porównanie"), lambda: zalezne.utworz_porownanie(self._istniejaca()))):
+            self.pokaz_komunikat(T("● Obok stoi ta sama uszczelka przed wywinięciem albo po nim. Obie zmieniają się razem."), "ok")
 
     def _dodaj_tuleje(self):
         def dzialanie():
@@ -162,24 +163,25 @@ class DzialaniaModelu:
                 self.stan.dane["naddatek_otworow"] = 2.4
                 self.stan.zapisz(uszczelka.Document)
                 self.odswiez_wszystko()
-            return self._dodaj_zalezny("tuleje dystansowe", lambda: zalezne.utworz_tuleje(uszczelka))
+            return self._dodaj_zalezny(T("tuleje dystansowe"), lambda: zalezne.utworz_tuleje(uszczelka))
         tuleje = self._wykonaj(dzialanie)
         if tuleje:
-            self.pokaz_komunikat(f"● {'; '.join(tuleje.Wyniki)}. Otwory w uszczelce mają na nie miejsce.", "ok")
+            self.pokaz_komunikat(T("● {0}. Otwory w uszczelce mają na nie miejsce.").format('; '.join(tuleje.Wyniki)), "ok")
 
     def _wytnij_rowek(self):
         cele = [o for o in Gui.Selection.getSelection() if not obiekty.rodzina(o) and hasattr(o, "Shape")]
         if len(cele) != 1:
-            self.pokaz_komunikat("■ Zaznacz jedną część, w której ma powstać rowek.", "blad")
+            self.pokaz_komunikat(T("■ Zaznacz jedną część, w której ma powstać rowek."), "blad")
             return
         rowek = self._utworz_rowek()
         if not rowek:
             return
-        wyciecie = self._wykonaj(lambda: self._w_transakcji("Uszczelki: wycięcie rowka", lambda: zalezne.wytnij(cele[0], rowek)))
+        wyciecie = self._wykonaj(lambda: self._w_transakcji(T("Uszczelki: wycięcie rowka"), lambda: zalezne.wytnij(cele[0], rowek)))
         if wyciecie:
             ubytek = cele[0].Shape.Volume - wyciecie.Shape.Volume
-            self.pokaz_komunikat(f"● Rowek wycięty, ubyło {liczba(ubytek, 0)} mm³. Oryginał „{cele[0].Label}” jest ukryty, ale bez zmian." if ubytek > 1e-3
-                                 else "▲ Narzędzie rowka nie dotyka tej części. Sprawdź położenie uszczelki.", "ok" if ubytek > 1e-3 else "blad")
+            self.pokaz_komunikat(T("● Rowek wycięty, ubyło {0} mm³. Oryginał „{1}” jest ukryty, ale bez zmian.").format(
+                liczba(ubytek, 0), cele[0].Label) if ubytek > 1e-3
+                                 else T("▲ Narzędzie rowka nie dotyka tej części. Sprawdź położenie uszczelki."), "ok" if ubytek > 1e-3 else "blad")
 
     # --- Własne przekroje ---
 
@@ -187,7 +189,7 @@ class DzialaniaModelu:
         def dzialanie():
             szkice = [o for o in Gui.Selection.getSelection() if hasattr(o, "Shape") and o.Shape.Edges and not o.Shape.Faces]
             if len(szkice) != 1:
-                raise BladGeometrii("Zaznacz jeden zamknięty szkic przekroju.")
+                raise BladGeometrii(T("Zaznacz jeden zamknięty szkic przekroju."))
             wlasne_profile.z_ksztaltu(szkice[0].Shape, szkice[0].Placement)
             self.stan.szkic, self.stan.zapisany = szkice[0], ""
             return True
@@ -196,7 +198,7 @@ class DzialaniaModelu:
             self.zaplanuj()
 
     def _przekroj_z_pliku(self):
-        sciezka, _ = QtWidgets.QFileDialog.getOpenFileName(self, "Przekrój z pliku", self._folder(), "Kontury (*.dxf *.svg)")
+        sciezka, _ = QtWidgets.QFileDialog.getOpenFileName(self, T("Przekrój z pliku"), self._folder(), T("Kontury (*.dxf *.svg)"))
         if sciezka:
             self._zapamietaj_folder(sciezka)
             self._ustaw_zapisany(lambda: wlasne_profile.z_pliku(sciezka))
@@ -214,10 +216,10 @@ class DzialaniaModelu:
             self.zaplanuj()
 
     def _zapisz_przekroj(self):
-        nazwa, zgoda = QtWidgets.QInputDialog.getText(self, "Przekrój w bibliotece", "Nazwa przekroju:")
+        nazwa, zgoda = QtWidgets.QInputDialog.getText(self, T("Przekrój w bibliotece"), T("Nazwa przekroju:"))
         if zgoda and self._wykonaj(lambda: wlasne_profile.zapisz(nazwa, self.stan.projekt().przekroj)):
             self.odswiez_wszystko()
-            self.pokaz_komunikat(f"● Przekrój „{nazwa}” jest w bibliotece własnej.", "ok")
+            self.pokaz_komunikat(T("● Przekrój „{0}” jest w bibliotece własnej.").format(nazwa), "ok")
 
 
 def _obiekt_i_elementy(wybor, elementy):

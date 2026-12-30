@@ -7,6 +7,7 @@ gdzie ma być szczelnie. Dlatego program najpierw szuka innego ułożenia.
 from dataclasses import dataclass
 
 from . import technologia as tech
+from .jezyk import T
 from .projekt import DO_DRUKU, DO_WYWINIECIA
 from .uklad import PIONOWE
 from .uwagi import OSTRZEZENIE
@@ -26,11 +27,11 @@ def porada(projekt, postac=DO_DRUKU):
     if not wiszace(projekt, wywijany):
         return Porada(False)
     if projekt.kierunek in PIONOWE or wywijany:
-        return Porada(True, "Ten przekrój nie stanie płasko na stole. Podobnie uszczelnia profil D albo półokrągły i nie potrzebuje podpór.")
+        return Porada(True, T("Ten przekrój nie stanie płasko na stole. Podobnie uszczelnia profil D albo półokrągły i nie potrzebuje podpór."))
     if projekt.kod in WARGOWE:
-        return Porada(True, "Warga w poprzek pierścienia wisi w druku. „Warga pod czapkę” leży wzdłuż osi i drukuje się bez podpór." + _wywijanie(projekt),
+        return Porada(True, T("Warga w poprzek pierścienia wisi w druku. „Warga pod czapkę” leży wzdłuż osi i drukuje się bez podpór.") + _wywijanie(projekt),
                       _postac(projekt))
-    return Porada(True, "Prostokątny przekrój wydrukuje się bez podpór w tym ułożeniu." + _wywijanie(projekt), _postac(projekt))
+    return Porada(True, T("Prostokątny przekrój wydrukuje się bez podpór w tym ułożeniu.") + _wywijanie(projekt), _postac(projekt))
 
 
 def wiszace(projekt, wywijany=False):
@@ -50,4 +51,4 @@ def _postac(projekt):
 
 
 def _wywijanie(projekt):
-    return " Możesz też wydrukować pierścień na płasko i wywinąć po druku." if _da_sie_wywinac(projekt) else ""
+    return " " + T("Możesz też wydrukować pierścień na płasko i wywinąć po druku.") if _da_sie_wywinac(projekt) else ""

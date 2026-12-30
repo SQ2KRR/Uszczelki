@@ -1,5 +1,6 @@
 """Ustawienie przekroju względem osi pierścienia albo ścieżki."""
 
+from .jezyk import T
 from .kontur import BladGeometrii, Przeksztalcenie, przesuniecie
 
 # Strona, w którą patrzy strona robocza uszczelki.
@@ -31,5 +32,5 @@ def ustaw_przekroj(przekroj, kierunek, promien=0.0):
     elif kierunek == DO_SRODKA:
         m = Przeksztalcenie(0, -1, 1, 0, promien, -u0)
     else:
-        raise BladGeometrii(f"Nieznany kierunek strony roboczej: {kierunek}.")
+        raise BladGeometrii(T("Nieznany kierunek strony roboczej: {0}.").format(kierunek))
     return przekroj.przeksztalc(m)

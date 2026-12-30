@@ -8,6 +8,8 @@ zmianie panel i obiekt pokazywałyby co innego.
 from dataclasses import dataclass
 from types import SimpleNamespace
 
+from .jezyk import T
+
 DLUGOSC, KAT, PROCENT, LICZBA = "mm", "°", "%", "szt."
 WYBOR, TAK_NIE, TEKST = "wybór", "tak/nie", "tekst"
 
@@ -67,6 +69,6 @@ def poza_zakresem(parametry, podane):
     for p in parametry:
         if p.nazwa not in podane or p.przytnij(podane[p.nazwa]) == podane[p.nazwa]:
             continue
-        zakres = ", ".join(p.opcje) if p.jednostka == WYBOR else f"od {p.minimum:g} do {p.maksimum:g} {p.jednostka}"
-        wynik.append(f"{p.nazwa} = {podane[p.nazwa]} (dozwolone: {zakres})")
+        zakres = ", ".join(p.opcje) if p.jednostka == WYBOR else T("od {0:g} do {1:g} {2}").format(p.minimum, p.maksimum, p.jednostka)
+        wynik.append(T("{0} = {1} (dozwolone: {2})").format(p.nazwa, podane[p.nazwa], zakres))
     return wynik

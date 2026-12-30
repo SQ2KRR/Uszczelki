@@ -13,19 +13,21 @@ from . import WERSJA, WERSJA_FORMATU, bryly, kontury, plaskie, specjalne, wlasne
 from . import dopasowanie as dop
 from . import obliczenia as obl
 from .eksport import opis_masy
+from .jezyk import T
 from .kontur import BladGeometrii, Przekroj, zaokraglona_lamana
 from .materialy import znajdz
 from .parametry import KAT, LICZBA, TAK_NIE, TEKST, WYBOR, Parametr, wartosci
 from .projekt import (DO_DRUKU, DO_WYWINIECIA, PARAMETRY_DROGI, PARAMETRY_DRUKU, PARAMETRY_ZABUDOWY, POSTACIE, ROBOCZA,
                       Projekt)
 from .przekroje import KOD_WLASNEGO, PRZEKROJE, poczatkowe, rodzaj
-from .technologia import HYBRYDOWA, kontrola_druku, odwroc_do_druku
+from .technologia import HYBRYDOWA, ODWROCONY, kontrola_druku, odwroc_do_druku
 from .uklad import W_GORE, ustaw_przekroj
 from .uwagi import liczba, ostrzezenie, posortowane
 
 Z_MODELU = kontury.Z_MODELU
 RODZINY_USZCZELEK = ("profilowa", "płaska", "specjalna")
 NAZWA_WLASNEGO = "Przekrój własny"
+ZA_BLISKO_OTWOROW = "Uszczelka albo rowek przechodzi zbyt blisko otworów: {0}. Zmień odsunięcie od konturu."
 _KODY = {r.nazwa: r.kod for r in PRZEKROJE} | {NAZWA_WLASNEGO: KOD_WLASNEGO}
 _NAZWY = {kod: nazwa for nazwa, kod in _KODY.items()}
 G_USZCZELKA, G_DROGA, G_PRZEKROJ, G_ZABUDOWA, G_DRUK, G_ZRODLO, G_WYNIKI = (
@@ -221,14 +223,14 @@ class UszczelkaProfilowa(Podstawa):
         droga, uwagi = droga_uszczelki(obj, projekt)
         obj.Shape = bryla_uszczelki(projekt, obj.Postac, droga)
         _ustaw_polozenie(obj)
-        opis = [f"{n}: {liczba(w, 3)} {j}" for _, n, w, j in projekt.wyniki()]
-        obj.Wyniki = opis + [f"Objętość bryły: {liczba(obj.Shape.Volume, 1)} mm³",
-                             f"Masa: {opis_masy(obj.Shape, projekt.material, projekt.w.struktura)}"]
+        opis = [f"{T(n)}: {liczba(w, 3)} {T(j)}" for _, n, w, j in projekt.wyniki()]
+        obj.Wyniki = opis + [T("Objętość bryły: {0} mm³").format(liczba(obj.Shape.Volume, 1)),
+                             T("Masa: {0}").format(opis_masy(obj.Shape, projekt.material, projekt.w.struktura))]
         obj.Uwagi = [str(u) for u in uwagi + projekt.uwagi(obj.Postac)]
 
 
 def _etykieta(nazwa):
-    return f"Uszczelka – {nazwa}"
+    return T("Uszczelka – {0}").format(T(nazwa))
 
 
 def kod_rodzaju(obj):
@@ -278,7 +280,7 @@ def wlasny_przekroj(obj):
         return wlasne_profile.z_ksztaltu(szkic.Shape, szkic.Placement)
     if obj.ZapisanyPrzekroj:
         return wlasne_profile.ze_slownika(json.loads(obj.ZapisanyPrzekroj))
-    raise BladGeometrii("Wskaż szkic przekroju albo wybierz przekrój z biblioteki własnej.")
+    raise BladGeometrii(T("Wskaż szkic przekroju albo wybierz przekrój z biblioteki własnej."))
 
 
 def droga_uszczelki(obj, projekt):
@@ -292,7 +294,7 @@ def droga_uszczelki(obj, projekt):
     if isinstance(znalezione, dop.Rowek) and znalezione.obrys:
         return znalezione.obrys.zewnetrzny, []
     if not isinstance(znalezione, dop.ObrysZModelu):
-        raise BladGeometrii("Zaznacz płaską ścianę, zamknięte krawędzie albo szkic i użyj przycisku „Z zaznaczenia”.")
+        raise BladGeometrii(T("Zaznacz płaską ścianę, zamknięte krawędzie albo szkic i użyj przycisku „Z zaznaczenia”."))
     droga = kontury.zaokraglij_naroza(kontury.odsun(znalezione.zewnetrzny, w.odsuniecie_konturu), w.promien_konturu)
     return droga, _uwagi_drogi(obj, projekt, znalezione, droga)
 
@@ -303,7 +305,7 @@ def _uwagi_drogi(obj, projekt, obrys, droga):
     kolizje = dop.kolizje_z_otworami(droga, otwory, max(projekt.zabudowa.szerokosc, projekt.przekroj.szerokosc()) / 2)
     if not kolizje:
         return []
-    return [ostrzezenie(f"Uszczelka albo rowek przechodzi zbyt blisko otworów: {len(kolizje)}. Zmień odsunięcie od konturu.")]
+    return [ostrzezenie(T(ZA_BLISKO_OTWOROW).format(len(kolizje)))]
 
 
 def bryla_uszczelki(projekt, postac, droga=None):
@@ -342,7 +344,7 @@ def do_druku(obj):
     projekt = projekt_obiektu(obj)
     droga, _ = droga_uszczelki(obj, projekt)
     postac = DO_WYWINIECIA if obj.Postac == DO_WYWINIECIA else DO_DRUKU
-    obszary = [("Podstawa", obszar_podstawy(projekt, postac, droga))] if projekt.w.struktura == HYBRYDOWA else []
+    obszary = [(T("Podstawa"), obszar_podstawy(projekt, postac, droga))] if projekt.w.struktura == HYBRYDOWA else []
     return bryla_uszczelki(projekt, postac, droga), obszary, postac
 
 
@@ -412,9 +414,9 @@ class UszczelkaPlaska(Podstawa):
         obj.Shape = bryla
         _ustaw_polozenie(obj)
         material = znajdz(obj.Material)
-        obj.Wyniki = [f"Objętość bryły: {liczba(bryla.Volume, 1)} mm³", f"Masa: {opis_masy(bryla, material, obj.Struktura)}",
-                      f"Pole docisku: {liczba(_pole_docisku(bryla, w), 1)} mm²",
-                      f"Grubość po zgniocie: {liczba(w.grubosc * (1 - obj.Zgniot / 100))} mm"]
+        obj.Wyniki = [T("Objętość bryły: {0} mm³").format(liczba(bryla.Volume, 1)), T("Masa: {0}").format(opis_masy(bryla, material, obj.Struktura)),
+                      T("Pole docisku: {0} mm²").format(liczba(_pole_docisku(bryla, w), 1)),
+                      T("Grubość po zgniocie: {0} mm").format(liczba(w.grubosc * (1 - obj.Zgniot / 100)))]
         obj.Uwagi = [str(u) for u in uwagi + plaskie.uwaga_o_docisku(w)]
 
 
@@ -427,7 +429,7 @@ def _zrodlo_plaskiej(obj, w):
         return None, ()
     znalezione = rozpoznane_zrodlo(obj)
     if not isinstance(znalezione, dop.ObrysZModelu):
-        raise BladGeometrii("Zaznacz płaską ścianę pokrywy, zamknięte krawędzie albo szkic i użyj przycisku „Z zaznaczenia”.")
+        raise BladGeometrii(T("Zaznacz płaską ścianę pokrywy, zamknięte krawędzie albo szkic i użyj przycisku „Z zaznaczenia”."))
     zewnetrzny = kontury.odsun(znalezione.zewnetrzny, -w.cofniecie)
     wewnetrzny = kontury.odsun(zewnetrzny, -w.szerokosc_pasa) if w.szerokosc_pasa > 0 else None
     return znalezione.zewnetrzny, dop.otwory_w_pasie(znalezione, zewnetrzny, wewnetrzny, dop.numery(obj.PominieteOtwory))
@@ -461,7 +463,7 @@ class UszczelnienieSpecjalne(Podstawa):
 
         Wymiary poprzedniego rodzaju zostają ukryte i wrócą razem z nim.
         """
-        stare, automatyczna = specjalne.RODZAJE[obj.Kod], obj.Label.rstrip("0123456789") == specjalne.RODZAJE[obj.Kod].nazwa
+        stare, automatyczna = specjalne.RODZAJE[obj.Kod], obj.Label.rstrip("0123456789") == T(specjalne.RODZAJE[obj.Kod].nazwa)
         obj.Kod = kod
         nowe = specjalne.RODZAJE[kod]
         dodaj_wlasciwosci(obj, nowe.parametry, G_USZCZELKA)
@@ -483,9 +485,9 @@ class UszczelnienieSpecjalne(Podstawa):
         obj.Shape = specjalne.zbuduj(r, w)
         _ustaw_polozenie(obj)
         material = znajdz(obj.Material)
-        wlasne = [f"{n}: {liczba(x, 1)} {j}" for _, n, x, j in (r.wyniki(w) if r.wyniki else ())]
-        obj.Wyniki = wlasne + [f"Objętość bryły: {liczba(obj.Shape.Volume, 1)} mm³",
-                               f"Masa: {opis_masy(obj.Shape, material, obj.Struktura)}"]
+        wlasne = [f"{T(n)}: {liczba(x, 1)} {T(j)}" for _, n, x, j in (r.wyniki(w) if r.wyniki else ())]
+        obj.Wyniki = wlasne + [T("Objętość bryły: {0} mm³").format(liczba(obj.Shape.Volume, 1)),
+                               T("Masa: {0}").format(opis_masy(obj.Shape, material, obj.Struktura))]
         obj.Uwagi = [str(u) for u in uwagi_specjalnej(obj)]
 
 
@@ -499,7 +501,7 @@ def wymiary_ze_zrodla(kod, znalezione):
     if isinstance(znalezione, dop.ObrysZModelu) and kod in specjalne.W_SCIANCE:
         okrag = dop.jako_okrag(znalezione.zewnetrzny)
         if okrag is None:
-            raise BladGeometrii("Przepust i zaślepka potrzebują okrągłego otworu. Zaznacz jego ściankę albo krawędź.")
+            raise BladGeometrii(T("Przepust i zaślepka potrzebują okrągłego otworu. Zaznacz jego ściankę albo krawędź."))
         return {"srednica_otworu": okrag[2]}
     if not isinstance(znalezione, dop.Walec):
         return {}
@@ -519,10 +521,16 @@ def uwagi_specjalnej(obj):
     return uwagi_rodzaju(obj.Kod, wartosci_specjalnej(obj), druk_obiektu(obj), znajdz(obj.Material))
 
 
+def uwagi_o_otworach(obj):
+    """Tylko te uwagi wynikają z modelu źródłowego; pozostałe panel liczy sam z bieżących pól."""
+    poczatek = T(ZA_BLISKO_OTWOROW).split("{0}")[0]
+    return [u for u in obj.Uwagi if poczatek in u]
+
+
 def uwagi_rodzaju(kod, w, druk, material):
     """Kontrola druku i uwagi własne uszczelnienia specjalnego; panel pokazuje te same, zanim powstanie obiekt."""
     r = specjalne.RODZAJE[kod]
-    wynik = [u for u in kontrola_druku(r.przekroj(w), druk, material) if "odwrócony" not in u.tresc]
+    wynik = [u for u in kontrola_druku(r.przekroj(w), druk, material) if u.tresc != T(ODWROCONY)]
     return posortowane(wynik + (r.uwagi(w) if r.uwagi else []))
 
 
@@ -548,7 +556,7 @@ def utworz_profilowa(dokument, kod, dane=None, etykieta=None):
 
 def utworz_plaska(dokument, kod, dane=None, etykieta=None):
     nazwa, _, poczatkowe = plaskie.RODZAJE[kod]
-    obj = nowy(dokument, "UszczelkaPlaska", etykieta or f"Uszczelka płaska – {nazwa.lower()}", UszczelkaPlaska)
+    obj = nowy(dokument, "UszczelkaPlaska", etykieta or T("Uszczelka płaska – {0}").format(T(nazwa).lower()), UszczelkaPlaska)
     zgniot = [p for p in PARAMETRY_ZABUDOWY if p.nazwa == "zgniot"]
     ustaw(obj, (*plaskie.PARAMETRY, *PARAMETRY_DRUKU, *PARAMETRY_ZRODLA, *zgniot), {**poczatkowe, **(dane or {})})
     return obj
@@ -556,7 +564,7 @@ def utworz_plaska(dokument, kod, dane=None, etykieta=None):
 
 def utworz_specjalna(dokument, kod, dane=None, etykieta=None):
     r = specjalne.RODZAJE[kod]
-    obj = nowy(dokument, "Uszczelnienie", etykieta or r.nazwa, UszczelnienieSpecjalne, kod)
+    obj = nowy(dokument, "Uszczelnienie", etykieta or T(r.nazwa), UszczelnienieSpecjalne, kod)
     ustaw(obj, (*r.parametry, *PARAMETRY_DRUKU, *PARAMETRY_ZRODLA), dane or {})
     return obj
 

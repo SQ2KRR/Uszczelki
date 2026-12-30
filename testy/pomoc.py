@@ -12,6 +12,13 @@ if KATALOG not in sys.path:
 # Testy zapisują profile, więc nie mogą trafić do folderu użytkownika.
 os.environ["USZCZELKI_DANE"] = tempfile.mkdtemp(prefix="uszczelki_testy_")
 
+# Testy porównują polskie komunikaty, a FreeCAD bez ustawień bierze język z systemu.
+os.environ["SQ2KRR_JEZYK"] = "pl"
+from uszczelki import jezyk  # noqa: E402 – dopiero gdy pakiet jest na ścieżce
+
+# FreeCAD z oknem wczytał dodatek wcześniej i zapamiętał już język.
+jezyk.jezyk.cache_clear()
+
 try:
     import FreeCAD
     import Part  # noqa: F401 – sprawdzamy, czy jest jądro geometrii

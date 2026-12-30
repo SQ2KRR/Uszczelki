@@ -9,6 +9,7 @@ import Part
 
 from . import bryly_przyssawek, osiowe, przyssawki
 from .bryly import drut, sprawdzona
+from .jezyk import T
 from .kontur import BladGeometrii, Przekroj, gruba_lamana, przesuniecie, zaokraglona_lamana
 from .parametry import LICZBA, PROCENT, Parametr, tak_nie, wybor
 from .uwagi import liczba
@@ -44,7 +45,7 @@ def _przekroj_przepustu(w):
     os = 0.0 if _osobne_otwory(w) else _promien_przewodu(w)
     punkty = [(os, 0, 0), *_zewnetrze(w, os + 0.6), (os, _wysokosc_zaczepu(w), 0)]
     if _promien_szyjki(w) - os < 0.8:
-        raise BladGeometrii("Między przewodem i ścianką zostaje mniej niż 0,8 mm materiału.")
+        raise BladGeometrii(T("Między przewodem i ścianką zostaje mniej niż 0,8 mm materiału."))
     return Przekroj(zaokraglona_lamana(punkty)[0])
 
 
@@ -61,7 +62,7 @@ def _zewnetrze(w, najmniejszy_koniec):
     szyjka, zaczep = _promien_szyjki(w), w.srednica_otworu / 2 * (1 + w.zaczep / 100)
     kolnierz = w.srednica_kolnierza / 2
     if kolnierz <= w.srednica_otworu / 2 + 0.5:
-        raise BladGeometrii("Kołnierz musi być większy od otworu w ściance.")
+        raise BladGeometrii(T("Kołnierz musi być większy od otworu w ściance."))
     k, g, a = w.grubosc_kolnierza, w.grubosc_scianki, w.dlugosc_zaczepu
     stozek = max(szyjka * 0.85, najmniejszy_koniec)
     return [(kolnierz, 0, 0), (kolnierz, k, min(0.4, k * 0.3)), (szyjka, k, 0.2), (szyjka, k + g, 0.2),
@@ -94,7 +95,7 @@ def _dodatki_przepustu(bryla, w):
         r, miejsca = _promien_przewodu(w), polozenia_przewodow(w)
         zasieg = max(math.hypot(x, y) for x, y in miejsca) + r
         if zasieg > w.srednica_otworu / 2 - w.luz_przepustu / 2 - 0.8:
-            raise BladGeometrii("Przewody nie mieszczą się w szyjce przepustu. Powiększ otwór w ściance.")
+            raise BladGeometrii(T("Przewody nie mieszczą się w szyjce przepustu. Powiększ otwór w ściance."))
         # Membrana zostaje od strony kołnierza; przebija się ją przewodem.
         dol = w.grubosc_membrany if w.grubosc_membrany > 0 else -1.0
         bryla = bryla.cut([Part.makeCylinder(r, wysokosc + 2, V(x, y, dol)) for x, y in miejsca])
@@ -114,13 +115,13 @@ def _przekroj_stopniowanego(w):
     pasującym do przewodu; nieucięty jest zaślepką."""
     n, t, h = w.liczba_stopni, w.grubosc_stozka, w.wysokosc_stopnia
     if w.srednica_najmniejsza >= w.srednica_najwieksza:
-        raise BladGeometrii("Najmniejszy stopień musi być węższy od największego.")
+        raise BladGeometrii(T("Najmniejszy stopień musi być węższy od największego."))
     if _promien_szyjki(w) - w.srednica_najwieksza / 2 < 0.8:
-        raise BladGeometrii("Między największym stopniem i ścianką zostaje mniej niż 0,8 mm. Zmniejsz stopień albo powiększ otwór.")
+        raise BladGeometrii(T("Między największym stopniem i ścianką zostaje mniej niż 0,8 mm. Zmniejsz stopień albo powiększ otwór."))
     promienie = [(w.srednica_najwieksza + (w.srednica_najmniejsza - w.srednica_najwieksza) * i / (n - 1)) / 2 for i in range(n)]
     uskok = promienie[0] - promienie[1]
     if h < uskok + 1:
-        raise BladGeometrii("Stopnie są za niskie na tę różnicę średnic. Zwiększ wysokość stopnia albo ich liczbę.")
+        raise BladGeometrii(T("Stopnie są za niskie na tę różnicę średnic. Zwiększ wysokość stopnia albo ich liczbę."))
     dol = _wysokosc_zaczepu(w)
     wnetrze, zewnatrz = [(promienie[0], 0, 0)], []
     for nr, r in enumerate(promienie):
@@ -158,14 +159,15 @@ def _membrana_na_spodzie(w):
     """Membrana leży na stole, a fale mają ścianki pod 45°, więc drukują się bez podpór."""
     r, t, ro, a, n = w.srednica / 2, w.grubosc_membrany, w.srednica / 2 - w.szerokosc_obrzeza, w.wysokosc_fali, w.liczba_fal
     if ro <= 1:
-        raise BladGeometrii("Obrzeże zajmuje całą membranę.")
+        raise BladGeometrii(T("Obrzeże zajmuje całą membranę."))
     if t >= w.grubosc_obrzeza:
-        raise BladGeometrii("Membrana musi być cieńsza od obrzeża.")
+        raise BladGeometrii(T("Membrana musi być cieńsza od obrzeża."))
     dodatek = t * (math.sqrt(2) - 1)      # ścianka fali mierzona w poprzek ma tę samą grubość co płaska część
     podstawa, srodek = 2 * (a + dodatek), ro * 0.35
     podzialka = (ro - srodek) / max(1, n)
     if n and podzialka < podstawa + 0.6:
-        raise BladGeometrii(f"Fale się nie mieszczą. Zmniejsz ich liczbę albo wysokość poniżej {liczba((podzialka - 0.6) / 2 - dodatek, 1)} mm.")
+        raise BladGeometrii(T("Fale się nie mieszczą. Zmniejsz ich liczbę albo wysokość poniżej {0} mm.").format(
+            liczba((podzialka - 0.6) / 2 - dodatek, 1)))
     spod, gora = [(0, 0, 0)], [(0, t, 0)]
     for i in range(n):
         x = srodek + podzialka * (i + 0.5)
@@ -178,7 +180,7 @@ def _membrana_na_spodzie(w):
 def _membrana_w_srodku(w):
     r, t, ro = w.srednica / 2, w.grubosc_membrany, w.srednica / 2 - w.szerokosc_obrzeza
     if ro <= 1:
-        raise BladGeometrii("Obrzeże zajmuje całą membranę.")
+        raise BladGeometrii(T("Obrzeże zajmuje całą membranę."))
     n, a, srodek = w.liczba_fal, w.wysokosc_fali, ro * 0.35
     z0 = w.grubosc_obrzeza / 2
     osie = [(0.0, 0.0), (srodek, 0.0)] if n else [(0.0, 0.0)]
@@ -205,7 +207,7 @@ def _przekroj_mieszka(w):
         os += [(r + t / 2 + w.glebokosc_fald, l1 + h * (2 * i + 1)), (r1 + (r2 - r1) * (i + 1) / n + t / 2, l1 + h * (2 * i + 2))]
     os.append((r2 + t / 2, l1 + 2 * n * h + l2))
     if h * 2 < t * 2:
-        raise BladGeometrii("Fałdy są niższe niż dwie grubości ścianki – mieszek by się skleił.")
+        raise BladGeometrii(T("Fałdy są niższe niż dwie grubości ścianki – mieszek by się skleił."))
     p = Przekroj(zaokraglona_lamana(gruba_lamana(os, t, w.promien_zgiecia, 0.1))[0])
     return p.przeksztalc(przesuniecie(0, -p.zakres()[2]))
 
@@ -252,8 +254,8 @@ RODZAJE = {r.kod: r for r in (
         Parametr("grubosc_trzpienia", "Ścianka trzpienia", 1.6, "Trzpień jest pusty, więc ugina się przy wciskaniu. Większa od promienia "
                  "otworu daje pełny.", 0.6, 30, symbol="t"),
         *_KOLNIERZ), _przekroj_zaslepki),
-    RodzajSpecjalny("przyssawka", "Przyssawka", "Jedna czasza i szyjka, pięć zakończeń: ucho, uchwyt na rurkę, dźwignia, przyłącze "
-                    "podciśnienia i grzybek.", przyssawki.PARAMETRY, przyssawki.przekroj, bryly_przyssawek.dodatki, przyssawki.wyniki,
+    RodzajSpecjalny("przyssawka", "Przyssawka", "Jedna czasza i szyjka, sześć zakończeń: ucho, uchwyt na rurkę, dźwignia, przyłącze "
+                    "podciśnienia z góry lub z boku i grzybek.", przyssawki.PARAMETRY, przyssawki.przekroj, bryly_przyssawek.dodatki, przyssawki.wyniki,
                     przyssawki.uwagi),
     RodzajSpecjalny("kapturek", "Kapturek na rurkę", "Zakrywa koniec rurki, śruby albo wałka. Pasuje też na przewód hamulcowy odłożony na "
                     "półkę.", osiowe.KAPTUREK, osiowe.kapturek),

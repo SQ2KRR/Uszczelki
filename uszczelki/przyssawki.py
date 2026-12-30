@@ -1,7 +1,7 @@
-"""Przyssawki: jedna szyjka, trzy czasze i pięć zakończeń.
+"""Przyssawki: jedna szyjka, trzy czasze i sześć zakończeń.
 
-Czasza leży na stole powierzchnią roboczą w dół. Gładka płyta daje wtedy
-gładkie przyleganie, a żadna ścianka nie wisi w powietrzu. Zwykła płytka
+Czasza leży na stole powierzchnią roboczą w dół, więc żadna ścianka nie wisi
+w powietrzu. Spód wygładza szlifowanie albo od razu gładka płyta. Zwykła płytka
 miseczka tak nie wyjdzie: jej strop trzeba by podeprzeć od środka, czyli
 zostawić ślady podpór tam, gdzie ma być szczelnie.
 
@@ -10,22 +10,30 @@ Moduł nie zna FreeCAD. Bryły uch i uchwytów buduje `bryly_przyssawek`.
 
 import math
 from dataclasses import dataclass
+from itertools import groupby
 
+from .jezyk import T
 from .kontur import BladGeometrii, Przekroj, Wymiar, zaokraglona_lamana
-from .parametry import LICZBA, Parametr, tak_nie, wybor
+from .parametry import LICZBA, Parametr, tak_nie, wartosci, wybor
 from .uwagi import informacja, liczba, ostrzezenie
 
 PLASKA, DZWONOWA, MIESZKOWA = "płaska", "dzwonowa", "mieszkowa"
 CZASZE = (PLASKA, DZWONOWA, MIESZKOWA)
 UCHO, UCHWYT, PRZYLACZE, DZWIGNIA, GRZYBEK = ("ucho do ciągnięcia", "uchwyt na wężyk lub rurkę", "przyłącze podciśnienia",
                                               "dźwignia", "grzybek w otwór")
-ZAKONCZENIA = (UCHO, UCHWYT, DZWIGNIA, PRZYLACZE, GRZYBEK)
+BOCZNE = "niskie, rurka z boku"
+ZAKONCZENIA = (UCHO, UCHWYT, DZWIGNIA, PRZYLACZE, BOCZNE, GRZYBEK)
+TYLKO_PLASKA = {DZWIGNIA: "Dźwignia unosi środek płaskiej tarczy. Zmień czaszę na płaską.",
+                BOCZNE: "Boczne gniazdo leży na płaskiej tarczy. Zmień czaszę na płaską."}
 
 PRZEJSCIE = 2.0          # mm; stożek między czaszą i szyjką rozkłada siłę na większe pole
 RYGIEL = 0.3             # mm; o tyle dźwignia przechodzi przez najwyższy punkt i dlatego sama się nie otwiera
 BRZEG_POZA_OBUDOWA = 3.0  # mm tarczy, które wystają spod obudowy i uszczelniają
+WOLNY_BRZEG = 3.0        # mm; tyle tarczy zostaje giętkie za bocznym gniazdem
 SCIANKA_OBUDOWY, STROP_OBUDOWY, POLICZEK = 3.0, 4.0, 4.5
 NAD_SWORZNIEM, SCIECIE_TRZPIENIA = 6.5, 3.0
+NAD_RURKA, OBOK_RURKI = 1.2, 1.6   # mm materiału nad bocznym gniazdem i po jego bokach
+NAJGRUBSZA_Z_BOKU = 6.0  # mm; strop szerszego okrągłego otworu zapadłby się bez podpór
 WSPOLCZYNNIK = 2.0       # Schmalz zaleca co najmniej 2 między siłą teoretyczną i obciążeniem
 DLUGOSCI_SRUB = (16, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80)
 
@@ -37,6 +45,8 @@ PARAMETRY = (
              symbol="D"),
     Parametr("grubosc_brzegu", "Grubość brzegu", 1.0, "Cienki brzeg lepiej układa się na powierzchni. Poniżej czterech warstw łatwo "
              "przecieka.", 0.4, 6, symbol="e"),
+    Parametr("naddatek_szlifowania", "Naddatek na szlifowanie", 0.0, "Dodatkowy materiał pod spodem. Zetrzesz go drobnym papierem, a brzeg "
+             "zachowa swoją grubość. Zero, gdy drukujesz na gładkiej płycie.", 0, 2),
     Parametr("grubosc_srodka", "Grubość przy szyjce", 2.4, "Grubość płaskiej tarczy przy szyjce. Grubsza trudniej się unosi.", 0.8, 15,
              symbol="s", zaawansowany=True),
     Parametr("grubosc_czaszy", "Ścianka czaszy", 1.2, "Grubość ścianki dzwonu i mieszka.", 0.6, 8, symbol="t", zaawansowany=True),
@@ -52,6 +62,8 @@ PARAMETRY = (
     Parametr("srednica_rurki", "Średnica rurki lub wężyka", 4.75, "Średnica zewnętrzna. Przewód hamulcowy ma zwykle 4,75 mm.", 2, 40,
              symbol="d"),
     Parametr("dlugosc_uchwytu", "Długość uchwytu", 12.0, "Na jakiej długości uchwyt albo gniazdo obejmuje rurkę.", 6, 60, zaawansowany=True),
+    Parametr("wcisk_rurki", "Wcisk rurki", 0.2, "O tyle boczny otwór jest węższy od rurki. Rurka ma wchodzić ciasno, bo sam ścisk ją trzyma "
+             "i uszczelnia. Poziome otwory z TPU często wychodzą mniejsze, więc zacznij od próbki.", -0.5, 1, zaawansowany=True),
     Parametr("srednica_sworznia", "Średnica sworznia", 4.0, "Oś dźwigni: śruba M4 albo stalowy pręt.", 2.5, 8, zaawansowany=True),
     Parametr("skok", "Skok dźwigni", 2.5, "O ile dźwignia unosi środek tarczy.", 1, 5),
     Parametr("dlugosc_dzwigni", "Długość dźwigni", 50.0, "Od sworznia do końca rączki.", 30, 150),
@@ -62,12 +74,12 @@ PARAMETRY = (
              "kPa", zaawansowany=True),
 )
 
-_WSPOLNE = {"ksztalt_czaszy", "zakonczenie", "srednica_przyssawki", "grubosc_brzegu", "srednica_szyjki", "podcisnienie"}
+_WSPOLNE = {"ksztalt_czaszy", "zakonczenie", "srednica_przyssawki", "grubosc_brzegu", "naddatek_szlifowania", "srednica_szyjki", "podcisnienie"}
 _CZASZY = {PLASKA: {"grubosc_srodka", "jezyczek"}, DZWONOWA: {"grubosc_czaszy", "szerokosc_wargi", "jezyczek"},
            MIESZKOWA: {"grubosc_czaszy", "szerokosc_wargi", "liczba_fald_czaszy", "glebokosc_faldy", "jezyczek"}}
 _ZAKONCZENIA = {UCHO: {"otwor_ucha", "grubosc_ucha"}, UCHWYT: {"srednica_rurki", "dlugosc_uchwytu"},
                 PRZYLACZE: {"srednica_rurki", "dlugosc_uchwytu"}, DZWIGNIA: {"srednica_sworznia", "skok", "dlugosc_dzwigni", "otwor_zaczepu"},
-                GRZYBEK: {"otwor_grzybka", "grubosc_plytki"}}
+                BOCZNE: {"srednica_rurki", "dlugosc_uchwytu", "wcisk_rurki"}, GRZYBEK: {"otwor_grzybka", "grubosc_plytki"}}
 
 
 def ukryte(d):
@@ -75,6 +87,8 @@ def ukryte(d):
     if d.get("zakonczenie") not in _ZAKONCZENIA or d.get("ksztalt_czaszy") not in _CZASZY:
         return set()
     potrzebne = _WSPOLNE | _CZASZY[d["ksztalt_czaszy"]] | _ZAKONCZENIA[d["zakonczenie"]]
+    if d["zakonczenie"] == BOCZNE:
+        potrzebne -= {"jezyczek"}   # Chwytak puszcza po wyłączeniu podciśnienia, a języczek zawadzałby pod rurką.
     return {p.nazwa for p in PARAMETRY} - potrzebne
 
 
@@ -99,22 +113,36 @@ class Czasza:
 
 
 def czasza(w):
-    if w.ksztalt_czaszy == PLASKA:
-        return _plaska(w)
-    if w.zakonczenie == DZWIGNIA:
-        raise BladGeometrii("Dźwignia unosi środek płaskiej tarczy. Zmień czaszę na płaską.")
-    return _gleboka(w)
+    if w.ksztalt_czaszy != PLASKA and w.zakonczenie in TYLKO_PLASKA:
+        raise BladGeometrii(T(TYLKO_PLASKA[w.zakonczenie]))
+    return _z_naddatkiem(_plaska(w) if w.ksztalt_czaszy == PLASKA else _gleboka(w), w.naddatek_szlifowania)
+
+
+def _z_naddatkiem(c, naddatek):
+    """Unosi całość i przedłuża spód prosto w dół do stołu. Po starciu naddatku
+    zostaje dokładnie ta czasza, która była zaprojektowana."""
+    if naddatek <= 0:
+        return c
+    spod = []
+    for lezy_na_stole, grupa in groupby(c.spod, key=lambda p: p[1] == 0):
+        punkty = [(r, z + naddatek) for r, z in grupa]
+        if lezy_na_stole:
+            punkty = [punkty[0], (punkty[0][0], 0.0), (punkty[-1][0], 0.0), punkty[-1]]
+        spod += punkty
+    return Czasza(spod, [(r, z + naddatek) for r, z in c.wierzch], c.promien_roboczy, c.dno_szyjki + naddatek)
 
 
 def _plaska(w):
     promien, szyjka = w.srednica_przyssawki / 2, promien_szyjki(w)
     if w.zakonczenie == DZWIGNIA:
         _sprawdz_obudowe(w)
+    if w.zakonczenie == BOCZNE:
+        _sprawdz_gniazdo(w)
     if szyjka + PRZEJSCIE > promien - 3:
-        raise BladGeometrii(f"Szyjka zajmuje prawie całą przyssawkę. Średnica przyssawki musi mieć co najmniej "
-                            f"{liczba(2 * (szyjka + PRZEJSCIE + 3), 0)} mm.")
+        raise BladGeometrii(T("Szyjka zajmuje prawie całą przyssawkę. Średnica przyssawki musi mieć co najmniej {0} mm.").format(
+            liczba(2 * (szyjka + PRZEJSCIE + 3), 0)))
     if w.grubosc_srodka < w.grubosc_brzegu:
-        raise BladGeometrii("Tarcza przy szyjce nie może być cieńsza od brzegu.")
+        raise BladGeometrii(T("Tarcza przy szyjce nie może być cieńsza od brzegu."))
     otwor = promien_otworu(w)
     spod = [(otwor, 0.0)] + (_rowek(w) if otwor else [])
     wierzch = [(promien, w.grubosc_brzegu), (szyjka + PRZEJSCIE, w.grubosc_srodka), (szyjka, w.grubosc_srodka + PRZEJSCIE)]
@@ -141,8 +169,8 @@ def _gleboka(w):
     brzeg = promien - max(w.szerokosc_wargi, t)
     waskie = szyjka + 1.0
     if brzeg < waskie + 2:
-        raise BladGeometrii(f"Na dzwon zostaje za mało miejsca. Średnica przyssawki musi mieć co najmniej "
-                            f"{liczba(2 * (waskie + 2 + max(w.szerokosc_wargi, t)), 0)} mm.")
+        raise BladGeometrii(T("Na dzwon zostaje za mało miejsca. Średnica przyssawki musi mieć co najmniej {0} mm.").format(
+            liczba(2 * (waskie + 2 + max(w.szerokosc_wargi, t)), 0)))
     wnetrze = [(brzeg, 0.0)]
     if w.ksztalt_czaszy == MIESZKOWA:
         wnetrze.append((waskie, brzeg - waskie))
@@ -162,8 +190,9 @@ def _gleboka(w):
 
 
 def wierzch_brzegu(w):
-    """Grubość samego brzegu; w dzwonie nie może przekroczyć jego ścianki."""
-    return w.grubosc_brzegu if w.ksztalt_czaszy == PLASKA else min(w.grubosc_brzegu, w.grubosc_czaszy * math.sqrt(2))
+    """Wysokość wierzchu brzegu nad stołem; w dzwonie nie może przekroczyć jego ścianki."""
+    brzeg = w.grubosc_brzegu if w.ksztalt_czaszy == PLASKA else min(w.grubosc_brzegu, w.grubosc_czaszy * math.sqrt(2))
+    return brzeg + w.naddatek_szlifowania
 
 
 # --- Szyjka i zakończenia -----------------------------------------------------------
@@ -179,12 +208,15 @@ def promien_szyjki(w):
         return max(n, w.grubosc_ucha / 2 + 1.5)
     if w.zakonczenie == UCHWYT:
         return max(n, math.hypot(w.dlugosc_uchwytu / 2, 3.0))
+    if w.zakonczenie == BOCZNE:
+        g = gniazdo_boczne(w)
+        return max(n, math.hypot(g.poczatek, g.polowa))
     return max(n, w.srednica_sworznia / 2 + 3.0)
 
 
 def promien_otworu(w):
     """Kanał powietrza; mniejszy od rurki, żeby miała się na czym oprzeć."""
-    return max(0.8, w.srednica_rurki / 2 - 1.0) if w.zakonczenie == PRZYLACZE else 0.0
+    return max(0.8, w.srednica_rurki / 2 - 1.0) if w.zakonczenie in (PRZYLACZE, BOCZNE) else 0.0
 
 
 def podstawa_zakonczenia(w):
@@ -208,6 +240,9 @@ def _szczyt(w, z):
     n = promien_szyjki(w)
     if w.zakonczenie == PRZYLACZE:
         return _gniazdo_rurki(w, n, z)
+    if w.zakonczenie == BOCZNE:
+        g, otwor = gniazdo_boczne(w), promien_otworu(w)
+        return [(n, g.szczyt), (0.0, g.szczyt), (0.0, g.os + otwor - 0.3), (otwor, g.os - 0.3)]
     if w.zakonczenie == GRZYBEK:
         return _grzybek(w, n, z)
     if w.zakonczenie == DZWIGNIA:
@@ -241,6 +276,43 @@ def _grzybek(w, n, z):
             (0.0, g + 0.8 + glowa - 0.6 * szyjka)]
 
 
+# --- Boczne gniazdo ----------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class GniazdoBoczne:
+    """Poziomy otwór tuż nad tarczą. Rurka wchodzi z boku, więc przyssawka ma
+    wysokość niewiele większą od samej rurki."""
+    promien: float
+    polowa: float       # połowa szerokości obudowy
+    os: float           # wysokość osi rurki nad stołem
+    szczyt: float
+    poczatek: float     # próg, o który opiera się rurka, więc nie zatka otworu pod tarczą
+    koniec: float       # czoło gniazda
+
+
+def gniazdo_boczne(w):
+    promien = (w.srednica_rurki - w.wcisk_rurki) / 2
+    os, poczatek = w.naddatek_szlifowania + w.grubosc_srodka + promien, promien_otworu(w) + 1.0
+    return GniazdoBoczne(promien, promien + OBOK_RURKI, os, os + promien + NAD_RURKA, poczatek,
+                         max(poczatek + w.dlugosc_uchwytu, w.srednica_szyjki / 2))
+
+
+def dlugosc_gniazda(srednica, rurka):
+    """Najdłuższe gniazdo, które zostawia wolny, giętki brzeg; więcej niż 12 mm nic nie daje."""
+    w = wartosci(PARAMETRY, {"zakonczenie": BOCZNE, "srednica_rurki": rurka})
+    return min(12.0, srednica / 2 - WOLNY_BRZEG - gniazdo_boczne(w).poczatek)
+
+
+def _sprawdz_gniazdo(w):
+    if w.srednica_rurki > NAJGRUBSZA_Z_BOKU:
+        raise BladGeometrii(T("Z boku wejdzie rurka do {0} mm. Grubszą podłącz od góry: wybierz „przyłącze podciśnienia”.").format(
+            liczba(NAJGRUBSZA_Z_BOKU)))
+    potrzebna = 2 * (gniazdo_boczne(w).koniec + WOLNY_BRZEG)
+    if w.srednica_przyssawki < potrzebna - 1e-6:
+        raise BladGeometrii(T("Gniazdo rurki dochodzi do brzegu i go usztywnia. Średnica przyssawki musi mieć co najmniej {0} mm. Możesz też "
+                              "skrócić uchwyt.").format(liczba(potrzebna, 1)))
+
+
 # --- Dźwignia -------------------------------------------------------------------------
 
 @dataclass(frozen=True)
@@ -270,7 +342,7 @@ def mechanizm(w):
     n, s = promien_szyjki(w), w.skok
     zamknieta = 5.0 + 1.6 * s
     x = s + RYGIEL + math.sqrt(2 * s * RYGIEL + 2 * RYGIEL ** 2)
-    strop = w.grubosc_srodka + s + PRZEJSCIE
+    strop = w.naddatek_szlifowania + w.grubosc_srodka + s + PRZEJSCIE
     szczyt = strop + STROP_OBUDOWY
     os = szczyt + zamknieta - s
     # Trzpień przechodzi pod rączką także w połowie obrotu, więc liczy się jego przekątna.
@@ -283,14 +355,14 @@ def _sprawdz_obudowe(w):
     m = mechanizm(w)
     potrzebny = math.hypot(m.szerokosc / 2, m.zamknieta + 1)
     if m.promien_obudowy < potrzebny:
-        raise BladGeometrii(f"Dźwignia nie mieści się na obudowie. Średnica przyssawki musi mieć co najmniej "
-                            f"{liczba(math.ceil(2 * (potrzebny + BRZEG_POZA_OBUDOWA)), 0)} mm.")
+        raise BladGeometrii(T("Dźwignia nie mieści się na obudowie. Średnica przyssawki musi mieć co najmniej {0} mm.").format(
+            liczba(math.ceil(2 * (potrzebny + BRZEG_POZA_OBUDOWA)), 0)))
 
 
 def wierzch_tarczy(w, r):
     """Wysokość wierzchu płaskiej tarczy na promieniu r; obudowa opiera się na tej pochyłości."""
     do, od = w.srednica_przyssawki / 2, promien_szyjki(w) + PRZEJSCIE
-    return w.grubosc_brzegu + (w.grubosc_srodka - w.grubosc_brzegu) * (do - r) / (do - od)
+    return w.naddatek_szlifowania + w.grubosc_brzegu + (w.grubosc_srodka - w.grubosc_brzegu) * (do - r) / (do - od)
 
 
 def sruba(w):
@@ -309,23 +381,33 @@ def sila_teoretyczna(w):
 def wyniki(w):
     """[(klucz wzoru, nazwa, wartość, jednostka)]"""
     sila = sila_teoretyczna(w)
-    return [("sila_przyssawki", f"Siła teoretyczna przy {liczba(w.podcisnienie, 0)} kPa", sila, "N"),
+    return [("sila_przyssawki", T("Siła teoretyczna przy {0} kPa").format(liczba(w.podcisnienie, 0)), sila, "N"),
             ("obciazenie_przyssawki", "Obciążenie do prób", sila / WSPOLCZYNNIK, "N"),
             ("", "Wysokość", przekroj(w).zakres()[3], "mm")]
 
 
+def _przygotowanie_spodu(w):
+    """Faktura płyty PEI odciska się na spodzie i przepuszcza powietrze, dopóki się jej nie zetrze."""
+    druk = T("Drukuj spodem do stołu, bez podpór i ze 100% wypełnienia.")
+    if w.naddatek_szlifowania > 0:
+        return (T("{0} Potem wyszlifuj spód na drobnym papierze położonym na szybie: zetrzyj około {1} mm, aż zniknie faktura płyty.").format(
+            druk, liczba(w.naddatek_szlifowania)))
+    return T("{0} Bez szlifowania potrzebna jest gładka płyta, bo faktura PEI przepuszcza powietrze.").format(druk)
+
+
 def uwagi(w):
-    wynik = [informacja("Drukuj na gładkiej płycie, spodem do stołu, bez podpór i ze 100% wypełnienia. Faktura płyty PEI zostawia drogi dla "
-                        "powietrza."),
-             informacja("Wydruk powoli przepuszcza powietrze. Zanim coś zawiesisz, zostaw próbny ciężar na dobę. Nie wieszaj nad ludźmi.")]
+    wynik = [informacja(_przygotowanie_spodu(w)),
+             informacja(T("Wydruk powoli przepuszcza powietrze. Zanim coś zawiesisz, zostaw próbny ciężar na dobę. Nie wieszaj nad ludźmi."))]
     if w.ksztalt_czaszy != PLASKA and w.zakonczenie != PRZYLACZE:
-        wynik.append(ostrzezenie("Głęboka czasza dobrze trzyma tylko z pompką. Dociskana ręką zostawia w środku dużo powietrza; do szkła "
-                                 "i płytek wybierz płaską."))
+        wynik.append(ostrzezenie(T("Głęboka czasza dobrze trzyma tylko z pompką. Dociskana ręką zostawia w środku dużo powietrza; do szkła i "
+                                   "płytek wybierz płaską.")))
     if w.zakonczenie == DZWIGNIA:
         gwint, dlugosc = sruba(w)
-        wynik.append(informacja(f"Do złożenia: obudowa i dźwignia ze sztywnego materiału oraz śruba {gwint} × {dlugosc} z nakrętką samohamowną. "
-                                "Obie części dodaje przycisk „Dodaj obudowę i dźwignię”."))
-    if w.zakonczenie == PRZYLACZE:
-        wynik.append(informacja("Gniazdo jest tylko na podciśnienie. Nie podłączaj do niego sprężonego powietrza, paliwa ani płynu hamulcowego."))
+        wynik.append(informacja(T("Do złożenia: obudowa i dźwignia ze sztywnego materiału oraz śruba {0} × {1} z nakrętką samohamowną. Obie części "
+                                  "dodaje przycisk „Dodaj obudowę i dźwignię”.").format(gwint, dlugosc)))
+    if w.zakonczenie == BOCZNE:
+        wynik.append(informacja(T("Wsuń rurkę do oporu. Trzyma ją sam ścisk, więc po wydruku sprawdź, czy nie obraca się luźno.")))
+    if w.zakonczenie in (PRZYLACZE, BOCZNE):
+        wynik.append(informacja(T("Gniazdo jest tylko na podciśnienie. Nie podłączaj do niego sprężonego powietrza, paliwa ani płynu hamulcowego.")))
     return wynik
 

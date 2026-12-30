@@ -4,6 +4,7 @@ Osobno od budowy brył, bo panel, reguły widoczności i testy potrzebują
 samego opisu, bez FreeCAD.
 """
 
+from .jezyk import T
 from .kontur import BladGeometrii
 from .parametry import KAT, LICZBA, TEKST, Parametr, tak_nie, wybor
 from .uklad import ELIPSA, KSZTALTY, OKRAG, OWAL, PROSTOKAT, WIELOKAT, Z_MODELU
@@ -72,8 +73,8 @@ def czytaj_liste(tekst):
         try:
             x, y, d = (float(z.strip().replace(",", ".")) for z in wpis.split(";"))
         except ValueError as przyczyna:
-            raise BladGeometrii(f"Nie rozumiem otworu „{wpis}”. Zapis: x; y; średnica.") from przyczyna
+            raise BladGeometrii(T("Nie rozumiem otworu „{0}”. Zapis: x; y; średnica.").format(wpis)) from przyczyna
         if d <= 0:
-            raise BladGeometrii(f"Średnica otworu „{wpis}” musi być dodatnia.")
+            raise BladGeometrii(T("Średnica otworu „{0}” musi być dodatnia.").format(wpis))
         wynik.append((x, y, d))
     return wynik

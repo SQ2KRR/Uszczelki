@@ -1,4 +1,4 @@
-# Biblioteka przekrojów – Uszczelki 3.0
+# Biblioteka przekrojów – Uszczelki 3.1
 
 Plik powstaje z kodu poleceniem `python3 narzedzia/zbuduj_dokumentacje.py`. Rysunki pokazują wymiary domyślne.
 
@@ -465,16 +465,17 @@ Kod: `labiryntowy`. Bezstykowe zęby przeciw pyłowi i zachlapaniu. Nie zatrzyma
 
 ## Przyssawka
 
-Kod: `przyssawka`. Czasza i szyjka wspólne dla pięciu zakończeń. Opis i dobór: [Przyssawki](PRZYSSAWKI.md).
+Kod: `przyssawka`. Czasza i szyjka wspólne dla sześciu zakończeń. Opis i dobór: [Przyssawki](PRZYSSAWKI.md).
 
 ![Przyssawka](obrazy/osiowy_przyssawka.svg)
 
 | Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
 |---|---|---|---|---|
 | Czasza | `ksztalt_czaszy` | płaska | płaska; dzwonowa; mieszkowa | Płaska: szkło, płytki, gładka blacha. Dzwonowa: powierzchnie wypukłe i nierówne. Mieszkowa: jak dzwonowa, a do tego nadrabia różnicę wysokości. |
-| Zakończenie | `zakonczenie` | ucho do ciągnięcia | ucho do ciągnięcia; uchwyt na wężyk lub rurkę; dźwignia; przyłącze podciśnienia; grzybek w otwór | Co wyrasta z szyjki. Czasza i szyjka są w każdym wariancie takie same. |
+| Zakończenie | `zakonczenie` | ucho do ciągnięcia | ucho do ciągnięcia; uchwyt na wężyk lub rurkę; dźwignia; przyłącze podciśnienia; niskie, rurka z boku; grzybek w otwór | Co wyrasta z szyjki. Czasza i szyjka są w każdym wariancie takie same. |
 | Średnica przyssawki | `srednica_przyssawki` | 50 mm | 15–220 | Średnica zewnętrzna czaszy. Siła rośnie z kwadratem średnicy. |
 | Grubość brzegu | `grubosc_brzegu` | 1 mm | 0,4–6 | Cienki brzeg lepiej układa się na powierzchni. Poniżej czterech warstw łatwo przecieka. |
+| Naddatek na szlifowanie | `naddatek_szlifowania` | 0 mm | 0–2 | Dodatkowy materiał pod spodem. Zetrzesz go drobnym papierem, a brzeg zachowa swoją grubość. Zero, gdy drukujesz na gładkiej płycie. |
 | Grubość przy szyjce | `grubosc_srodka` | 2,4 mm | 0,8–15 | Grubość płaskiej tarczy przy szyjce. Grubsza trudniej się unosi. |
 | Ścianka czaszy | `grubosc_czaszy` | 1,2 mm | 0,6–8 | Grubość ścianki dzwonu i mieszka. |
 | Szerokość wargi | `szerokosc_wargi` | 3 mm | 0–25 | Płaski, miękki pierścień wokół dzwonu. To on uszczelnia. |
@@ -486,6 +487,7 @@ Kod: `przyssawka`. Czasza i szyjka wspólne dla pięciu zakończeń. Opis i dob�
 | Grubość ucha | `grubosc_ucha` | 6 mm | 2–25 | Ucho pracuje w poprzek warstw, więc nie rób go cienkiego. |
 | Średnica rurki lub wężyka | `srednica_rurki` | 4,75 mm | 2–40 | Średnica zewnętrzna. Przewód hamulcowy ma zwykle 4,75 mm. |
 | Długość uchwytu | `dlugosc_uchwytu` | 12 mm | 6–60 | Na jakiej długości uchwyt albo gniazdo obejmuje rurkę. |
+| Wcisk rurki | `wcisk_rurki` | 0,2 mm | -0,5–1 | O tyle boczny otwór jest węższy od rurki. Rurka ma wchodzić ciasno, bo sam ścisk ją trzyma i uszczelnia. Poziome otwory z TPU często wychodzą mniejsze, więc zacznij od próbki. |
 | Średnica sworznia | `srednica_sworznia` | 4 mm | 2,5–8 | Oś dźwigni: śruba M4 albo stalowy pręt. |
 | Skok dźwigni | `skok` | 2,5 mm | 1–5 | O ile dźwignia unosi środek tarczy. |
 | Długość dźwigni | `dlugosc_dzwigni` | 50 mm | 30–150 | Od sworznia do końca rączki. |

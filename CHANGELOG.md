@@ -1,5 +1,13 @@
 # Historia zmian
 
+## 3.1 — 30.12.2026
+
+- Interfejs po angielsku i rosyjsku: panel, okna, komunikaty, rysunki i karta techniczna. Dodatek bierze język z FreeCAD, a w menu **Uszczelki → Język / Language** możesz wybrać inny. Projekty z wcześniejszych wersji otwierają się bez zmian w każdym języku.
+- Niska przyssawka z rurką wciskaną z boku, do niskoprofilowego chwytaka. Z rurką 4 mm i tarczą 30 mm ma 6,8 mm wysokości.
+- Przyssawki: nowe pole **Spód po druku**. „Szlifowany papierem” dodaje pod spodem 0,2 mm zapasu do starcia, więc brzeg zachowuje grubość. Przesuwają się też ucho, dźwignia i rowki podciśnienia.
+- Poprawiona rada: gładka płyta nie jest konieczna. Wydruk z płyty teksturowanej wystarczy wyszlifować na drobnym papierze.
+- Opis przyssawek ma rozdział o szlifowaniu i wynik wcześniejszych prób autora.
+
 ## 3.0 — 30.12.2026
 
 Pełny numer w górę, bo zmienia się obsługa panelu i dochodzi nowa rodzina wyrobów.

@@ -14,6 +14,7 @@ import Part
 from . import obliczenia as obl
 from . import technologia as tech
 from .bryly import przesunieta, sprawdzona
+from .jezyk import T
 from .obiekty import bryla_uszczelki
 from .projekt import DO_DRUKU, DO_WYWINIECIA, Projekt
 from .uwagi import liczba
@@ -76,7 +77,7 @@ def _seria(litera, kod, warianty, wspolne, opis, postac=DO_DRUKU):
     for nr, wariant in enumerate(warianty, 1):
         dane = {**wspolne, **wariant}
         znak = f"{litera}{nr}"
-        wynik.append(Probka(znak, opis.format(**{k: liczba(v) if isinstance(v, (int, float)) else v for k, v in wariant.items()}),
+        wynik.append(Probka(znak, T(opis).format(**{k: liczba(v) if isinstance(v, (int, float)) else T(v) for k, v in wariant.items()}),
                             z_choragiewka(_pierscien(kod, dane, postac), znak), {"rodzaj": kod, **dane}))
     return wynik
 
@@ -100,10 +101,10 @@ def do_wywijania(druk):
         dane = {**wspolne, "szerokosc": b, "wysokosc": h, "naciag": naciag, "srednica_otworu": 30.0 + 2 * h}
         znak = f"C{nr}"
         nazwa = Projekt(kod, dane).rodzaj.nazwa
-        probki.append(Probka(znak, f"{nazwa} {b} × {h} mm na wałek Ø30, naciąg {naciag}%",
+        probki.append(Probka(znak, T("{0} {1} × {2} mm na wałek Ø30, naciąg {3}%").format(T(nazwa), b, h, naciag),
                              z_choragiewka(_pierscien(kod, dane, DO_WYWINIECIA), znak), {"rodzaj": kod, **dane}))
     walek = Part.makeCylinder(15, 20).cut(Part.makeCylinder(12, 22, V(0, 0, -1)))
-    probki.append(Probka("C0", "Wałek pomiarowy Ø30 – wydrukuj z twardego materiału", walek.makeChamfer(0.6, _gorna_krawedz(walek, 15))))
+    probki.append(Probka("C0", T("Wałek pomiarowy Ø30 – wydrukuj z twardego materiału"), walek.makeChamfer(0.6, _gorna_krawedz(walek, 15))))
     return probki
 
 
@@ -126,7 +127,7 @@ def scianki(druk):
     for n in range(1, 6):
         g = round(druk.sciezka * n, 2)
         bryla = Part.makeBox(25, 8, 1.2).fuse(Part.makeBox(25, g, 10, V(0, 4 - g / 2, 0))).removeSplitter()
-        probki.append(Probka(f"F{n}", f"Ścianka {liczba(g)} mm ({n} × ścieżka)", z_choragiewka(bryla, f"F{n}"), {"grubosc": g}))
+        probki.append(Probka(f"F{n}", T("Ścianka {0} mm ({1} × ścieżka)").format(liczba(g), n), z_choragiewka(bryla, f"F{n}"), {"grubosc": g}))
     return probki
 
 
@@ -144,7 +145,7 @@ def wypelnienia(druk):
         d = tech.Druk(druk.dysza, druk.warstwa, tech.SZCZELNA if gestosc == 100 else tech.GABCZASTA, druk.obrysy, gestosc)
         ustawienia = tech.ustawienia_procesu(d, Projekt("prostokatny", {"szerokosc": 13, "wysokosc": 6.3}).przekroj)
         wybrane = {k: ustawienia[k] for k in ("wall_loops", "sparse_infill_density", "sparse_infill_pattern")}
-        probki.append(Probka(f"J{nr}", f"Walec Ø13 × 6,3 mm, wypełnienie {gestosc}%",
+        probki.append(Probka(f"J{nr}", T("Walec Ø13 × 6,3 mm, wypełnienie {0}%").format(gestosc),
                              z_choragiewka(Part.makeCylinder(6.5, 6.3), f"J{nr}"), {"wypelnienie": gestosc}, wybrane))
     return probki
 
@@ -159,13 +160,13 @@ def rozwarstwienie(druk):
             stopa = Part.makeBox(10, 14, 0.8, V(-6, -2, 0))
             p = przesunieta(p.copy(), V(0, 0, 0)).fuse(stopa)
         return p
-    return [Probka("L1", "Pasek leżący: siła działa wzdłuż ścieżek", z_choragiewka(pasek(False), "L1"), {"orientacja": "leżąca"}),
-            Probka("L2", "Pasek stojący: siła rozrywa warstwy", z_choragiewka(pasek(True), "L2"), {"orientacja": "stojąca"})]
+    return [Probka("L1", T("Pasek leżący: siła działa wzdłuż ścieżek"), z_choragiewka(pasek(False), "L1"), {"orientacja": "leżąca"}),
+            Probka("L2", T("Pasek stojący: siła rozrywa warstwy"), z_choragiewka(pasek(True), "L2"), {"orientacja": "stojąca"})]
 
 
 def zgniot(druk):
     """Walce o wymiarach próbki typu B z ISO 815-1 (Ø13 × 6,3 mm)."""
-    return [Probka(f"P{nr}", f"Walec Ø13 × 6,3 mm do próby zgniotu, sztuka {nr}", z_choragiewka(Part.makeCylinder(6.5, 6.3), f"P{nr}"),
+    return [Probka(f"P{nr}", T("Walec Ø13 × 6,3 mm do próby zgniotu, sztuka {0}").format(nr), z_choragiewka(Part.makeCylinder(6.5, 6.3), f"P{nr}"),
                    {"srednica": 13.0, "wysokosc": 6.3}) for nr in range(1, 4)]
 
 
@@ -179,16 +180,16 @@ def szczelnosc(druk):
     for nr, (kod, dane) in enumerate(lista, 1):
         pelne = {**wspolne, **dane}
         nazwa = Projekt(kod, pelne).rodzaj.nazwa
-        probki.append(Probka(f"U{nr}", f"{nazwa}, Ø40 w osi, wysokość 3 mm", z_choragiewka(_pierscien(kod, pelne), f"U{nr}"), {"rodzaj": kod, **pelne}))
+        probki.append(Probka(f"U{nr}", T("{0}, Ø40 w osi, wysokość 3 mm").format(T(nazwa)), z_choragiewka(_pierscien(kod, pelne), f"U{nr}"), {"rodzaj": kod, **pelne}))
     return probki
 
 
 def kalibracja(druk):
     pierscienie = [Part.makeCylinder(d / 2 + 2, 4).cut(Part.makeCylinder(d / 2, 6, V(0, 0, -1))) for d in (20, 40)]
-    wynik = [Probka(f"n{nr}", f"Pierścień: wewnątrz {d} mm, na zewnątrz {d + 4} mm, wysokość 4 mm", z_choragiewka(p, f"n{nr}"),
+    wynik = [Probka(f"n{nr}", T("Pierścień: wewnątrz {0} mm, na zewnątrz {1} mm, wysokość 4 mm").format(d, d + 4), z_choragiewka(p, f"n{nr}"),
                     {"srednica_wewnetrzna": d, "srednica_zewnetrzna": d + 4, "wysokosc": 4}) for nr, (d, p) in enumerate(zip((20, 40), pierscienie), 1)]
     belka = Part.makeBox(60, 8, 10)
-    return wynik + [Probka("n3", "Belka 60 × 8 × 10 mm do pomiaru skurczu", z_choragiewka(belka, "n3"), {"dlugosc": 60, "szerokosc": 8, "wysokosc": 10})]
+    return wynik + [Probka("n3", T("Belka 60 × 8 × 10 mm do pomiaru skurczu"), z_choragiewka(belka, "n3"), {"dlugosc": 60, "szerokosc": 8, "wysokosc": 10})]
 
 
 ZESTAWY = (
@@ -212,12 +213,12 @@ ZESTAWY = (
 def przyrzad_zgniotu(wysokosc_probki=6.3, zgnioty=(10, 15, 20, 25, 30)):
     """Dwie płytki i tuleje dystansowe, które ustalają zgniot bez pomiaru siły."""
     plytka = Part.makeBox(40, 40, 5, V(-20, -20, 0)).cut([Part.makeCylinder(1.7, 7, V(x, y, -1)) for x in (-15, 15) for y in (-15, 15)])
-    czesci = [Probka("", "Płytka dolna, twardy materiał", plytka), Probka("", "Płytka górna, twardy materiał", plytka.copy())]
+    czesci = [Probka("", T("Płytka dolna, twardy materiał"), plytka), Probka("", T("Płytka górna, twardy materiał"), plytka.copy())]
     for s in zgnioty:
         h = wysokosc_probki * (1 - s / 100)
         for nr in range(4):
             tuleja = Part.makeCylinder(3.5, h).cut(Part.makeCylinder(1.7, h + 2, V(0, 0, -1)))
-            czesci.append(Probka("", f"Tuleja {liczba(h)} mm – zgniot {s}%, sztuka {nr + 1}", tuleja, {"wysokosc": h, "zgniot": s}))
+            czesci.append(Probka("", T("Tuleja {0} mm – zgniot {1}%, sztuka {2}").format(liczba(h), s, nr + 1), tuleja, {"wysokosc": h, "zgniot": s}))
     return czesci
 
 
@@ -229,22 +230,22 @@ def przyrzad_szczelnosci(wysokosc_uszczelki=3.0, zgnioty=(10, 20, 30)):
     # Niski próg od środka ustala pierścień, ale nie przejmuje docisku.
     prog = Part.makeCylinder(16.4, 0.8, V(0, 0, 30)).cut(Part.makeCylinder(15, 2, V(0, 0, 29.5)))
     pokrywa = Part.makeCylinder(36, 5).cut(otwory)
-    czesci = [Probka("", "Kubek z kołnierzem, twardy materiał", kubek.fuse(prog).removeSplitter()), Probka("", "Pokrywa, twardy materiał", pokrywa)]
+    czesci = [Probka("", T("Kubek z kołnierzem, twardy materiał"), kubek.fuse(prog).removeSplitter()), Probka("", T("Pokrywa, twardy materiał"), pokrywa)]
     for s in zgnioty:
         h = wysokosc_uszczelki * (1 - s / 100)
         for nr in range(6):
             tuleja = Part.makeCylinder(3.5, h).cut(Part.makeCylinder(1.7, h + 2, V(0, 0, -1)))
-            czesci.append(Probka("", f"Tuleja {liczba(h)} mm – zgniot {s}%, sztuka {nr + 1}", tuleja, {"wysokosc": h, "zgniot": s}))
+            czesci.append(Probka("", T("Tuleja {0} mm – zgniot {1}%, sztuka {2}").format(liczba(h), s, nr + 1), tuleja, {"wysokosc": h, "zgniot": s}))
     return czesci
 
 
 # --- Karta i wyniki ------------------------------------------------------------------
 
 def zapisz_karte(sciezka, probki, material, druk):
-    """CSV ze średnikiem: otwiera się w arkuszu z polskimi ustawieniami."""
+    """CSV ze średnikiem: otwiera się w arkuszu z polskimi i rosyjskimi ustawieniami."""
     with open(sciezka, "w", newline="", encoding="utf-8-sig") as plik:
         pisarz = csv.writer(plik, delimiter=";")
-        pisarz.writerow(["Identyfikator", "Opis", "Parametry", "Materiał", "Dysza [mm]", "Warstwa [mm]", "Wynik pomiaru", "Obserwacje"])
+        pisarz.writerow([T(n) for n in ("Identyfikator", "Opis", "Parametry", "Materiał", "Dysza [mm]", "Warstwa [mm]", "Wynik pomiaru", "Obserwacje")])
         for p in probki:
             opis = ", ".join(f"{k} = {liczba(v) if isinstance(v, (int, float)) else v}" for k, v in p.parametry.items())
             pisarz.writerow([p.identyfikator, p.opis, opis, material, liczba(druk.dysza), liczba(druk.warstwa), "", ""])
@@ -254,12 +255,12 @@ def zapisz_karte(sciezka, probki, material, druk):
 def skurcz_z_pomiaru(wymiar_modelu, wymiar_zmierzony):
     """Skurcz w procentach do wpisania w profil materiału."""
     if wymiar_modelu <= 0 or wymiar_zmierzony <= 0:
-        raise ValueError("Wymiary muszą być dodatnie.")
+        raise ValueError(T("Wymiary muszą być dodatnie."))
     return (wymiar_modelu - wymiar_zmierzony) / wymiar_modelu * 100
 
 
 def odksztalcenie_trwale(przed, sciesnione, po):
     """Trwałe odkształcenie według ISO 815-1: (h₀ − h₁)/(h₀ − hₛ)·100."""
     if przed <= sciesnione:
-        raise ValueError("Wysokość ściśnięta musi być mniejsza od początkowej.")
+        raise ValueError(T("Wysokość ściśnięta musi być mniejsza od początkowej."))
     return (przed - po) / (przed - sciesnione) * 100

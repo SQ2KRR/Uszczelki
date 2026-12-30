@@ -7,6 +7,7 @@ zaawansowanym robi to przycisk, żeby nie nadpisać ręcznych poprawek.
 from PySide import QtCore
 
 from .. import dobor, przyssawki, zalezne
+from ..jezyk import T
 from .kontrolki import Lista, Pole, etykieta, przycisk, rzad
 
 
@@ -16,9 +17,9 @@ class DoborZPomiarow:
     def _sekcja_doboru(self):
         s = self.sekcje["dobor"]
         self.lista_doboru = Lista()
-        self.lista_doboru.setToolTip("<p>Co masz uszczelnić. Od tego zależy, które wymiary trzeba zmierzyć.</p>")
+        self.lista_doboru.setToolTip(T("<p>Co masz uszczelnić. Od tego zależy, które wymiary trzeba zmierzyć.</p>"))
         for p in dobor.PRZYPADKI.values():
-            self.lista_doboru.addItem(p.nazwa, p.kod)
+            self.lista_doboru.addItem(T(p.nazwa), p.kod)
         self.lista_doboru.currentIndexChanged.connect(self._zmien_przypadek)
         self.opis_doboru, self.wynik_doboru, self.reczne_zmiany = etykieta(""), etykieta(""), etykieta("", "karta")
         self.zegar_doboru = QtCore.QTimer(self, singleShot=True, interval=250)
@@ -32,14 +33,15 @@ class DoborZPomiarow:
         for p in dobor.PRZYPADKI.values():
             self.pomiary[p.kod] = {q.nazwa: q.domyslna for q in p.parametry}
             self.pola_doboru[p.kod] = [self._pole_pomiaru(s, p.kod, q) for q in p.parametry]
-        self.przycisk_doboru = przycisk("Dobierz uszczelkę", "Ustawia rodzaj, przekrój i montaż według pomiarów. Zmienia bieżącą uszczelkę; "
-                                        "kolejną zaczniesz przyciskiem „Nowa”.", self._dobierz, True)
+        self.przycisk_doboru = przycisk(T("Dobierz uszczelkę"), T("Ustawia rodzaj, przekrój i montaż według pomiarów. Zmienia bieżącą uszczelkę; "
+                                                                  "kolejną zaczniesz przyciskiem „Nowa”."), self._dobierz, True)
         s.dodaj_szeroko(self.przycisk_doboru)
         s.dodaj_szeroko(self.wynik_doboru)
-        self.przycisk_dzwigni = przycisk("Dodaj obudowę i dźwignię", "Dodaje do modelu sztywne części przyssawki. Zmieniają się razem z nią.",
+        self.przycisk_dzwigni = przycisk(T("Dodaj obudowę i dźwignię"), T("Dodaje do modelu sztywne części przyssawki. Zmieniają się razem z nią."),
                                          self._dodaj_dzwignie)
-        self.przycisk_raczki = przycisk("Zamknij dźwignię", "Pokazuje rączkę opuszczoną albo podniesioną. Na wydruk nie ma to wpływu.", self._przestaw_raczke)
-        self.przycisk_bez_dzwigni = przycisk("Usuń obudowę i dźwignię", "Przyssawka ma teraz inne zakończenie, więc sztywne części do niej nie pasują.",
+        self.przycisk_raczki = przycisk(T("Zamknij dźwignię"), T("Pokazuje rączkę opuszczoną albo podniesioną. Na wydruk nie ma to wpływu."), self._przestaw_raczke)
+        self.przycisk_bez_dzwigni = przycisk(T("Usuń obudowę i dźwignię"), T("Przyssawka ma teraz inne zakończenie, więc sztywne części do niej "
+                                                                             "nie pasują."),
                                              self._usun_dzwignie)
         self.rzad_dzwigni = rzad(self.przycisk_dzwigni, self.przycisk_raczki, self.przycisk_bez_dzwigni)
         s.dodaj_szeroko(self.rzad_dzwigni)
@@ -66,7 +68,7 @@ class DoborZPomiarow:
 
     def _pokaz_przypadek(self):
         wybrany = self.lista_doboru.currentData()
-        self.opis_doboru.setText(dobor.PRZYPADKI[wybrany].opis)
+        self.opis_doboru.setText(T(dobor.PRZYPADKI[wybrany].opis))
         self.wynik_doboru.setText("")
         niepotrzebne = dobor.ukryte_pomiary(wybrany, self.pomiary[wybrany])
         for kod, pola in self.pola_doboru.items():
@@ -113,7 +115,7 @@ class DoborZPomiarow:
         pasuja = self._z_dzwignia()
         self.przycisk_dzwigni.setVisible(pasuja and not czesci and self.stan.obiekt_istnieje())
         self.przycisk_raczki.setVisible(pasuja and bool(czesci))
-        self.przycisk_raczki.setText("Podnieś dźwignię" if czesci and czesci[0].Zamknieta else "Zamknij dźwignię")
+        self.przycisk_raczki.setText(T("Podnieś dźwignię") if czesci and czesci[0].Zamknieta else T("Zamknij dźwignię"))
         self.przycisk_bez_dzwigni.setVisible(bool(czesci) and not pasuja)
         self.rzad_dzwigni.setVisible(bool(czesci) or pasuja and self.stan.obiekt_istnieje())
 
@@ -128,15 +130,15 @@ class DoborZPomiarow:
             self._dodaj_dzwignie()
 
     def _dodaj_dzwignie(self):
-        if self._wykonaj(lambda: self._dodaj_zalezny("dźwignia", lambda: zalezne.utworz_dzwignie(self._istniejaca()))):
+        if self._wykonaj(lambda: self._dodaj_zalezny(T("dźwignia"), lambda: zalezne.utworz_dzwignie(self._istniejaca()))):
             self.odswiez()
 
     def _usun_dzwignie(self):
-        self._wykonaj(lambda: self._w_transakcji("Uszczelki: usunięcie dźwigni", lambda: zalezne.usun_dzwignie(self.stan.obiekt)))
+        self._wykonaj(lambda: self._w_transakcji(T("Uszczelki: usunięcie dźwigni"), lambda: zalezne.usun_dzwignie(self.stan.obiekt)))
         self.odswiez()
 
     def _przestaw_raczke(self):
         obj = self.stan.obiekt
         zamknieta = zalezne.czesci_dzwigni(obj)[0].Zamknieta
-        self._wykonaj(lambda: self._w_transakcji("Uszczelki: położenie dźwigni", lambda: zalezne.zamknij_dzwignie(obj, not zamknieta)))
+        self._wykonaj(lambda: self._w_transakcji(T("Uszczelki: położenie dźwigni"), lambda: zalezne.zamknij_dzwignie(obj, not zamknieta)))
         self.odswiez()

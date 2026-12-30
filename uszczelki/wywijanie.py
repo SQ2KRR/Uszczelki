@@ -17,6 +17,7 @@ b – w kierunku osi, φ – kąt obrotu, R – promień środka ciężkości.
 import math
 from dataclasses import dataclass, field
 
+from .jezyk import T
 from .kontur import BladGeometrii, obrot, przesuniecie
 from .uwagi import informacja, liczba, ostrzezenie
 from .warga_osiowa import dlugosc_wargi
@@ -71,7 +72,7 @@ def analizuj(przekroj, srednica_osadzenia, kierunek=DO_WALKA, naciag=3.0, warga=
     r_montazu = srednica_osadzenia / 2 + znak * odleglosc
     r_druku = r_montazu / (1 + znak * naciag / 100)
     if r_druku - przekroj.szerokosc() / 2 <= 0.5:
-        raise BladGeometrii("Średnica jest za mała: w położeniu do druku pierścień nie miałby otworu.")
+        raise BladGeometrii(T("Średnica jest za mała: w położeniu do druku pierścień nie miałby otworu."))
     delta = r_montazu - r_druku
     punkty = [(u, v, _odksztalcenie(u - m.su, v - m.sv, r_druku, delta, znak)) for u, v in przekroj.obrys.lamana()]
     moment = (m.iuu + znak * m.iuv) / r_druku ** 2
@@ -102,49 +103,49 @@ def _zloz_wynik(przekroj, m, kierunek, naciag, r_druku, r_montazu, moment, punkt
 
 
 def _oceny(w, modul, dopuszczalne):
-    uwagi = [informacja("Wynik pochodzi z modelu geometrycznego. Potwierdź go próbką z zestawu „do wywijania”.")]
+    uwagi = [informacja(T("Wynik pochodzi z modelu geometrycznego. Potwierdź go próbką z zestawu „do wywijania”."))]
     uwagi += _ocena_ustalenia(w)
     uwagi += _ocena_odksztalcen(w, dopuszczalne)
     if w.smuklosc > 0.25:
-        uwagi.append(ostrzezenie(f"Przekrój ma {liczba(w.smuklosc * 100, 0)}% promienia pierścienia. Powyżej 25% model jest "
-                                 "niedokładny i potrzebna jest analiza nieliniowa albo próba."))
+        uwagi.append(ostrzezenie(T("Przekrój ma {0}% promienia pierścienia. Powyżej 25% model jest niedokładny i potrzebna jest analiza nieliniowa "
+                                   "albo próba.").format(liczba(w.smuklosc * 100, 0))))
     if w.granica_wyboczenia and w.naciag > w.granica_wyboczenia:
-        uwagi.append(informacja(f"Pierścień ściśnięty o {liczba(w.naciag, 1)}% trzyma kształt tylko dzięki ściance otworu "
-                                f"(bez podparcia wybocza się już przy {liczba(w.granica_wyboczenia, 1)}%). Otwór musi go "
-                                "obejmować na całym obwodzie."))
+        uwagi.append(informacja(T("Pierścień ściśnięty o {0}% trzyma kształt tylko dzięki ściance otworu (bez podparcia wybocza się już przy "
+                                  "{1}%). Otwór musi go obejmować na całym obwodzie.").format(liczba(w.naciag, 1), liczba(w.granica_wyboczenia, 1))))
     if modul:
-        uwagi.append(informacja(f"Moment powrotny około {liczba(modul * abs(w.moment_na_modul), 3)} N·mm na każdy mm obwodu "
-                                f"(E = {liczba(modul, 1)} MPa z karty materiału)."))
+        uwagi.append(informacja(T("Moment powrotny około {0} N·mm na każdy mm obwodu (E = {1} MPa z karty materiału).").format(
+            liczba(modul * abs(w.moment_na_modul), 3), liczba(modul, 1))))
     return uwagi
 
 
 def _ocena_ustalenia(w):
     if math.isinf(w.naciag_wymagany):
-        return [ostrzezenie("Przekrój nie ma płaskiej podstawy, więc po wywinięciu nic go nie ustali.")]
-    stale = "Przy obrocie o 90° pierścień zawsze chce wrócić; trzyma go naciąg, rowek albo klej."
+        return [ostrzezenie(T("Przekrój nie ma płaskiej podstawy, więc po wywinięciu nic go nie ustali."))]
+    stale = T("Przy obrocie o 90° pierścień zawsze chce wrócić; trzyma go naciąg, rowek albo klej.")
     if w.kierunek == DO_OTWORU:
-        return [informacja(stale + " W otworze ustala go docisk do ścianki.")] + _ocena_wspolczynnika(w)
+        return [informacja(stale + " " + T("W otworze ustala go docisk do ścianki."))] + _ocena_wspolczynnika(w)
     return [informacja(stale)] + _ocena_wspolczynnika(w)
 
 
 def _ocena_wspolczynnika(w):
     zalecany = 2 * w.naciag_wymagany
-    opis = f"Do ustalenia samym naciskiem podstawy potrzeba co najmniej {liczba(w.naciag_wymagany, 1)}% (z zapasem {liczba(zalecany, 1)}%)"
+    opis = T("Do ustalenia samym naciskiem podstawy potrzeba co najmniej {0}% (z zapasem {1}%)").format(
+        liczba(w.naciag_wymagany, 1), liczba(zalecany, 1))
     if w.wspolczynnik_ustalenia >= 2:
-        return [informacja(f"{opis}; jest {liczba(w.naciag, 1)}%.")]
-    skutek = "przekrój wróci do położenia z druku" if w.wspolczynnik_ustalenia < 1 else "ustalenie nie ma zapasu"
-    return [ostrzezenie(f"{opis}, a jest {liczba(w.naciag, 1)}%: bez rowka {skutek}. Zwiększ naciąg, poszerz podstawę "
-                        "albo daj rowek.")]
+        return [informacja(T("{0}; jest {1}%.").format(opis, liczba(w.naciag, 1)))]
+    skutek = T("przekrój wróci do położenia z druku") if w.wspolczynnik_ustalenia < 1 else T("ustalenie nie ma zapasu")
+    return [ostrzezenie(T("{0}, a jest {1}%: bez rowka {2}. Zwiększ naciąg, poszerz podstawę albo daj rowek.").format(
+        opis, liczba(w.naciag, 1), skutek))]
 
 
 def _ocena_odksztalcen(w, dopuszczalne):
     uwagi = []
     if dopuszczalne and max(w.odksztalcenie_maks, -w.odksztalcenie_min) > dopuszczalne:
-        uwagi.append(ostrzezenie(f"Odkształcenie {liczba(max(w.odksztalcenie_maks, -w.odksztalcenie_min), 0)}% przekracza "
-                                 f"dopuszczalne dla materiału {liczba(dopuszczalne, 0)}%."))
+        uwagi.append(ostrzezenie(T("Odkształcenie {0}% przekracza dopuszczalne dla materiału {1}%.").format(
+            liczba(max(w.odksztalcenie_maks, -w.odksztalcenie_min), 0), liczba(dopuszczalne, 0))))
     if w.granica_falowania and w.sciskanie_warg > w.granica_falowania:
-        uwagi.append(ostrzezenie(f"Ściskanie warg {liczba(w.sciskanie_warg, 1)}% przekracza granicę falowania "
-                                 f"{liczba(w.granica_falowania, 1)}%. Czubek może się pofalować – pogrub albo skróć wargę."))
+        uwagi.append(ostrzezenie(T("Ściskanie warg {0}% przekracza granicę falowania {1}%. Czubek może się pofalować – pogrub albo skróć wargę.").format(
+            liczba(w.sciskanie_warg, 1), liczba(w.granica_falowania, 1))))
     return uwagi
 
 

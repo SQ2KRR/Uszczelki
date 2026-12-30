@@ -6,6 +6,7 @@ o 45°, więc żaden nie potrzebuje podpór. Moduł nie zna FreeCAD.
 
 import math
 
+from .jezyk import T
 from .kontur import BladGeometrii, Przekroj, zaokraglona_lamana
 from .parametry import LICZBA, PROCENT, Parametr
 from .uwagi import informacja, liczba, ostrzezenie
@@ -53,13 +54,13 @@ def korek(w):
     r, wysieg = w.srednica_wewnetrzna / 2, max(0.8, 0.12 * w.srednica_wewnetrzna / 2) + w.wcisk
     rdzen, zebro, k = r + w.wcisk - wysieg, r + w.wcisk, w.srednica_kolnierza / 2
     if k < r + 0.5:
-        raise BladGeometrii("Kołnierz musi być większy od otworu rury, inaczej korek wpadnie do środka.")
+        raise BladGeometrii(T("Kołnierz musi być większy od otworu rury, inaczej korek wpadnie do środka."))
     # Żebro: spód 45°, prosty czubek na jedną ścieżkę i strome zejście z góry.
     wysokosc = wysieg + 0.5 + wysieg / 2
     podzialka = w.dlugosc / w.liczba_zeber
     if podzialka < wysokosc:
-        raise BladGeometrii(f"Żebra się nie mieszczą. Korek z {w.liczba_zeber} żebrami musi mieć co najmniej "
-                            f"{liczba(w.liczba_zeber * wysokosc, 1)} mm długości.")
+        raise BladGeometrii(T("Żebra się nie mieszczą. Korek z {0} żebrami musi mieć co najmniej {1} mm długości.").format(
+            w.liczba_zeber, liczba(w.liczba_zeber * wysokosc, 1)))
     g = w.grubosc_kolnierza
     punkty = [(0, 0), (k, 0, 0.3), (k, g, 0.3), (rdzen, g)]
     for i in range(w.liczba_zeber):
@@ -90,12 +91,12 @@ def v_ring(w):
     pozioma = w.grubosc_wargi * math.sqrt(2)
     nasada = h - max(0.6, 0.7 * w.grubosc_wargi)
     if pozioma > b - 0.4 or nasada < 0.6:
-        raise BladGeometrii("Warga jest za gruba na ten korpus. Pogrub korpus albo zmniejsz wargę.")
+        raise BladGeometrii(T("Warga jest za gruba na ten korpus. Pogrub korpus albo zmniejsz wargę."))
     bok, czubek = r + b, nasada + w.wysieg_wargi
     # Wewnętrzna strona wargi schodzi równolegle do zewnętrznej aż do wierzchu korpusu.
     wewnatrz = bok + w.wysieg_wargi - pozioma
     if czubek <= h + 0.4:
-        raise BladGeometrii("Warga nie wystaje ponad korpus. Zwiększ jej wysięg.")
+        raise BladGeometrii(T("Warga nie wystaje ponad korpus. Zwiększ jej wysięg."))
     return _przekroj([(r, 0, 0.3), (bok, 0, 0.3), (bok, nasada, 0.2), (bok + w.wysieg_wargi, czubek), (wewnatrz, czubek),
                       (wewnatrz - (czubek - h), h, 0.2), (r, h, 0.3)])
 
@@ -112,6 +113,6 @@ def ugiecie_v_ringu(w):
 
 
 def uwagi_v_ringu(w):
-    return [informacja(f"Ustaw pierścień tak, żeby warga ugięła się o około {liczba(ugiecie_v_ringu(w), 1)} mm na gładkiej, prostopadłej "
-                       "ściance. Posmaruj ją."),
-            ostrzezenie("Chroni wolno obracający się wałek przed brudem i zachlapaniem. TPU grzeje się od tarcia, a trwałości nikt nie zmierzył.")]
+    return [informacja(T("Ustaw pierścień tak, żeby warga ugięła się o około {0} mm na gładkiej, prostopadłej ściance. Posmaruj ją.").format(
+        liczba(ugiecie_v_ringu(w), 1))),
+            ostrzezenie(T("Chroni wolno obracający się wałek przed brudem i zachlapaniem. TPU grzeje się od tarcia, a trwałości nikt nie zmierzył."))]

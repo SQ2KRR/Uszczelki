@@ -18,6 +18,9 @@ if JEST_FREECAD:
 
 
 def przyssawka(czasza=ps.PLASKA, zakonczenie=ps.UCHO, srednica=50.0, **reszta):
+    if zakonczenie == ps.BOCZNE:
+        rurka = min(reszta.get("srednica_rurki", 4.75), ps.NAJGRUBSZA_Z_BOKU)
+        reszta = {**reszta, "srednica_rurki": rurka, "dlugosc_uchwytu": ps.dlugosc_gniazda(srednica, rurka)}
     return wartosci(ps.PARAMETRY, {**ps.proporcje(srednica), "srednica_przyssawki": srednica, "ksztalt_czaszy": czasza,
                                    "zakonczenie": zakonczenie, **reszta})
 
@@ -25,7 +28,7 @@ def przyssawka(czasza=ps.PLASKA, zakonczenie=ps.UCHO, srednica=50.0, **reszta):
 def polaczenia():
     for czasza in ps.CZASZE:
         for zakonczenie in ps.ZAKONCZENIA:
-            if czasza == ps.PLASKA or zakonczenie != ps.DZWIGNIA:
+            if czasza == ps.PLASKA or zakonczenie not in ps.TYLKO_PLASKA:
                 yield czasza, zakonczenie
 
 
@@ -54,16 +57,49 @@ class TestPrzekroj(unittest.TestCase):
         w = przyssawka(srednica=52, podcisnienie=40)
         self.assertAlmostEqual(ps.sila_teoretyczna(w), 0.040 * math.pi * 25 ** 2)
 
+    def test_naddatek_znika_po_szlifowaniu(self):
+        """Po starciu naddatku zostaje dokładnie ta sama czasza, z tym samym brzegiem i rowkiem podciśnienia."""
+        for czasza, zakonczenie in polaczenia():
+            bez, z_naddatkiem = (ps.przekroj(przyssawka(czasza, zakonczenie, naddatek_szlifowania=n)) for n in (0, 0.2))
+            with self.subTest(czasza=czasza, zakonczenie=zakonczenie):
+                self.assertAlmostEqual(z_naddatkiem.zakres()[3] - bez.zakres()[3], 0.2)
+                styk = tech.szerokosc_styku(bez, 0.02)
+                self.assertAlmostEqual(z_naddatkiem.pole() - bez.pole(), 0.2 * styk, delta=0.02)
+                self.assertIsNone(samoprzeciecie(z_naddatkiem))
+                self.assertEqual([n for n in tech.nawisy(z_naddatkiem, tech.Druk()) if not n.mostek], [])
+
     def test_szyjka_rosnie_z_rurka(self):
         self.assertAlmostEqual(ps.promien_szyjki(przyssawka(zakonczenie=ps.PRZYLACZE, srednica_rurki=4.75)), 7)
         self.assertAlmostEqual(ps.promien_szyjki(przyssawka(zakonczenie=ps.PRZYLACZE, srednica_rurki=12)), 8.3)
 
     def test_zrozumiale_bledy(self):
-        for dane, wzor in ((dict(czasza=ps.DZWONOWA, zakonczenie=ps.DZWIGNIA), "Zmień czaszę na płaską"), (dict(zakonczenie=ps.DZWIGNIA, srednica=30.0), "co najmniej"),
+        for dane, wzor in ((dict(czasza=ps.DZWONOWA, zakonczenie=ps.DZWIGNIA), "Zmień czaszę na płaską"),
+                           (dict(czasza=ps.DZWONOWA, zakonczenie=ps.BOCZNE), "Zmień czaszę na płaską"),
+                           (dict(zakonczenie=ps.BOCZNE, srednica=18.0), "co najmniej 2[0-9]"), (dict(zakonczenie=ps.DZWIGNIA, srednica=30.0), "co najmniej"),
                            (dict(srednica=16.0, srednica_szyjki=14.0), "co najmniej"), (dict(grubosc_srodka=0.8, grubosc_brzegu=2.0), "cieńsza od brzegu"),
                            (dict(czasza=ps.MIESZKOWA, srednica=16.0), "co najmniej")):
             with self.subTest(dane), self.assertRaisesRegex(BladGeometrii, wzor):
                 ps.przekroj(przyssawka(**dane))
+
+
+class TestBoczneGniazdo(unittest.TestCase):
+    def test_niska_przyssawka_do_chwytaka(self):
+        """Rurka 4 mm z boku: całość ma 6,8 mm, czyli rurkę, dno i 1,2 mm stropu."""
+        d = dobor.dobierz("przyssawka", {"zakonczenie": ps.BOCZNE, "srednica_przyssawki": 30, "typowa_rurka": "wężyk 4 mm"})
+        w = wartosci(ps.PARAMETRY, d.parametry)
+        g = ps.gniazdo_boczne(w)
+        self.assertAlmostEqual(2 * g.promien, 3.8)
+        self.assertAlmostEqual(g.szczyt, 0.2 + w.grubosc_srodka + 3.8 + ps.NAD_RURKA)
+        self.assertAlmostEqual(ps.przekroj(w).zakres()[3], g.szczyt)
+        self.assertLessEqual(g.koniec, 15 - ps.WOLNY_BRZEG)
+        self.assertIn("6,8 mm", d.opis[1])
+        self.assertLess(ps.promien_otworu(w) + 0.5, g.promien)     # próg zatrzymuje rurkę
+        self.assertIn("jezyczek", ps.ukryte(d.parametry))
+
+    def test_gruba_rurka_ma_isc_od_gory(self):
+        w = wartosci(ps.PARAMETRY, {"zakonczenie": ps.BOCZNE, "srednica_przyssawki": 80, "srednica_rurki": 8})
+        with self.assertRaisesRegex(BladGeometrii, "od góry"):
+            ps.przekroj(w)
 
 
 class TestKrzywka(unittest.TestCase):
@@ -115,11 +151,18 @@ class TestOsiowe(unittest.TestCase):
 
 class TestDoborPrzyssawki(unittest.TestCase):
     def test_przewod_hamulcowy_z_listy(self):
-        for zakonczenie in (ps.UCHWYT, ps.PRZYLACZE):
+        for zakonczenie in (ps.UCHWYT, ps.PRZYLACZE, ps.BOCZNE):
             d = dobor.dobierz("przyssawka", {"zakonczenie": zakonczenie})
             self.assertEqual(d.parametry["srednica_rurki"], 4.75)
         d = dobor.dobierz("przyssawka", {"zakonczenie": ps.UCHWYT, "typowa_rurka": dobor.WLASNA, "srednica_rurki": 7.3})
         self.assertEqual(d.parametry["srednica_rurki"], 7.3)
+
+    def test_wykonczenie_spodu(self):
+        szlif, plyta = (dobor.dobierz("przyssawka", {"wykonczenie_spodu": x}).parametry for x in (dobor.SZLIFOWANY, dobor.Z_PLYTY))
+        self.assertEqual((szlif["naddatek_szlifowania"], plyta["naddatek_szlifowania"]), (0.2, 0.0))
+        self.assertEqual(szlif["grubosc_brzegu"], plyta["grubosc_brzegu"])
+        self.assertIn("wyszlifuj", str(ps.uwagi(wartosci(ps.PARAMETRY, szlif))[0]))
+        self.assertIn("gładka płyta", str(ps.uwagi(wartosci(ps.PARAMETRY, plyta))[0]))
 
     def test_powierzchnia_wybiera_czasze(self):
         self.assertEqual(dobor.dobierz("przyssawka", {"powierzchnia": dobor.WYPUKLA}).parametry["ksztalt_czaszy"], ps.DZWONOWA)
@@ -149,12 +192,31 @@ class TestBryly(unittest.TestCase):
     def test_gotowa_bryla_stoi_bez_podpor(self):
         """Liczone na siatce, więc obejmuje też ucho, uchwyt i języczek."""
         for czasza, zakonczenie in polaczenia():
-            for srednica, rurka in ((40, 4.75), (90, 12)):
-                w = przyssawka(czasza, zakonczenie, srednica, srednica_rurki=rurka)
+            for srednica, rurka, naddatek in ((40, 4.75, 0.2), (90, 12, 0)):
+                w = przyssawka(czasza, zakonczenie, srednica, srednica_rurki=rurka, naddatek_szlifowania=naddatek)
                 with self.subTest(czasza=czasza, zakonczenie=zakonczenie, srednica=srednica):
                     b = specjalne.zbuduj(specjalne.RODZAJE["przyssawka"], w)
                     self.assertEqual(zwisajace(b), [])
                     self.assertAlmostEqual(b.BoundBox.ZMin, 0, places=6)
+
+    def test_rurka_z_boku(self):
+        """Rurka wchodzi ciasno do progu, a powietrze ma drogę od niej aż pod tarczę."""
+        for srednica, rurka in ((22, 4), (30, 4), (30, 4.75), (60, 6)):
+            w = przyssawka(zakonczenie=ps.BOCZNE, srednica=srednica, srednica_rurki=rurka, naddatek_szlifowania=0.2)
+            b, g = specjalne.zbuduj(specjalne.RODZAJE["przyssawka"], w), ps.gniazdo_boczne(w)
+            x = App.Vector(1, 0, 0)
+
+            def walec(promien, dlugosc, od):
+                return Part.makeCylinder(promien, dlugosc, App.Vector(od, 0, g.os), x)
+            with self.subTest(srednica=srednica, rurka=rurka):
+                self.assertLess(b.common(walec(g.promien - 0.01, 60, g.poczatek + 0.01)).Volume, 1e-3)
+                self.assertGreater(b.common(walec(rurka / 2, 60, g.poczatek)).Volume, 3)
+                self.assertGreater(b.common(walec(rurka / 2, 0.9, g.poczatek - 0.95)).Volume, 0.5)
+                # Kanał poziomy spotyka się z pionem, a pion wychodzi pod tarczą.
+                otwor = ps.promien_otworu(w) - 0.05
+                self.assertLess(b.common(walec(otwor, 60, 0)).Volume, 1e-3)
+                self.assertLess(b.common(Part.makeCylinder(otwor, g.os, App.Vector(0, 0, -1))).Volume, 1e-3)
+                self.assertAlmostEqual(b.BoundBox.XMax, srednica / 2, places=3)
 
     def test_losowe_wymiary_daja_bryle_albo_opisany_blad(self):
         los, udane = generator(31), 0
@@ -182,7 +244,7 @@ class TestBryly(unittest.TestCase):
 
     def test_powietrze_dochodzi_pod_czasze(self):
         for czasza in ps.CZASZE:
-            w = przyssawka(czasza, ps.PRZYLACZE)
+            w = przyssawka(czasza, ps.PRZYLACZE, naddatek_szlifowania=0.2)
             b = specjalne.zbuduj(specjalne.RODZAJE["przyssawka"], w)
             kanal = Part.makeCylinder(ps.promien_otworu(w) - 0.05, b.BoundBox.ZMax + 2, App.Vector(0, 0, -1))
             wezyk = Part.makeCylinder(w.srednica_rurki / 2, w.dlugosc_uchwytu, App.Vector(0, 0, ps.podstawa_zakonczenia(w) + 0.01))
@@ -209,11 +271,11 @@ class TestDzwignia(unittest.TestCase):
         return w, specjalne.zbuduj(specjalne.RODZAJE["przyssawka"], w)
 
     def test_obrot_bez_kolizji(self):
-        for srednica, skok in ((40, 2.5), (60, 4), (100, 2.5)):
-            w, b = self._zestaw(srednica, skok=skok)
+        for srednica, skok, naddatek in ((40, 2.5, 0), (60, 4, 0.2), (100, 2.5, 0)):
+            w, b = self._zestaw(srednica, skok=skok, naddatek_szlifowania=naddatek)
             m, obudowa = ps.mechanizm(w), bp.obudowa(w)
             # Brzeg tarczy zostaje na miejscu; unosi się tylko to, co przechodzi przez obudowę.
-            trzpien = b.common(Part.makeCylinder(ps.promien_szyjki(w) + 0.01, 80, App.Vector(0, 0, w.grubosc_srodka)))
+            trzpien = b.common(Part.makeCylinder(ps.promien_szyjki(w) + 0.01, 80, App.Vector(0, 0, w.naddatek_szlifowania + w.grubosc_srodka)))
             for kat in range(0, 91, 10):
                 os = m.szczyt_obudowy + m.odleglosc(kat)
                 raczka = bp.przesunieta(bp._obrocona(bp.dzwignia(w), kat - 90), App.Vector(0, 0, os))
@@ -225,7 +287,7 @@ class TestDzwignia(unittest.TestCase):
                     self.assertLess(uniesiony.common(obudowa).Volume, 1e-3)
 
     def test_obudowa_lezy_na_brzegu_tarczy(self):
-        w, b = self._zestaw()
+        w, b = self._zestaw(naddatek_szlifowania=0.2)
         obudowa = bp.obudowa(w)
         self.assertLess(b.common(obudowa).Volume, 1e-3)
         self.assertLess(b.distToShape(obudowa)[0], 1e-6)

@@ -10,6 +10,7 @@ import os
 from datetime import date
 
 from . import WERSJA_FORMATU
+from .jezyk import T
 from .sciezki import DANE, katalog_uzytkownika, nazwa_pliku, wczytaj_json, zapisz_json
 
 # (klucz, etykieta, jednostka, podpowiedź). Kolejność obowiązuje też w edytorze.
@@ -95,7 +96,7 @@ def _uzupelnij(dane):
 
 def zapisz(profil):
     if not profil.get("nazwa", "").strip():
-        raise BladProfilu("Profil musi mieć nazwę.")
+        raise BladProfilu(T("Profil musi mieć nazwę."))
     sciezka = os.path.join(katalog(), nazwa_pliku(profil["nazwa"]) + ".json")
     zapisz_json(sciezka, {**profil, "format": WERSJA_FORMATU})
     return sciezka
@@ -122,9 +123,9 @@ def wczytaj(sciezka):
         dane = wczytaj_json(sciezka)
         nazwa = dane["nazwa"]
     except (ValueError, KeyError, TypeError) as blad:
-        raise BladProfilu(f"To nie jest profil materiału: {os.path.basename(sciezka)}.") from blad
+        raise BladProfilu(T("To nie jest profil materiału: {0}.").format(os.path.basename(sciezka))) from blad
     if dane.get("format", 1) > WERSJA_FORMATU:
-        raise BladProfilu(f"Profil „{nazwa}” zapisała nowsza wersja dodatku.")
+        raise BladProfilu(T("Profil „{0}” zapisała nowsza wersja dodatku.").format(nazwa))
     return _uzupelnij(dane)
 
 

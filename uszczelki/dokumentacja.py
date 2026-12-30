@@ -11,6 +11,7 @@ import FreeCAD as App
 from . import WERSJA, bryly_przyssawek, obiekty, plaskie, przyssawki, rysunek, specjalne, wydruk
 from . import obliczenia as obl
 from .eksport import opis_masy
+from .jezyk import T, przecinek
 from .kontur import BladGeometrii
 from .materialy import POLA, znajdz
 from .projekt import DO_DRUKU, DO_WYWINIECIA
@@ -39,24 +40,24 @@ def karta(obj):
         return _karta_profilowej(obj)
     if rodzina in ("płaska", "specjalna"):
         return _karta_prosta(obj, rodzina)
-    raise BladGeometrii("Zaznacz uszczelkę utworzoną w tym dodatku.")
+    raise BladGeometrii(T("Zaznacz uszczelkę utworzoną w tym dodatku."))
 
 
 def _karta_profilowej(obj):
     p = obiekty.projekt_obiektu(obj)
     k = Karta(obj.Label, wyniki=_pary(obj.Wyniki), uwagi=list(obj.Uwagi))
-    k.rysunki = [("Przekrój uszczelki", rysunek.przekroj(p.przekroj, bezstykowy=p.bezstykowy))]
+    k.rysunki = [(T("Przekrój uszczelki"), rysunek.przekroj(p.przekroj, bezstykowy=p.bezstykowy))]
     if p.zabudowa.rodzaj != obl.SWOBODNA:
-        k.rysunki.append(("Rowek i złożenie", rysunek.zabudowa(p)))
-    k.rysunki.append(("Położenie podczas druku", rysunek.druk(p, DO_DRUKU)))
+        k.rysunki.append((T("Rowek i złożenie"), rysunek.zabudowa(p)))
+    k.rysunki.append((T("Położenie podczas druku"), rysunek.druk(p, DO_DRUKU)))
     if obj.Postac == DO_WYWINIECIA and p.wywiniecie:
-        k.rysunki[-1] = ("Przed i po wywinięciu", rysunek.wywijanie(p))
+        k.rysunki[-1] = (T("Przed i po wywinięciu"), rysunek.wywijanie(p))
     k.material = opis_materialu(p.material)
     k.ustawienia = [(n, w) for n, w, _ in wydruk.lista_ustawien(obj)]
     klucze = {w[0] for w in p.wyniki() if w[0]} | {"objetosc", "masa"} | ({"skurcz"} if p.w.skurcz_xy or p.w.skurcz_z else set())
-    k.wzory = [(w.nazwa, w.wzor, f"{w.zrodlo} [{w.rodzaj}]", w.zakres) for klucz, w in obl.WZORY.items() if klucz in klucze]
+    k.wzory = [(T(w.nazwa), T(w.wzor), f"{T(w.zrodlo)} [{T(w.rodzaj)}]", T(w.zakres)) for klucz, w in obl.WZORY.items() if klucz in klucze]
     if obj.Postac == DO_WYWINIECIA:
-        k.wzory += [(n, w, z, "Model geometryczny, przekrój do 25% promienia pierścienia.") for n, w, z in WZORY_WYWIJANIA]
+        k.wzory += [(T(n), T(w), T(z), T("Model geometryczny, przekrój do 25% promienia pierścienia.")) for n, w, z in WZORY_WYWIJANIA]
     return k
 
 
@@ -65,10 +66,10 @@ def _karta_prosta(obj, rodzina):
     parametry = plaskie.PARAMETRY if rodzina == "płaska" else specjalne.RODZAJE[obj.Kod].parametry
     k.wyniki = _opis_parametrow(obj, parametry) + k.wyniki
     if rodzina == "specjalna":
-        k.rysunki = [("Przekrój", przekroj_specjalnej(obj.Kod, obiekty.wartosci_specjalnej(obj)))]
+        k.rysunki = [(T("Przekrój"), przekroj_specjalnej(obj.Kod, obiekty.wartosci_specjalnej(obj)))]
     else:
-        k.rysunki = [("Widok z góry", obrys_z_gory(obj.Shape, otwory=obiekty.otwory_zrodla(obj)))]
-    k.wzory = [(w.nazwa, w.wzor, w.zrodlo, w.zakres) for w in (obl.WZORY["masa"],)]
+        k.rysunki = [(T("Widok z góry"), obrys_z_gory(obj.Shape, otwory=obiekty.otwory_zrodla(obj)))]
+    k.wzory = [(T(w.nazwa), T(w.wzor), T(w.zrodlo), T(w.zakres)) for w in (obl.WZORY["masa"],)]
     return k
 
 
@@ -78,9 +79,9 @@ def _opis_parametrow(obj, parametry):
         wartosc = obiekty.odczytaj(obj, [p])[p.nazwa]
         if wartosc in ("", 0, 0.0, False) or p.zaawansowany:
             continue
-        tekst = obiekty.liczba(wartosc) if isinstance(wartosc, (int, float)) and not isinstance(wartosc, bool) else str(wartosc)
+        tekst = obiekty.liczba(wartosc) if isinstance(wartosc, (int, float)) and not isinstance(wartosc, bool) else T(str(wartosc))
         jednostka = p.jednostka if p.jednostka in ("mm", "°", "%", "szt.") else ""
-        wynik.append((p.etykieta, f"{tekst} {jednostka}".strip()))
+        wynik.append((T(p.etykieta), f"{tekst} {T(jednostka)}".strip()))
     return wynik
 
 
@@ -98,7 +99,7 @@ def obrys_z_gory(bryla, kolory=rysunek.JASNY, otwory=()):
                 r.odcinek(p, q, kolory["linia"], 1.0)
     for nr, (x, y, _) in enumerate(otwory, 1):
         r.napis((x, y), str(nr), kolory["akcent"])
-    r.podpis(f"Gabaryt {obiekty.liczba(b.XLength, 1)} × {obiekty.liczba(b.YLength, 1)} × {obiekty.liczba(b.ZLength, 1)} mm")
+    r.podpis(T("Gabaryt {0} × {1} × {2} mm").format(obiekty.liczba(b.XLength, 1), obiekty.liczba(b.YLength, 1), obiekty.liczba(b.ZLength, 1)))
     return r.svg()
 
 
@@ -107,12 +108,12 @@ def przekroj_specjalnej(kod, w, kolory=rysunek.JASNY):
     i uchwyt przyssawki nie są obrotowe i na profilu by ich nie było."""
     r = rysunek.Plotno(460, 300, kolory, (24, 20, 56, 48))
     bryla = specjalne.zbuduj(specjalne.RODZAJE[kod], w)
-    podpis = "Przekrój przez oś"
+    podpis = T("Przekrój przez oś")
     if kod == "przyssawka" and w.zakonczenie == przyssawki.DZWIGNIA:
         y = przyssawki.mechanizm(w).szerokosc / 2 - 1
         r.ksztalt(_ciecie(bryly_przyssawek.czesc_dzwigni(bryly_przyssawek.DZWIGNIA, w), y), kolory["czesc"], kolory["linia_czesci"], 1.2)
         r.ksztalt(_ciecie(bryly_przyssawek.czesc_dzwigni(bryly_przyssawek.OBUDOWA, w)), kolory["czesc"], kolory["linia_czesci"], 1.2)
-        podpis = "Szare części wydrukuj ze sztywnego materiału"
+        podpis = T("Szare części wydrukuj ze sztywnego materiału")
     r.ksztalt(_ciecie(bryla), kolory["material"], kolory["linia"], 1.6)
     r.odcinek((bryla.BoundBox.XMin - 4, 0), (bryla.BoundBox.XMax + 4, 0), kolory["linia_czesci"], 2.5)
     b = bryla.BoundBox
@@ -134,16 +135,16 @@ def _pary(teksty):
 
 def opis_materialu(material):
     if not material:
-        return [("Materiał", "nieznany – wybierz profil z biblioteki")]
+        return [(T("Materiał"), T("nieznany – wybierz profil z biblioteki"))]
     wynik = []
     for klucz, etykieta, jednostka, _ in POLA:
         wartosc = material.get(klucz)
         if wartosc in (None, ""):
             continue
-        tekst = obiekty.liczba(wartosc, 3) if isinstance(wartosc, (int, float)) else str(wartosc)
+        tekst = obiekty.liczba(wartosc, 3) if isinstance(wartosc, (int, float)) else T(str(wartosc))
         if klucz == "dysze":
-            tekst = tekst.replace(";", "; ").replace(".", ",")
-        wynik.append((etykieta, f"{tekst} {jednostka}".strip()))
+            tekst = przecinek(tekst.replace(";", "; "))
+        wynik.append((T(etykieta), f"{tekst} {T(jednostka)}".strip()))
     return wynik
 
 
@@ -155,17 +156,21 @@ def _tabela(naglowki, wiersze):
     return f'<table width="100%" cellspacing="0" border="1" style="border-collapse:collapse;border-color:#D3D8DE"><tr>{glowa}</tr>{tresc}</table>'
 
 
+def _tytul(tekst):
+    return f"<h2>{escape(tekst)}</h2>"
+
+
 def tresc_html(k):
     """Część opisowa dokumentu, bez rysunków."""
-    czesci = ["<h2>Wymiary i obliczenia</h2>", _tabela(("Wielkość", "Wartość"), k.wyniki)]
+    czesci = [_tytul(T("Wymiary i obliczenia")), _tabela((T("Wielkość"), T("Wartość")), k.wyniki)]
     if k.uwagi:
-        czesci += ["<h2>Uwagi</h2>", *(f"<p>{escape(u)}</p>" for u in k.uwagi)]
+        czesci += [_tytul(T("Uwagi")), *(f"<p>{escape(u)}</p>" for u in k.uwagi)]
     if k.ustawienia:
-        czesci += ["<h2>Ustawienia druku</h2>", _tabela(("Ustawienie", "Wartość"), k.ustawienia)]
-    czesci += ["<h2>Materiał</h2>", _tabela(("Cecha", "Wartość"), k.material)]
+        czesci += [_tytul(T("Ustawienia druku")), _tabela((T("Ustawienie"), T("Wartość")), k.ustawienia)]
+    czesci += [_tytul(T("Materiał")), _tabela((T("Cecha"), T("Wartość")), k.material)]
     if k.wzory:
-        czesci += ["<h2>Wzory i źródła</h2>", _tabela(("Wielkość", "Wzór", "Źródło", "Zakres stosowania"), k.wzory)]
-    return "".join(czesci) + f"<h2>Ograniczenia</h2><p>{escape(ZASTRZEZENIE)}</p>"
+        czesci += [_tytul(T("Wzory i źródła")), _tabela((T("Wielkość"), T("Wzór"), T("Źródło"), T("Zakres stosowania")), k.wzory)]
+    return "".join(czesci) + f"{_tytul(T('Ograniczenia'))}<p>{escape(T(ZASTRZEZENIE))}</p>"
 
 
 def zapisz_svg(sciezka, k):
@@ -204,7 +209,8 @@ def zapisz_pdf(sciezka, k):
 
 def _strona_rysunkow(malarz, k, szer):
     from PySide import QtCore, QtGui, QtSvg
-    _dokument(f"<h1>{escape(k.tytul)}</h1><p>Karta techniczna, {date.today().isoformat()}. Uszczelki {WERSJA} dla FreeCAD.</p>",
+    opis = T("Karta techniczna, {0}. Uszczelki {1} dla FreeCAD.").format(date.today().isoformat(), WERSJA)
+    _dokument(f"<h1>{escape(k.tytul)}</h1><p>{opis}</p>",
               szer).drawContents(malarz)
     ramka = szer / 2 - 6 if len(k.rysunki) > 1 else szer * 0.8
     pismo = QtGui.QFont("IBM Plex Sans")
@@ -248,7 +254,7 @@ def strona_techdraw(obj, szablon=None):
     dokument, bb = obj.Document, obj.Shape.BoundBox
     szablon = szablon or _szablon()
     strona = dokument.addObject("TechDraw::DrawPage", "RysunekUszczelki")
-    strona.Label = f"Rysunek – {obj.Label}"
+    strona.Label = T("Rysunek – {0}").format(obj.Label)
     ramka = dokument.addObject("TechDraw::DrawSVGTemplate", "Szablon")
     ramka.Template = szablon
     strona.Template = ramka
@@ -300,7 +306,7 @@ def _szablon():
     znalezione = sorted(glob.glob(os.path.join(katalog, "**", "*A4*andscape*.svg"), recursive=True))
     czyste = [s for s in znalezione if "blank" in s.lower()] or znalezione
     if not czyste:
-        raise BladGeometrii("Nie znaleziono szablonu A4 środowiska TechDraw.")
+        raise BladGeometrii(T("Nie znaleziono szablonu A4 środowiska TechDraw."))
     return czyste[0]
 
 

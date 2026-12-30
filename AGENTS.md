@@ -25,6 +25,14 @@ Przed projektowaniem części do druku przejdź rozdział „Zanim coś wydrukuj
 - Kształt po przesunięciu utrwalaj przez `bryly.przesunieta`; samo `translated` ginie po przypisaniu do `obj.Shape`.
 - Kontrolki tylko z `gui/kontrolki.py`, bo nie reagują na kółko myszy. Każda ma podpowiedź.
 
+## Języki
+
+- Tekst dla użytkownika piszesz po polsku wewnątrz `T("…")`, a wartości wstawiasz przez `{0}`: `T("Wysokość: {0} mm").format(h)`. Nie używaj w `T` f-napisów, bo takiego zdania nie da się znaleźć w tłumaczeniu.
+- Tabele danych (`PARAMETRY`, `PRZEKROJE`, `WZORY` i podobne) zostają po polsku. Tłumaczy je dopiero miejsce, które je pokazuje.
+- Nie porównuj w kodzie przetłumaczonych tekstów. Lista (`Lista`) pokazuje tłumaczenie, a `currentData()` oddaje polską nazwę.
+- `freecad narzedzia/zbierz_teksty.py` zapisuje brakujące zdania do `braki_tlumaczen.json`. Dopisz je do `uszczelki/jezyki/en.json` i `ru.json`; `test_jezyk.py` pilnuje kompletu, liczb i pól.
+- `uszczelki/jezyk.py` jest kopią `standard/jezyk_wzor.py` z repozytorium SQ2KRR. Zmieniaj go tam.
+
 ## Nowy przekrój
 
 1. Funkcja budująca `Przekroj` i wpis w `PRZEKROJE` w `przekroje.py`. Podstawa na `v = 0`. Większa rodzina (np. `nakladki.py`) dostaje własny moduł, a części wspólne są w `elementy_przekroju.py`.

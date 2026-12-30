@@ -10,6 +10,8 @@ od podstawy (v = 0) do strony roboczej.
 import math
 from dataclasses import dataclass, field
 
+from .jezyk import T
+
 DOKLADNOSC = 1e-7
 
 # Węzły kwadratury Gaussa–Legendre'a (8 punktów). Całka po brzegu jest
@@ -155,7 +157,7 @@ class Kontur:
     def __init__(self, segmenty):
         segmenty = [s for s in segmenty if s.dlugosc() > DOKLADNOSC]
         if len(segmenty) < 1:
-            raise BladGeometrii("Kontur nie zawiera żadnej krawędzi.")
+            raise BladGeometrii(T("Kontur nie zawiera żadnej krawędzi."))
         _sprawdz_ciaglosc(segmenty)
         if _calki(segmenty)[0] < 0:
             segmenty = [s.odwroc() for s in reversed(segmenty)]
@@ -188,7 +190,7 @@ class Kontur:
 def _sprawdz_ciaglosc(segmenty):
     for s, nastepny in zip(segmenty, segmenty[1:] + segmenty[:1]):
         if math.dist(s.punkt(1), nastepny.punkt(0)) > 1e-5:
-            raise BladGeometrii("Kontur przekroju nie jest zamknięty.")
+            raise BladGeometrii(T("Kontur przekroju nie jest zamknięty."))
 
 
 def _punkty_skrajne(s):
@@ -227,7 +229,7 @@ def _dodaj_calke(suma, s, t0, dt):
 def _momenty_z_calek(c):
     pole = c[0]
     if pole < 1e-9:
-        raise BladGeometrii("Przekrój ma zerowe pole.")
+        raise BladGeometrii(T("Przekrój ma zerowe pole."))
     su, sv = c[1] / pole, c[2] / pole
     return Momenty(pole, su, sv, c[3] - pole * su * su, c[4] - pole * sv * sv, c[5] - pole * su * sv)
 
@@ -332,7 +334,7 @@ def zaokraglona_lamana(punkty):
     punkty = _bez_powtorzen(punkty)
     n = len(punkty)
     if n < 3:
-        raise BladGeometrii("Za mało wierzchołków przekroju.")
+        raise BladGeometrii(T("Za mało wierzchołków przekroju."))
     styczne = [_dlugosc_stycznej(punkty[i - 1], punkty[i], punkty[(i + 1) % n]) for i in range(n)]
     skale = _skale_promieni(punkty, styczne)
     segmenty = []

@@ -11,6 +11,7 @@ do czapki. Grubości mierzymy wzdłuż y, bo tyle kładzie dysza.
 import math
 from dataclasses import dataclass
 
+from .jezyk import T
 from .kontur import BladGeometrii, Przekroj, Wymiar, przesuniecie, zaokraglona_lamana
 from .parametry import KAT, Parametr, wybor
 from .uwagi import blad, informacja, liczba, ostrzezenie
@@ -101,11 +102,11 @@ def dlugosc_wargi(w):
 def _sprawdz(w):
     if dlugosc_wargi(w) < NAJKROTSZA:
         potrzeba = w.szerokosc + (NAJKROTSZA - dlugosc_wargi(w)) * LICZBA[w.uklad_warg]
-        raise BladGeometrii(f"Warga wyszłaby krótsza niż {liczba(NAJKROTSZA)} mm i byłaby twarda. Dla układu „{w.uklad_warg}” pierścień musi "
-                            f"mieć szerokość co najmniej {liczba(potrzeba, 1)} mm; wybierz mniej warg.")
+        raise BladGeometrii(T("Warga wyszłaby krótsza niż {0} mm i byłaby twarda. Dla układu „{1}” pierścień musi mieć szerokość co najmniej {2} "
+                              "mm; wybierz mniej warg.").format(liczba(NAJKROTSZA), T(w.uklad_warg), liczba(potrzeba, 1)))
     if w.wysokosc < _wysokosc_nasady(w) + 0.05:
-        raise BladGeometrii(f"Na wargę brakuje miejsca: podstawa, szczelina i warga zajmują {liczba(_wysokosc_nasady(w))} mm, a wysokość to "
-                            f"{liczba(w.wysokosc)} mm. Zmniejsz podstawę albo weź mniejszą dyszę.")
+        raise BladGeometrii(T("Na wargę brakuje miejsca: podstawa, szczelina i warga zajmują {0} mm, a wysokość to {1} mm. Zmniejsz podstawę albo "
+                              "weź mniejszą dyszę.").format(liczba(_wysokosc_nasady(w)), liczba(w.wysokosc)))
 
 
 def _wysokosc_nasady(w):
@@ -204,33 +205,33 @@ def sila_wargi(grubosc, dlugosc, ugiecie, promien, modul):
 def ocena(w, p, szczelina):
     """Uwagi do pracy wargi. `szczelina`: luz czapki na promieniu."""
     if p.ugiecie <= 0.02:
-        return [blad("Warga nie dotyka drugiej części. Zwiększ wysokość pierścienia luzem.")]
+        return [blad(T("Warga nie dotyka drugiej części. Zwiększ wysokość pierścienia luzem."))]
     uwagi = _ocena_miejsca(p) + _ocena_wcisku(p, szczelina)
     if p.odksztalcenie > ODKSZTALCENIE_MAKS:
-        uwagi.append(ostrzezenie(f"Warga rozciąga się u nasady o {liczba(p.odksztalcenie, 0)}% (wytyczna dodatku: do "
-                                 f"{liczba(ODKSZTALCENIE_MAKS)}%). Z czasem się odkształci – pocień ją albo zmniejsz wysokość luzem."))
+        uwagi.append(ostrzezenie(T("Warga rozciąga się u nasady o {0}% (wytyczna dodatku: do {1}%). Z czasem się odkształci – pocień ją albo "
+                                   "zmniejsz wysokość luzem.").format(liczba(p.odksztalcenie, 0), liczba(ODKSZTALCENIE_MAKS))))
     return uwagi + _ocena_strony(w)
 
 
 def _ocena_miejsca(p):
     if p.zapas <= 0:
-        return [blad(f"Podstawa i warga są razem o {liczba(-p.zapas)} mm grubsze niż miejsce na uszczelkę. Pierścień byłby lity i twardy. "
-                     "Zmniejsz grubość podstawy.")]
+        return [blad(T("Podstawa i warga są razem o {0} mm grubsze niż miejsce na uszczelkę. Pierścień byłby lity i twardy. Zmniejsz grubość "
+                       "podstawy.").format(liczba(-p.zapas)))]
     if p.zapas < ZAPAS_ZALECANY:
-        return [ostrzezenie(f"Pod ugiętą wargą zostaje tylko {liczba(p.zapas)} mm. Krzywo założona czapka oprze ją o podstawę i zrobi się "
-                            "twardo.")]
+        return [ostrzezenie(T("Pod ugiętą wargą zostaje tylko {0} mm. Krzywo założona czapka oprze ją o podstawę i zrobi się twardo.").format(
+            liczba(p.zapas)))]
     return []
 
 
 def _ocena_wcisku(p, szczelina):
     if p.ugiecie >= szczelina:
         return []
-    return [ostrzezenie(f"Czapka ma {liczba(szczelina)} mm luzu na stronę, a warga ugina się tylko o {liczba(p.ugiecie)} mm. Czapka "
-                        "przesunięta w bok może jej z drugiej strony nie dotykać.")]
+    return [ostrzezenie(T("Czapka ma {0} mm luzu na stronę, a warga ugina się tylko o {1} mm. Czapka przesunięta w bok może jej z drugiej strony "
+                          "nie dotykać.").format(liczba(szczelina), liczba(p.ugiecie)))]
 
 
 def _ocena_strony(w):
     if w.uklad_warg == ROZCHYLONE:
-        return [informacja("Pierścień jest symetryczny: możesz go założyć dowolną stroną.")]
-    return [informacja("Załóż stroną, która leżała na stole, ku wnętrzu osłony, a otwartą szczeliną na zewnątrz. Czapka wsuwa się wtedy "
-                       "gładko, a napierająca woda dociska wargę.")]
+        return [informacja(T("Pierścień jest symetryczny: możesz go założyć dowolną stroną."))]
+    return [informacja(T("Załóż stroną, która leżała na stole, ku wnętrzu osłony, a otwartą szczeliną na zewnątrz. Czapka wsuwa się wtedy gładko, "
+                         "a napierająca woda dociska wargę."))]

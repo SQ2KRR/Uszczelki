@@ -12,6 +12,7 @@ from . import obliczenia as obl
 from . import technologia as tech
 from . import warga_osiowa
 from . import wywijanie as wyw
+from .jezyk import T
 from .kontur import BladGeometrii, skalowanie
 from .materialy import znajdz
 from .parametry import LICZBA, PROCENT, Parametr, tak_nie, wartosci, wybor
@@ -234,9 +235,9 @@ class Projekt:
 
     def _ulozenie_do_wywiniecia(self):
         if self.ma_warge_osiowa:
-            raise BladGeometrii("Warga pod czapkę drukuje się od razu w położeniu roboczym. Wybierz widok „Na stole”.")
+            raise BladGeometrii(T("Warga pod czapkę drukuje się od razu w położeniu roboczym. Wybierz widok „Na stole”."))
         if not self.wywiniecie:
-            raise BladGeometrii("Wywija się tylko pierścienie na wałek albo do otworu. Zmień sposób zabudowy.")
+            raise BladGeometrii(T("Wywija się tylko pierścienie na wałek albo do otworu. Zmień sposób zabudowy."))
         promien = self.wywiniecie.promien_druku - self.przekroj.momenty().su
         return self._ze_skurczem(self.przekroj, W_GORE, promien, pionowy_przekroj=True)
 
@@ -291,8 +292,8 @@ class Projekt:
 
     def _uwagi_komory(self):
         if self.przekroj.komory and not self.w.liczba_odpowietrzen:
-            return [informacja("Komora jest zamknięta. Uwięzione powietrze usztywnia uszczelkę i zmienia nacisk z temperaturą; "
-                               "odpowietrzenia to usuwają, ale otwierają drogę wodzie od spodu.")]
+            return [informacja(T("Komora jest zamknięta. Uwięzione powietrze usztywnia uszczelkę i zmienia nacisk z temperaturą; odpowietrzenia to "
+                                 "usuwają, ale otwierają drogę wodzie od spodu."))]
         return []
 
     @property
@@ -302,11 +303,11 @@ class Projekt:
     def _uwagi_dlugosci(self):
         if not self.tasma:
             return []
-        obrzeze = informacja("Prostą taśmę drukuj z obrzeżem 3 mm, żeby się nie przewróciła. Projekt i profile z dodatku już je mają.")
+        obrzeze = informacja(T("Prostą taśmę drukuj z obrzeżem 3 mm, żeby się nie przewróciła. Projekt i profile z dodatku już je mają."))
         if self.w.dlugosc_konturu <= STOL - 10:
             return [obrzeze]
-        return [obrzeze, ostrzezenie(f"Taśma {liczba(self.w.dlugosc_konturu, 0)} mm nie zmieści się prosto na stole {liczba(STOL, 0)} mm. Podziel ją "
-                            "na krótsze odcinki; końce utnij prosto i sklej.")]
+        return [obrzeze, ostrzezenie(T("Taśma {0} mm nie zmieści się prosto na stole {1} mm. Podziel ją na krótsze odcinki; końce utnij prosto i "
+                                       "sklej.").format(liczba(self.w.dlugosc_konturu, 0), liczba(STOL, 0)))]
 
     # --- Wyniki ---
 
@@ -360,7 +361,7 @@ class Projekt:
         return [("sila", "Szacowana siła docisku", sila, "N/mm"), *self._docisk_obwodu(sila)] if sila else []
 
     def opis(self):
-        nazwa = self.rodzaj.nazwa if self.rodzaj else "Przekrój własny"
+        nazwa = T(self.rodzaj.nazwa if self.rodzaj else "Przekrój własny")
         if not self.pierscieniowy:
             return nazwa
         d1, d2, _ = self.srednice()

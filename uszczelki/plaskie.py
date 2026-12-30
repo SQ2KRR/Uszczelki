@@ -7,6 +7,7 @@ import Part
 
 from . import kontury as kon
 from .bryly import sprawdzona, wzdluz_sciezki
+from .jezyk import T
 from .kontur import BladGeometrii, Kontur, Luk, Odcinek, Przekroj
 from .plaskie_opis import NA_OKREGU, PARAMETRY, RODZAJE, W_NAROZACH, WLASNE, czytaj_liste
 from .uwagi import blad, informacja, liczba, ostrzezenie
@@ -54,7 +55,7 @@ def _strefa(w, wewnetrzny):
     if not wewnetrzny or w.szerokosc_strefy <= 0:
         return []
     if w.szerokosc_strefy >= w.szerokosc_pasa:
-        raise BladGeometrii("Grubsza strefa musi być węższa niż pas uszczelki.")
+        raise BladGeometrii(T("Grubsza strefa musi być węższa niż pas uszczelki."))
     return [_plytka(kon.odsun(wewnetrzny, w.szerokosc_strefy), wewnetrzny, w.grubosc + w.dodatek_strefy)]
 
 
@@ -63,7 +64,7 @@ def _linie(w, zewnetrzny, wewnetrzny):
         return []
     wolne = w.szerokosc_pasa if wewnetrzny else min(kon.gabaryt(zewnetrzny)) / 2
     if w.liczba_linii * w.szerokosc_linii > wolne:
-        raise BladGeometrii("Wypukłe linie nie mieszczą się na pasie uszczelki.")
+        raise BladGeometrii(T("Wypukłe linie nie mieszczą się na pasie uszczelki."))
     przekroj = _przekroj_linii(w)
     return [wzdluz_sciezki(przekroj, _droga_linii(w, zewnetrzny, o)).translated(V(0, 0, w.grubosc - ZACHODZENIE))
             for o in _odleglosci_linii(w, wolne)]
@@ -118,11 +119,11 @@ def kontrola_otworow(otwory, zewnetrzny, wewnetrzny):
     for x, y, d in otwory:
         krawedz = Part.makeCircle(d / 2, V(x, y, 0), V(0, 0, 1))
         if not _calkiem_w_materiale(x, y, d, zewnetrzny, wewnetrzny):
-            uwagi.append(blad(f"Otwór {liczba(d)} mm w ({liczba(x)}; {liczba(y)}) wychodzi poza materiał uszczelki."))
+            uwagi.append(blad(T("Otwór {0} mm w ({1}; {2}) wychodzi poza materiał uszczelki.").format(liczba(d), liczba(x), liczba(y))))
             continue
         mostek = min(krawedz.distToShape(dr)[0] for dr in (zewnetrzny, wewnetrzny) if dr)
         if mostek < 1.2:
-            uwagi.append(ostrzezenie(f"Przy otworze w ({liczba(x)}; {liczba(y)}) zostaje tylko {liczba(mostek)} mm materiału."))
+            uwagi.append(ostrzezenie(T("Przy otworze w ({0}; {1}) zostaje tylko {2} mm materiału.").format(liczba(x), liczba(y), liczba(mostek))))
     if len(otwory) > 1:
         uwagi += _kontrola_par(otwory)
     return uwagi
@@ -139,14 +140,14 @@ def _kontrola_par(otwory):
     for i, (x1, y1, d1) in enumerate(otwory):
         for x2, y2, d2 in otwory[i + 1:]:
             if math.hypot(x1 - x2, y1 - y2) < (d1 + d2) / 2:
-                return [blad("Dwa otwory nachodzą na siebie.")]
+                return [blad(T("Dwa otwory nachodzą na siebie."))]
     return []
 
 
 def tuleje(w, otwory, zgniot):
     """Sztywne tuleje dystansowe: po ściśnięciu uszczelki śruba opiera się na nich."""
     if w.naddatek_otworow < 1.6:
-        raise BladGeometrii("Tuleja potrzebuje naddatku otworów co najmniej 1,6 mm (ścianka 0,6 mm i luz).")
+        raise BladGeometrii(T("Tuleja potrzebuje naddatku otworów co najmniej 1,6 mm (ścianka 0,6 mm i luz)."))
     wysokosc = w.grubosc * (1 - zgniot / 100)
     bryly = []
     for x, y, d in otwory:
@@ -157,7 +158,7 @@ def tuleje(w, otwory, zgniot):
 
 def uwaga_o_docisku(w):
     if w.liczba_linii == 0 and w.szerokosc_pasa > 5:
-        return [informacja("Szeroka, płaska uszczelka z TPU wymaga dużej siły śrub. Wypukła linia albo węższy pas zmniejszą ją.")]
+        return [informacja(T("Szeroka, płaska uszczelka z TPU wymaga dużej siły śrub. Wypukła linia albo węższy pas zmniejszą ją."))]
     return []
 
 

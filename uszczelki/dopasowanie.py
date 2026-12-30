@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 import FreeCAD as App
 import Part
 
+from .jezyk import T
 from .kontur import BladGeometrii
 from .kontury import odsun, uporzadkuj
 
@@ -53,7 +54,7 @@ def rozpoznaj(ksztalt, podelementy, odwroc=False):
         return _z_krawedzi(ksztalt, krawedzie, odwroc)
     if not elementy:
         return _z_calego_ksztaltu(ksztalt, odwroc)
-    raise BladGeometrii("Zaznacz jedną ścianę, zamknięty ciąg krawędzi albo szkic.")
+    raise BladGeometrii(T("Zaznacz jedną ścianę, zamknięty ciąg krawędzi albo szkic."))
 
 
 def _z_powierzchni(sciana, odwroc):
@@ -62,7 +63,7 @@ def _z_powierzchni(sciana, odwroc):
     # Po skalowaniu i imporcie płaska ściana bywa zapisana jako powierzchnia
     # B-sklejana, więc pytamy o kształt, a nie o typ.
     if not isinstance(sciana.Surface, Part.Plane) and sciana.findPlane() is None:
-        raise BladGeometrii("Ta ściana nie jest płaska ani walcowa. Uszczelkę można oprzeć tylko na takich.")
+        raise BladGeometrii(T("Ta ściana nie jest płaska ani walcowa. Uszczelkę można oprzeć tylko na takich."))
     uklad = _uklad(sciana.OuterWire, _normalna(sciana), odwroc)
     wewnetrzne = [w for w in sciana.Wires if not w.isSame(sciana.OuterWire)]
     return _obrys(uklad, sciana.OuterWire, wewnetrzne)
@@ -79,10 +80,10 @@ def _z_krawedzi(ksztalt, krawedzie, odwroc):
         return _obrys_z_drutow([_drut_z_krawedzia(ksztalt, krawedzie[0])], odwroc)
     grupy = Part.sortEdges(krawedzie)
     if len(grupy) != 1:
-        raise BladGeometrii("Zaznaczone krawędzie nie tworzą jednego konturu.")
+        raise BladGeometrii(T("Zaznaczone krawędzie nie tworzą jednego konturu."))
     drut = Part.Wire(grupy[0])
     if not drut.isClosed():
-        raise BladGeometrii("Zaznaczone krawędzie nie tworzą zamkniętego konturu.")
+        raise BladGeometrii(T("Zaznaczone krawędzie nie tworzą zamkniętego konturu."))
     return _obrys_z_drutow([drut], odwroc)
 
 
@@ -92,17 +93,17 @@ def _drut_z_krawedzia(ksztalt, krawedz):
     pasujace = [d for s in ksztalt.Faces if isinstance(s.Surface, Part.Plane) for d in s.Wires
                 if any(k.isSame(krawedz) for k in d.Edges)]
     if not pasujace:
-        raise BladGeometrii("Ta krawędź nie należy do płaskiego, zamkniętego konturu.")
+        raise BladGeometrii(T("Ta krawędź nie należy do płaskiego, zamkniętego konturu."))
     return max(pasujace, key=lambda d: d.BoundBox.DiagonalLength * d.Length)
 
 
 def _z_calego_ksztaltu(ksztalt, odwroc):
     """Szkic albo obiekt złożony z samych krawędzi."""
     if ksztalt.Faces:
-        raise BladGeometrii("Wskaż konkretną ścianę albo krawędź obiektu.")
+        raise BladGeometrii(T("Wskaż konkretną ścianę albo krawędź obiektu."))
     druty = [uporzadkuj(Part.Wire(g)) for g in Part.sortEdges(ksztalt.Edges)] if ksztalt.Edges else []
     if not druty:
-        raise BladGeometrii("Szkic nie zawiera zamkniętego konturu.")
+        raise BladGeometrii(T("Szkic nie zawiera zamkniętego konturu."))
     return _obrys_z_drutow(druty, odwroc)
 
 
@@ -110,7 +111,7 @@ def _obrys_z_drutow(druty, odwroc):
     druty = sorted(druty, key=lambda d: d.BoundBox.DiagonalLength, reverse=True)
     plaszczyzna = druty[0].findPlane()
     if plaszczyzna is None:
-        raise BladGeometrii("Kontur nie leży w jednej płaszczyźnie.")
+        raise BladGeometrii(T("Kontur nie leży w jednej płaszczyźnie."))
     normalna = plaszczyzna.Axis
     # Dla szkiców i krawędzi nie ma „strony materiału”, więc umawiamy się:
     # normalna patrzy w stronę dodatnich osi.
@@ -163,7 +164,7 @@ def _lokalny(drut, uklad):
 def _splaszczona(krawedz):
     if abs(krawedz.BoundBox.ZMin) < 1e-4 and abs(krawedz.BoundBox.ZMax) < 1e-4:
         return krawedz
-    raise BladGeometrii("Kontur nie leży w jednej płaszczyźnie.")
+    raise BladGeometrii(T("Kontur nie leży w jednej płaszczyźnie."))
 
 
 def jako_okrag(drut):
@@ -181,7 +182,7 @@ def _walec(sciana, odwroc=False):
     powierzchnia = sciana.Surface
     u0, u1, v0, v1 = sciana.ParameterRange
     if u1 - u0 < math.pi - 1e-3:
-        raise BladGeometrii("Ta ściana to tylko fragment walca, a nie wałek ani otwór.")
+        raise BladGeometrii(T("Ta ściana to tylko fragment walca, a nie wałek ani otwór."))
     p = sciana.valueAt((u0 + u1) / 2, (v0 + v1) / 2)
     na_osi = powierzchnia.Center + powierzchnia.Axis * (p - powierzchnia.Center).dot(powierzchnia.Axis)
     otwor = _normalna(sciana).dot(p - na_osi) < 0
@@ -198,7 +199,7 @@ def zmierz_rowek(ksztalt, podelement):
         walec = _walec(dno)
         return Rowek(_glebokosc_promieniowa(ksztalt, dno, walec), walec.dlugosc, walec=walec)
     if not isinstance(dno.Surface, Part.Plane) or len(dno.Wires) != 2:
-        raise BladGeometrii("Wskaż dno rowka: płaski pas między dwiema ściankami albo walec.")
+        raise BladGeometrii(T("Wskaż dno rowka: płaski pas między dwiema ściankami albo walec."))
     return _rowek_czolowy(ksztalt, dno)
 
 
@@ -210,7 +211,7 @@ def _rowek_czolowy(ksztalt, dno):
     poziom = obrys.umiejscowienie.Base.dot(os)
     glebokosc = max((w.Point.dot(os) - poziom for s in _sasiednie(ksztalt, dno) for w in s.Vertexes), default=0.0)
     if glebokosc < 0.05:
-        raise BladGeometrii("Wskazana ściana nie jest dnem rowka: nic nie wznosi się po jej bokach.")
+        raise BladGeometrii(T("Wskazana ściana nie jest dnem rowka: nic nie wznosi się po jej bokach."))
     linia = ObrysZModelu(obrys.umiejscowienie, odsun(obrys.zewnetrzny, -szerokosc / 2))
     linia.umiejscowienie = App.Placement(obrys.umiejscowienie.Base + os * glebokosc, obrys.umiejscowienie.Rotation)
     return Rowek(glebokosc, szerokosc, obrys=linia)

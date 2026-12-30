@@ -2,8 +2,17 @@
 
 from PySide import QtCore, QtGui, QtSvg, QtWidgets
 
+from ..jezyk import T, jezyk, przecinek
 from ..parametry import KAT, LICZBA, TAK_NIE, TEKST, WYBOR
 from ..uwagi import liczba
+
+
+_ZAPIS_LICZB = {"pl": QtCore.QLocale.Language.Polish, "en": QtCore.QLocale.Language.English, "ru": QtCore.QLocale.Language.Russian}
+
+
+def _znak_dziesietny(tekst):
+    """Kropka i przecinek znaczą to samo, w każdym języku."""
+    return przecinek(tekst.replace(",", "."))
 
 
 class _BezKolka:
@@ -20,7 +29,7 @@ class _PoprawiaZakres(_BezKolka):
 
     def validate(self, tekst, pozycja):
         """Kropka z klawiatury numerycznej działa tak samo jak przecinek."""
-        wynik = super().validate(tekst.replace(".", ","), pozycja)
+        wynik = super().validate(_znak_dziesietny(tekst), pozycja)
         if wynik[0] == QtGui.QValidator.State.Invalid and self._liczba(tekst) is not None:
             return (QtGui.QValidator.State.Intermediate, *wynik[1:])
         return wynik
@@ -30,7 +39,8 @@ class _PoprawiaZakres(_BezKolka):
         if wartosc is None or self.minimum() <= wartosc <= self.maximum():
             return super().fixup(tekst)
         dobra = min(max(wartosc, self.minimum()), self.maximum())
-        opis = f"<p>Dozwolone od {self.textFromValue(self.minimum())} do {self.textFromValue(self.maximum())}{self.suffix()}. Wpisano najbliższą wartość.</p>"
+        opis = T("<p>Dozwolone od {0} do {1}{2}. Wpisano najbliższą wartość.</p>").format(
+            self.textFromValue(self.minimum()), self.textFromValue(self.maximum()), self.suffix())
         QtWidgets.QToolTip.showText(self.mapToGlobal(QtCore.QPoint(0, self.height())), opis, self, QtCore.QRect(), 5000)
         return self.textFromValue(dobra) + self.suffix()
 
@@ -44,17 +54,17 @@ class _PoprawiaZakres(_BezKolka):
 class PoleLiczby(_PoprawiaZakres, QtWidgets.QDoubleSpinBox):
     def __init__(self, parametr):
         super().__init__()
-        self.setLocale(QtCore.QLocale(QtCore.QLocale.Language.Polish))
+        self.setLocale(QtCore.QLocale(_ZAPIS_LICZB[jezyk()]))
         self.setRange(parametr.minimum, parametr.maksimum)
         self.setDecimals(2 if parametr.jednostka in ("mm", "%", KAT) else 0)
         self.setSingleStep({"mm": 0.1, KAT: 1.0, "%": 1.0}.get(parametr.jednostka, 1.0))
-        self.setSuffix(f" {parametr.jednostka}" if parametr.jednostka else "")
+        self.setSuffix(f" {T(parametr.jednostka)}" if parametr.jednostka else "")
         # Wartość wchodzi dopiero po zatwierdzeniu, a nie po każdej cyfrze.
         self.setKeyboardTracking(False)
         self.setFocusPolicy(QtCore.Qt.FocusPolicy.StrongFocus)
 
     def valueFromText(self, tekst):
-        return super().valueFromText(tekst.replace(".", ","))
+        return super().valueFromText(_znak_dziesietny(tekst))
 
     def textFromValue(self, wartosc):
         """Bez zbędnych zer: 2,4 zamiast 2,40, jak w pozostałych dodatkach."""
@@ -65,19 +75,32 @@ class PoleCalkowite(_PoprawiaZakres, QtWidgets.QSpinBox):
     def __init__(self, parametr):
         super().__init__()
         self.setRange(int(parametr.minimum), int(parametr.maksimum))
-        self.setSuffix(f" {parametr.jednostka}")
+        self.setSuffix(f" {T(parametr.jednostka)}")
         self.setKeyboardTracking(False)
         self.setFocusPolicy(QtCore.Qt.FocusPolicy.StrongFocus)
 
 
 class Lista(_BezKolka, QtWidgets.QComboBox):
+    """Pokazuje tłumaczenie, a oddaje oryginał: do projektu i do obliczeń trafia zawsze polska nazwa."""
+
     def __init__(self, opcje=()):
         super().__init__()
-        self.addItems(list(opcje))
+        self.wstaw(opcje)
         self.setFocusPolicy(QtCore.Qt.FocusPolicy.StrongFocus)
         # Długie nazwy nie mogą rozpychać wąskiego panelu.
         self.setSizeAdjustPolicy(QtWidgets.QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.setMinimumContentsLength(12)
+
+
+    def wstaw(self, opcje):
+        self.clear()
+        for opcja in opcje:
+            self.addItem(T(opcja), opcja)
+
+    def wybierz(self, opcja):
+        numer = self.findData(opcja)
+        if numer >= 0:
+            self.setCurrentIndex(numer)
 
 
 class Pole:
@@ -85,7 +108,7 @@ class Pole:
 
     def __init__(self, parametr, po_zmianie):
         self.parametr, self._po_zmianie = parametr, po_zmianie
-        self.etykieta = QtWidgets.QLabel(parametr.etykieta)
+        self.etykieta = QtWidgets.QLabel(T(parametr.etykieta))
         self.etykieta.setWordWrap(True)
         self.kontrolka = self._zbuduj()
         for element in (self.etykieta, self.kontrolka):
@@ -95,7 +118,7 @@ class Pole:
         p = self.parametr
         if p.jednostka == WYBOR:
             k = Lista(p.opcje)
-            k.currentTextChanged.connect(self._zglos)
+            k.currentIndexChanged.connect(lambda _: self._zglos(k.currentData()))
         elif p.jednostka == TAK_NIE:
             k = QtWidgets.QCheckBox()
             k.toggled.connect(self._zglos)
@@ -115,7 +138,7 @@ class Pole:
         blokada = QtCore.QSignalBlocker(self.kontrolka)
         k, p = self.kontrolka, self.parametr
         if p.jednostka == WYBOR:
-            k.setCurrentText(str(wartosc))
+            k.wybierz(str(wartosc))
         elif p.jednostka == TAK_NIE:
             k.setChecked(bool(wartosc))
         elif p.jednostka == TEKST:
@@ -132,8 +155,8 @@ class Pole:
 def _podpowiedz(p):
     zakres = ""
     if p.jednostka in ("mm", "%", KAT, LICZBA):
-        zakres = f" Zakres: {liczba(p.minimum)}–{liczba(p.maksimum)} {p.jednostka}."
-    return f"<p>{p.podpowiedz}{zakres}</p>"
+        zakres = T(" Zakres: {0}–{1} {2}.").format(liczba(p.minimum), liczba(p.maksimum), T(p.jednostka))
+    return f"<p>{T(p.podpowiedz)}{zakres}</p>"
 
 
 class Sekcja(QtWidgets.QWidget):

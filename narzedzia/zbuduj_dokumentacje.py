@@ -24,7 +24,7 @@ DOKUMENTACJA = os.path.join(KATALOG, "dokumentacja")
 OBRAZY = os.path.join(DOKUMENTACJA, "obrazy")
 JEDNOSTKI = ("mm", "°", "%", "szt.", "kPa")
 # Kształty obrotowe, których przekrój nie wymaga FreeCAD.
-OSIOWE = (("przyssawka", "Przyssawka", "Czasza i szyjka wspólne dla pięciu zakończeń. Opis i dobór: [Przyssawki](PRZYSSAWKI.md).",
+OSIOWE = (("przyssawka", "Przyssawka", "Czasza i szyjka wspólne dla sześciu zakończeń. Opis i dobór: [Przyssawki](PRZYSSAWKI.md).",
            przyssawki.PARAMETRY, przyssawki.przekroj, {"zakonczenie": przyssawki.PRZYLACZE}),
           ("kapturek", "Kapturek na rurkę", "Zakrywa koniec rurki, śruby albo wałka.", osiowe.KAPTUREK, osiowe.kapturek, {}),
           ("korek", "Korek do rury", "Miękkie żebra uszczelniają rurę od środka.", osiowe.KOREK, osiowe.korek, {}),

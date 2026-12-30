@@ -9,6 +9,7 @@ import math
 import FreeCAD as App
 import Part
 
+from .jezyk import T
 from .kontur import BladGeometrii, Odcinek
 from .uklad import W_GORE, ustaw_przekroj
 from .uwagi import liczba
@@ -62,7 +63,7 @@ def przesunieta(bryla, wektor):
 def pierscien(przekroj_ustawiony):
     """Obrót przekroju (promień, wysokość) wokół osi Z."""
     if przekroj_ustawiony.zakres()[0] < -1e-7:
-        raise BladGeometrii("Przekrój zachodzi za oś pierścienia. Zwiększ średnicę albo zmniejsz przekrój.")
+        raise BladGeometrii(T("Przekrój zachodzi za oś pierścienia. Zwiększ średnicę albo zmniejsz przekrój."))
     druty = [drut(k, lambda u, v: V(u, 0, v)) for k in przekroj_ustawiony.kontury()]
     bryla = _obrot(druty[0])
     for komora in druty[1:]:
@@ -101,7 +102,7 @@ def wzdluz_sciezki(przekroj, sciezka, kierunek=W_GORE):
 def _wzdluz_odcinka(ustawiony, sciezka):
     """Prosty odcinek to wyciągnięta ściana; prowadzenie nie jest potrzebne."""
     if len(sciezka.Edges) != 1 or not isinstance(sciezka.Edges[0].Curve, (Part.Line, Part.LineSegment)):
-        raise BladGeometrii("Otwarta ścieżka musi być jednym prostym odcinkiem.")
+        raise BladGeometrii(T("Otwarta ścieżka musi być jednym prostym odcinkiem."))
     druty = [_drut_na_sciezce(k, sciezka) for k in ustawiony.kontury()]
     p, q = (w.Point for w in sciezka.OrderedVertexes)
     return sprawdzona(Part.Face(druty, "Part::FaceMakerBullseye").extrude(q - p))
@@ -141,7 +142,7 @@ def _prowadz(sciezka, d):
     budowa.setBiNormalMode(OS_Z)
     budowa.add(d)
     if not budowa.isReady():
-        raise BladGeometrii("Nie da się poprowadzić przekroju po tej ścieżce.")
+        raise BladGeometrii(T("Nie da się poprowadzić przekroju po tej ścieżce."))
     budowa.build()
     budowa.makeSolid()
     bryla = budowa.shape()
@@ -160,8 +161,8 @@ def _sprawdz_luki(sciezka, ustawiony):
         wewnatrz = do_srodka.dot(normalna_zewnetrzna(sciezka, k, srodkowy)) < 0
         potrzebny = -u0 if wewnatrz else u1
         if promien < potrzebny + 0.05:
-            raise BladGeometrii(f"Naroże ma promień {liczba(promien, 1)} mm, a ten przekrój potrzebuje więcej niż "
-                                f"{liczba(potrzebny, 1)} mm. Zwiększ promień naroży albo zwęź przekrój.")
+            raise BladGeometrii(T("Naroże ma promień {0} mm, a ten przekrój potrzebuje więcej niż {1} mm. Zwiększ promień naroży albo zwęź przekrój.").format(
+                liczba(promien, 1), liczba(potrzebny, 1)))
 
 
 def _najmniejszy_promien(krawedz):
@@ -177,12 +178,12 @@ def _najmniejszy_promien(krawedz):
 def sprawdzona(bryla):
     """Oddaje tylko jedną, zamkniętą i poprawną bryłę."""
     if bryla.isNull():
-        raise BladGeometrii("Open CASCADE nie zbudował bryły dla tych wymiarów.")
+        raise BladGeometrii(T("Open CASCADE nie zbudował bryły dla tych wymiarów."))
     if len(bryla.Solids) != 1:
-        raise BladGeometrii("Z tych wymiarów powstaje więcej niż jedna bryła albo żadna. Zmień wymiary.")
+        raise BladGeometrii(T("Z tych wymiarów powstaje więcej niż jedna bryła albo żadna. Zmień wymiary."))
     bryla = bryla.Solids[0]
     if not bryla.isValid() or not bryla.isClosed() or bryla.Volume <= 0:
-        raise BladGeometrii("Powstała bryła jest niepoprawna. Zmień promienie, naroża albo grubości.")
+        raise BladGeometrii(T("Powstała bryła jest niepoprawna. Zmień promienie, naroża albo grubości."))
     return bryla
 
 

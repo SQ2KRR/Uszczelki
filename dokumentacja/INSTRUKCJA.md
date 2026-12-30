@@ -1,4 +1,4 @@
-# Uszczelki 3.0 – instrukcja
+# Uszczelki 3.1 – instrukcja
 
 Dodatek do FreeCAD 1.1 i nowszych. Projektuje uszczelki i przyssawki drukowane z TPU i TPE, rowki dla nich oraz próbki technologiczne. Działa bez internetu.
 
@@ -12,6 +12,10 @@ Dodatek do FreeCAD 1.1 i nowszych. Projektuje uszczelki i przyssawki drukowane z
 4. Uruchom FreeCAD ponownie i wybierz środowisko pracy **Uszczelki**. Panel otworzy się sam.
 
 Typowe położenie w Linux Mint: `~/.local/share/FreeCAD/v1-1/Mod`, w Windows: `%APPDATA%\FreeCAD\v1-1\Mod`.
+
+### Język
+
+Dodatek działa po polsku, angielsku i rosyjsku. Bierze język z ustawień FreeCAD, a przy innych językach pokazuje angielski. Stały wybór: menu **Uszczelki → Język / Language**, potem ponowne uruchomienie FreeCAD. Nazwy właściwości w zakładce Dane i instrukcja zostają po polsku.
 
 ## 2. Pierwsza uszczelka
 
@@ -59,7 +63,7 @@ Cztery widoki pod rysunkiem zmieniają też położenie bryły w modelu:
 | Przewód przez ściankę | otwór, grubość ścianki, przewód |
 | Koniec rurki: kapturek lub korek | średnica zewnętrzna, a do korka także grubość ścianki |
 | Obracający się wałek przy ściance | średnica wałka |
-| Przyssawka | średnica, rodzaj powierzchni i ewentualnie średnica rurki; więcej w opisie [Przyssawki](PRZYSSAWKI.md) |
+| Przyssawka | średnica, rodzaj powierzchni, sposób wykończenia spodu i ewentualnie średnica rurki; więcej w opisie [Przyssawki](PRZYSSAWKI.md) |
 
 ### Które kształty warto drukować
 

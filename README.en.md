@@ -1,19 +1,19 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Uszczelki.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Uszczelki"></p>
 
-# Uszczelki 3.0
+# Uszczelki 3.1
 
 [Polski](README.md) · **English** · [Русский](README.ru.md)
 
 **3D-printable TPU seals and suction cups, matched to your measurements.**
 
-Enter your caliper readings and the add-on selects the seal, groove and print settings. It works offline.
+Enter your caliper readings and the add-on selects the seal, groove and print settings. It works offline, in English, Polish and Russian.
 
 | Version | Status | Requires | Licence |
 |:---:|:---:|:---:|:---:|
-| 3.0 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 3.1 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Download version 3.0](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-3.0.zip)
+### [⬇ Download version 3.1](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-3.1.zip)
 
 <table>
 <tr>
@@ -27,7 +27,7 @@ Enter your caliper readings and the add-on selects the seal, groove and print se
 
 - Selection from measurements: caps, covers, shafts, cables, sheet edges, tubes and suction cups
 - 26 cross-sections, flat gaskets, grommets, plugs, tube caps, V-rings, diaphragms and bellows
-- Suction cups with a pull ring, a lever, a hose or tube clip, or a vacuum port
+- Suction cups with a pull loop, a lever, a hose or tube holder or a vacuum port, including a low one with a side tube for grippers
 - The panel tells you whether a print needs supports; grooves and calculations of squeeze, groove fill and stretch
 - 3MF, STL and STEP export, with profiles for Bambu Studio, OrcaSlicer and PrusaSlicer
 
@@ -43,16 +43,16 @@ Enter your caliper readings and the add-on selects the seal, groove and print se
 
 ## First steps
 
-1. Open a new document. In **Prosty** (simple) mode, choose what you are sealing and enter your caliper readings. The seal is selected automatically.
+1. Open a new document. In **Simple** mode, choose what you are sealing and enter your caliper readings. The seal is selected automatically.
 2. Pick your filament and read the notes at the bottom of the panel.
-3. Press **Zapisz do druku…** (save for printing), or **Utwórz uszczelkę** (create seal) if you want the solid in your model.
+3. Press **Save for printing…**, or **Create the seal** if you want the solid in your model.
 4. Dry the TPU and print one small ring first. See [printing with TPU (Polish)](dokumentacja/DRUK_TPU.md) for settings.
 
 ## Before you use it
 
 - **A printed seal does not replace a factory-made one.** Do not use it for gas, LPG, high-pressure hydraulics, brakes, medical devices or anything else where a leak could endanger people.
 - The first rings were printed in ordinary TPU 95A. They show stringing and blobs at the seam, and leak tightness has not been tested yet.
-- Nobody has printed the suction cups, tube caps, plugs or V-rings yet. The holding force shown is calculated, not measured; never hang anything above people.
+- Nobody has printed this add-on's suction cups, tube caps, plugs or V-rings yet. The holding force shown is calculated, not measured; never hang anything above people.
 
 ## Documentation
 

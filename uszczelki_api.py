@@ -19,6 +19,7 @@ from uszczelki import plaskie as _plaskie
 from uszczelki import rowki as _rowki
 from uszczelki import specjalne as _specjalne
 from uszczelki import zalezne as _zalezne
+from uszczelki.jezyk import T
 from uszczelki.kontur import BladGeometrii
 from uszczelki.parametry import nieznane as _nieznane
 from uszczelki.parametry import poza_zakresem as _poza_zakresem
@@ -53,7 +54,7 @@ def dobierz(przypadek, pomiary=None, dysza=0.4):
     """
     pomiary = dict(pomiary or {})
     if przypadek in _dobor.PRZYPADKI:
-        _sprawdz_parametry(f"Dobór „{przypadek}”", _dobor.PRZYPADKI[przypadek].parametry, pomiary)
+        _sprawdz_parametry(T("Dobór „{0}”").format(przypadek), _dobor.PRZYPADKI[przypadek].parametry, pomiary)
     d = _dobor.dobierz(przypadek, pomiary, dysza)
     return {"kod": d.kod, "parametry": d.parametry, "opis": d.opis}
 
@@ -77,17 +78,17 @@ def _opis(parametry):
 
 
 def _sprawdz(kod, parametry):
-    _sprawdz_parametry(f"Uszczelka „{kod}”", _parametry(kod), parametry)
+    _sprawdz_parametry(T("Uszczelka „{0}”").format(kod), _parametry(kod), parametry)
 
 
 def _sprawdz_parametry(nazwa, znane, parametry):
     """Literówka albo wartość spoza zakresu bez tego przeszłaby niezauważona."""
     obce = _nieznane(znane, parametry)
     if obce:
-        raise BladGeometrii(f"{nazwa} nie ma parametrów: {', '.join(obce)}.")
+        raise BladGeometrii(T("{0} nie ma parametrów: {1}.").format(nazwa, ', '.join(obce)))
     zle = _poza_zakresem(znane, parametry)
     if zle:
-        raise BladGeometrii(f"Niedozwolone wartości: {'; '.join(zle)}.")
+        raise BladGeometrii(T("Niedozwolone wartości: {0}.").format('; '.join(zle)))
 
 
 def oblicz(kod, parametry=None):

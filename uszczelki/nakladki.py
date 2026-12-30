@@ -7,6 +7,7 @@ warga. Rowek U patrzy w dół, więc wszystko drukuje się bez podpór.
 import math
 
 from .elementy_przekroju import kropla_w_kole, podmien_odcinek, warga_ukosna, wymiary_obrysu, z_wielokata
+from .jezyk import T
 from .kontur import BladGeometrii, Luk, Przekroj, Wymiar, zaokraglona_lamana
 from .parametry import LICZBA, Parametr, wybor
 
@@ -72,7 +73,7 @@ def _sam_profil(w, wnetrze, polowa, gora):
 def _promien_garbu(w):
     r = w.srednica_garbu / 2
     if r - w.grubosc_garbu < 0.3:
-        raise BladGeometrii("Ścianka garbu jest za gruba – komora w środku by zanikła.")
+        raise BladGeometrii(T("Ścianka garbu jest za gruba – komora w środku by zanikła."))
     return r
 
 
@@ -111,7 +112,7 @@ def _garb_z_boku(w, wnetrze, polowa, gora):
     dol, szczyt = luk.punkt(0), luk.punkt(1)
     nizej = dol[1] - (dol[0] - polowa) / math.tan(KAT_SPODU_GARBU)
     if nizej < 0.1:
-        raise BladGeometrii("Garb z boku jest za duży dla tej głębokości osadzenia. Zmniejsz go albo osadź profil głębiej.")
+        raise BladGeometrii(T("Garb z boku jest za duży dla tej głębokości osadzenia. Zmniejsz go albo osadź profil głębiej."))
     punkty = [*wnetrze, (polowa, nizej, 0.0), (*dol, 0.0), (*szczyt, 0.0), (polowa, gora, naroze), (-polowa, gora, naroze)]
     return _z_garbem(punkty, dol, szczyt, luk, srodek, r - w.grubosc_garbu)
 
@@ -121,9 +122,9 @@ def _garb_z_boku(w, wnetrze, polowa, gora):
 def _warga_na_gorze(w, wnetrze, polowa, gora):
     t = w.grubosc_garbu
     if t > polowa:
-        raise BladGeometrii("Warga jest za gruba dla tego profilu. Pocień ją albo pogrub ścianki.")
+        raise BladGeometrii(T("Warga jest za gruba dla tego profilu. Pocień ją albo pogrub ścianki."))
     if w.srednica_garbu < 1.5 * t:
-        raise BladGeometrii("Warga jest za krótka względem grubości i nie ugnie się. Zwiększ wielkość albo pocień wargę.")
+        raise BladGeometrii(T("Warga jest za krótka względem grubości i nie ugnie się. Zwiększ wielkość albo pocień wargę."))
     warga = warga_ukosna(-0.25 * polowa, KAT_WARGI_GORNEJ, gora, gora + w.srednica_garbu, t, t, 0.5 * t)
     naroze = w.grubosc_scianki * 0.3
     return z_wielokata([*wnetrze, (polowa, gora, naroze), *warga, (-polowa, gora, naroze)])
@@ -133,11 +134,11 @@ def _warga_z_boku(w, wnetrze, polowa, gora):
     """Warga wyrasta z ramienia w bok i w górę, więc każda warstwa ma oparcie."""
     t, wysieg, naroze = w.grubosc_garbu, w.srednica_garbu, w.grubosc_scianki * 0.6
     if wysieg < 1.5 * t:
-        raise BladGeometrii("Warga jest za krótka względem grubości i nie ugnie się. Zwiększ wielkość albo pocień wargę.")
+        raise BladGeometrii(T("Warga jest za krótka względem grubości i nie ugnie się. Zwiększ wielkość albo pocień wargę."))
     s, c = math.sin(KAT_WARGI_BOCZNEJ), math.cos(KAT_WARGI_BOCZNEJ)
     nizej = min(0.4 * gora, gora - naroze - 0.1 - t / s)
     if nizej < 0.3:
-        raise BladGeometrii("Warga nie mieści się na ramieniu. Pocień ją albo osadź profil głębiej.")
+        raise BladGeometrii(T("Warga nie mieści się na ramieniu. Pocień ją albo osadź profil głębiej."))
     czubek = (polowa + wysieg, nizej + wysieg * c / s)
     punkty = [*wnetrze, (polowa, nizej, 0.3 * t), (*czubek, 0.4 * t), (czubek[0] - c * t, czubek[1] + s * t, 0.4 * t),
               (polowa, nizej + t / s, 0.5 * t), (polowa, gora, naroze), (-polowa, gora, naroze)]

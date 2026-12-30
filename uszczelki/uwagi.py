@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 
+from .jezyk import przecinek
+
 BLAD, OSTRZEZENIE, INFORMACJA = "błąd", "ostrzeżenie", "informacja"
 ZNAKI = {BLAD: "■", OSTRZEZENIE: "▲", INFORMACJA: "○"}
 
@@ -33,8 +35,8 @@ def informacja(tresc):
 
 
 def liczba(wartosc, miejsca=2):
-    """Liczba po polsku: przecinek dziesiętny, bez zbędnych zer."""
+    """Liczba bez zbędnych zer, ze znakiem dziesiętnym języka interfejsu."""
     tekst = f"{wartosc:.{miejsca}f}"
     if "." in tekst:
         tekst = tekst.rstrip("0").rstrip(".")
-    return ("0" if tekst in ("-0", "") else tekst).replace(".", ",")
+    return przecinek("0" if tekst in ("-0", "") else tekst)

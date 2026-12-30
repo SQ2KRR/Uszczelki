@@ -8,6 +8,7 @@ import Part
 from . import dopasowanie as dop
 from . import bryly_przyssawek, plaskie, przyssawki, rowki, specjalne
 from .bryly import przesunieta
+from .jezyk import T
 from .kontur import BladGeometrii
 from .obiekty import (Podstawa, Z_MODELU, bryla_uszczelki, dodaj_wlasciwosci, droga_uszczelki, nowy, odczytaj, projekt_obiektu, rodzina,
                       rozpoznane_zrodlo, ustaw, wartosci_plaskiej, wartosci_specjalnej)
@@ -29,7 +30,7 @@ class Zalezny(Podstawa):
 
     def uszczelka(self, obj):
         if obj.Uszczelka is None:
-            raise BladGeometrii("Obiekt stracił swoją uszczelkę. Wskaż ją we właściwości „Uszczelka”.")
+            raise BladGeometrii(T("Obiekt stracił swoją uszczelkę. Wskaż ją we właściwości „Uszczelka”."))
         return obj.Uszczelka
 
     @staticmethod
@@ -58,16 +59,16 @@ def _rowek(uszczelka, w):
     projekt = projekt_obiektu(uszczelka)
     droga, _ = droga_uszczelki(uszczelka, projekt)
     z = projekt.zabudowa
-    return rowki.narzedzie(projekt, w, droga), [f"Głębokość: {liczba(z.glebokosc + w.luz_glebokosci, 2)} mm",
-                                                f"Szerokość: {liczba(z.szerokosc + w.luz_szerokosci, 2)} mm"]
+    return rowki.narzedzie(projekt, w, droga), [T("Głębokość: {0} mm").format(liczba(z.glebokosc + w.luz_glebokosci, 2)),
+                                                T("Szerokość: {0} mm").format(liczba(z.szerokosc + w.luz_szerokosci, 2))]
 
 
 def _gniazdo(uszczelka, w):
     if uszczelka.Kod not in specjalne.W_SCIANCE:
-        raise BladGeometrii("Gniazdo można wyciąć tylko dla przepustu i zaślepki.")
+        raise BladGeometrii(T("Gniazdo można wyciąć tylko dla przepustu i zaślepki."))
     p = wartosci_specjalnej(uszczelka)
     bryla = rowki.gniazdo_przepustu(p.srednica_otworu, p.grubosc_scianki, w.faza_krawedzi)
-    return przesunieta(bryla, App.Vector(0, 0, p.grubosc_kolnierza)), [f"Średnica: {liczba(p.srednica_otworu, 2)} mm"]
+    return przesunieta(bryla, App.Vector(0, 0, p.grubosc_kolnierza)), [T("Średnica: {0} mm").format(liczba(p.srednica_otworu, 2))]
 
 
 class CzescWspolpracujaca(Zalezny):
@@ -135,8 +136,8 @@ class Tuleje(Zalezny):
         lista = plaskie.tuleje(w, otwory_uszczelki(u, w), u.Zgniot)
         obj.Shape = Part.makeCompound(lista)
         self._przy_uszczelce(obj)
-        obj.Wyniki = [f"Liczba tulei: {len(lista)}", f"Wysokość: {liczba(w.grubosc * (1 - u.Zgniot / 100), 2)} mm"]
-        obj.Uwagi = ["○ Tuleje drukuj ze sztywnego materiału albo utnij z rurki."]
+        obj.Wyniki = [T("Liczba tulei: {0}").format(len(lista)), T("Wysokość: {0} mm").format(liczba(w.grubosc * (1 - u.Zgniot / 100), 2))]
+        obj.Uwagi = [T("○ Tuleje drukuj ze sztywnego materiału albo utnij z rurki.")]
 
 
 def otwory_uszczelki(uszczelka, w):
@@ -146,7 +147,7 @@ def otwory_uszczelki(uszczelka, w):
         pominiete = dop.numery(uszczelka.PominieteOtwory)
         otwory += [o for nr, o in enumerate(rozpoznane_zrodlo(uszczelka).otwory, 1) if nr not in pominiete]
     if not otwory:
-        raise BladGeometrii("Ta uszczelka nie ma otworów na śruby, więc nie ma gdzie wstawić tulei.")
+        raise BladGeometrii(T("Ta uszczelka nie ma otworów na śruby, więc nie ma gdzie wstawić tulei."))
     return otwory
 
 
@@ -168,14 +169,14 @@ class CzescDzwigni(Zalezny):
         obj.Shape = bryly_przyssawek.czesc_dzwigni(obj.Czesc, w, obj.Zamknieta)
         self._przy_uszczelce(obj)
         gwint, dlugosc = przyssawki.sruba(w)
-        obj.Wyniki = [f"Skok: {liczba(w.skok, 1)} mm", f"Śruba zamiast sworznia: {gwint} × {dlugosc}"]
-        obj.Uwagi = ["○ Drukuj ze sztywnego materiału, np. PETG. Na stole leży wierzchem w dół, bez podpór."
-                     if obj.Czesc != bryly_przyssawek.SWORZEN else "○ Tego nie drukujesz: użyj śruby z nakrętką samohamowną albo stalowego pręta."]
+        obj.Wyniki = [T("Skok: {0} mm").format(liczba(w.skok, 1)), T("Śruba zamiast sworznia: {0} × {1}").format(gwint, dlugosc)]
+        obj.Uwagi = [T("○ Drukuj ze sztywnego materiału, np. PETG. Na stole leży wierzchem w dół, bez podpór.")
+                     if obj.Czesc != bryly_przyssawek.SWORZEN else T("○ Tego nie drukujesz: użyj śruby z nakrętką samohamowną albo stalowego pręta.")]
 
 
 def wartosci_przyssawki(uszczelka):
     if getattr(uszczelka, "Kod", "") != "przyssawka":
-        raise BladGeometrii("Dźwignia pasuje tylko do przyssawki.")
+        raise BladGeometrii(T("Dźwignia pasuje tylko do przyssawki."))
     return wartosci_specjalnej(uszczelka)
 
 
@@ -190,7 +191,7 @@ def _zalezny(uszczelka, nazwa, etykieta, klasa, przezroczystosc=0):
 
 
 def utworz_rowek(uszczelka, dane=None):
-    obj = _zalezny(uszczelka, "RowekUszczelki", f"Rowek (narzędzie) – {uszczelka.Label}", Rowek, 60)
+    obj = _zalezny(uszczelka, "RowekUszczelki", T("Rowek (narzędzie) – {0}").format(uszczelka.Label), Rowek, 60)
     ustaw(obj, rowki.PARAMETRY, dane or {})
     return obj
 
@@ -204,9 +205,9 @@ def utworz_zlozenie(uszczelka, rowek=None):
     czesci, rowek = [], rowek or rowek_uszczelki(uszczelka)
     if rowek and App.GuiUp:
         rowek.ViewObject.Visibility = False
-    etykiety = ("Wałek", "Tuleja") if uszczelka.Zabudowa in (W_WALKU, W_OTWORZE) else ("Podstawa", "Pokrywa")
+    etykiety = (T("Wałek"), T("Tuleja")) if uszczelka.Zabudowa in (W_WALKU, W_OTWORZE) else (T("Podstawa"), T("Pokrywa"))
     for nazwa, etykieta in zip(CZESCI, etykiety):
-        obj = _zalezny(uszczelka, "CzescWspolpracujaca", f"{etykieta} – wycinek pokazowy", CzescWspolpracujaca, 70)
+        obj = _zalezny(uszczelka, "CzescWspolpracujaca", T("{0} – wycinek pokazowy").format(etykieta), CzescWspolpracujaca, 70)
         obj.Rowek, obj.Czesc = rowek, nazwa
         czesci.append(obj)
     uszczelka.Postac = W_ZABUDOWIE
@@ -217,16 +218,16 @@ def utworz_porownanie(uszczelka):
     """Kopia obok uszczelki: przed wywinięciem albo – gdy ta jest przed – po nim."""
     projekt = projekt_obiektu(uszczelka)
     if projekt.wywiniecie is None:
-        raise BladGeometrii("Porównanie dotyczy uszczelek promieniowych: na wałku albo w otworze.")
+        raise BladGeometrii(T("Porównanie dotyczy uszczelek promieniowych: na wałku albo w otworze."))
     druga = ROBOCZA if uszczelka.Postac == DO_WYWINIECIA else DO_WYWINIECIA
-    obj = _zalezny(uszczelka, "KopiaPostaci", f"{uszczelka.Label} – {druga}", KopiaPostaci)
+    obj = _zalezny(uszczelka, "KopiaPostaci", f"{uszczelka.Label} – {T(druga)}", KopiaPostaci)
     obj.Postac = druga
     obj.Placement.Base = uszczelka.Placement.Base + App.Vector(uszczelka.Shape.BoundBox.XLength * 1.15 + 10, 0, 0)
     return obj
 
 
 def utworz_tuleje(uszczelka):
-    return _zalezny(uszczelka, "TulejeDystansowe", f"Tuleje dystansowe – {uszczelka.Label}", Tuleje)
+    return _zalezny(uszczelka, "TulejeDystansowe", T("Tuleje dystansowe – {0}").format(uszczelka.Label), Tuleje)
 
 
 def czesci_dzwigni(uszczelka):
@@ -236,13 +237,13 @@ def czesci_dzwigni(uszczelka):
 def utworz_dzwignie(uszczelka):
     """Obudowa, dźwignia i sworzeń; drugie wywołanie oddaje już istniejące."""
     if wartosci_przyssawki(uszczelka).zakonczenie != przyssawki.DZWIGNIA:
-        raise BladGeometrii("Najpierw zmień zakończenie przyssawki na „dźwignia”.")
+        raise BladGeometrii(T("Najpierw zmień zakończenie przyssawki na „dźwignia”."))
     istniejace = czesci_dzwigni(uszczelka)
     if istniejace:
         return istniejace
     wynik = []
     for nazwa in bryly_przyssawek.CZESCI:
-        obj = _zalezny(uszczelka, "CzescDzwigni", f"{nazwa.capitalize()} – {uszczelka.Label}", CzescDzwigni)
+        obj = _zalezny(uszczelka, "CzescDzwigni", f"{T(nazwa).capitalize()} – {uszczelka.Label}", CzescDzwigni)
         obj.Czesc = nazwa
         wynik.append(obj)
     return wynik
@@ -262,7 +263,7 @@ def wytnij(cel, narzedzie):
     """Part::Cut zostawia oryginał nietknięty; usunięcie wycięcia cofa zmianę."""
     wyciecie = cel.Document.addObject("Part::Cut", "ZRowkiem")
     wyciecie.Base, wyciecie.Tool = cel, narzedzie
-    wyciecie.Label = f"{cel.Label} z rowkiem"
+    wyciecie.Label = T("{0} z rowkiem").format(cel.Label)
     if App.GuiUp:
         cel.ViewObject.Visibility = narzedzie.ViewObject.Visibility = False
         for nazwa in ("ShapeColor", "Transparency"):

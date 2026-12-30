@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 
 from . import nakladki, warga_osiowa
 from .elementy_przekroju import UWAGA_PROMIEN, kropla, warga_ukosna, wymiary_obrysu, z_wielokata
+from .jezyk import T
 from .kontur import (BladGeometrii, Kontur, Luk, Odcinek, Przekroj, Przeksztalcenie, Wymiar, elipsa, gruba_lamana,
                      luk_przez_punkty, okrag, przesuniecie, skalowanie, zaokraglona_lamana)
 from .obliczenia import W_WALKU
@@ -75,7 +76,7 @@ def _obly(szerokosc, wysokosc, splaszczenie):
     if splaszczenie <= 0:
         return elipsa((0.0, wysokosc / 2), szerokosc / 2, wysokosc / 2)
     if splaszczenie >= wysokosc / 2:
-        raise BladGeometrii("Spłaszczenie spodu musi być mniejsze niż połowa wysokości przekroju.")
+        raise BladGeometrii(T("Spłaszczenie spodu musi być mniejsze niż połowa wysokości przekroju."))
     kat = math.asin((wysokosc / 2 - splaszczenie) / (wysokosc / 2))
     luk = Luk((0.0, wysokosc / 2 - splaszczenie), (szerokosc / 2, 0.0), (0.0, wysokosc / 2), -kat, math.pi + kat)
     return Kontur([luk, Odcinek(luk.punkt(1), luk.punkt(0))])
@@ -187,7 +188,7 @@ def _luki_x_ringu(b, h, r, g):
     for obrot_cw, a, polowa in ((0, pu, h / 2), (1, pv, b / 2), (2, pu, h / 2), (3, pv, b / 2)):
         s = (a * a + g * g) / (2 * g)
         if s <= r * 1.02:
-            raise BladGeometrii("Przewężenie X-ringu jest za głębokie dla tego promienia płatka.")
+            raise BladGeometrii(T("Przewężenie X-ringu jest za głębokie dla tego promienia płatka."))
         srodek = (0.0, -(polowa - g + s - r))
         kat = math.atan2(a, (s - r) + r - g)
         luk = Luk(srodek, (s - r, 0.0), (0.0, s - r), math.pi / 2 + kat, math.pi / 2 - kat)
@@ -208,7 +209,7 @@ def _punkt_cwiartki(n, p):
 def x_ring(w):
     b, h, r, g = w.szerokosc, w.wysokosc, w.promien_platka, w.glebokosc_przewezenia
     if 2 * r >= min(b, h) or 2 * g >= min(b, h) - 1e-6:
-        raise BladGeometrii("Płatki lub przewężenia X-ringu są za duże względem przekroju.")
+        raise BladGeometrii(T("Płatki lub przewężenia X-ringu są za duże względem przekroju."))
     czesci = _luki_x_ringu(b, h, r, g)
     segmenty = []
     for i in range(0, len(czesci), 2):
@@ -246,15 +247,14 @@ def _osie_warg(w, katy):
     miejsce = w.szerokosc - 2 * w.margines - stopa
     rozstaw = w.rozstaw_warg or miejsce / (len(katy) - 1)
     if rozstaw * (len(katy) - 1) > w.szerokosc - stopa + 1e-6 or rozstaw < stopa:
-        raise BladGeometrii("Wargi nie mieszczą się na podstawie. Zwiększ szerokość, zmniejsz grubość, "
-                            "liczbę albo rozstaw warg.")
+        raise BladGeometrii(T("Wargi nie mieszczą się na podstawie. Zwiększ szerokość, zmniejsz grubość, liczbę albo rozstaw warg."))
     return [(i - (len(katy) - 1) / 2) * rozstaw for i in range(len(katy))]
 
 
 def wargowy(w):
     katy = [math.radians(k) for k in _katy_warg(w.kierunek_warg, w.liczba_warg, w.kat_wargi)]
     if w.wysokosc - w.grubosc_podstawy < w.grubosc_wargi:
-        raise BladGeometrii("Wargi są krótsze niż ich grubość. Zwiększ wysokość albo zmniejsz podstawę.")
+        raise BladGeometrii(T("Wargi są krótsze niż ich grubość. Zwiększ wysokość albo zmniejsz podstawę."))
     osie, koniec = _osie_warg(w, katy), min(w.grubosc_konca, w.grubosc_wargi)
     b, zmniejszono = w.szerokosc, []
 
@@ -332,7 +332,7 @@ def _komora_w_obrysie(w, b, h):
     dol, bok = w.grubosc_dna, w.grubosc_scianki
     wolne_b, wolne_h = b - 2 * bok, h - dol - bok
     if min(wolne_b, wolne_h) <= 0.2:
-        raise BladGeometrii("Ścianki są za grube – nie zostaje miejsce na komorę.")
+        raise BladGeometrii(T("Ścianki są za grube – nie zostaje miejsce na komorę."))
     if w.ksztalt_komory == "zgodna ze ścianką" and w.obrys == "D":
         scianka = max(0.0, w.wysokosc_scianki - dol)
         return _kontur_d(wolne_b, wolne_h, scianka).przeksztalc(przesuniecie(0, dol))
@@ -363,7 +363,7 @@ def wielokomorowy(w):
     szer = (b - 2 * s - (n - 1) * w.grubosc_zebra) / n
     wys = h - 2 * s
     if min(szer, wys) < 0.4:
-        raise BladGeometrii("Komory są węższe niż 0,4 mm. Zmniejsz ich liczbę albo grubość ścianek.")
+        raise BladGeometrii(T("Komory są węższe niż 0,4 mm. Zmniejsz ich liczbę albo grubość ścianek."))
     komory = []
     for i in range(n):
         u = -b / 2 + s + szer / 2 + i * (szer + w.grubosc_zebra)
@@ -389,7 +389,7 @@ def z_przetloczeniami(w):
     b, g, n, szer, wys = w.szerokosc, w.grubosc, w.liczba_linii, w.szerokosc_linii, w.wysokosc_linii
     podzial = b / n
     if szer > podzial:
-        raise BladGeometrii("Wypukłe linie nie mieszczą się na szerokości taśmy.")
+        raise BladGeometrii(T("Wypukłe linie nie mieszczą się na szerokości taśmy."))
     osie = [(i - (n - 1) / 2) * podzial for i in range(n)]
     gora = _linie_wypukle(osie, szer, wys, g)
     boki = [Odcinek((-b / 2, 0.0), (b / 2, 0.0)), Odcinek((b / 2, 0.0), (b / 2, g))]
@@ -418,9 +418,9 @@ def z_ogranicznikiem(w):
     b, h, g, garb, bark = w.szerokosc, w.wysokosc, w.grubosc_podstawy, w.szerokosc_garbu, w.szerokosc_barku
     wys_barku = h * (1 - w.zgniot_graniczny / 100)
     if garb + 2 * bark > b - 0.4 or g >= wys_barku:
-        raise BladGeometrii("Garb i barki nie mieszczą się w przekroju. Zwiększ szerokość albo zwęź barki.")
+        raise BladGeometrii(T("Garb i barki nie mieszczą się w przekroju. Zwiększ szerokość albo zwęź barki."))
     if h - g < 0.3:
-        raise BladGeometrii("Garb jest za niski względem podstawy.")
+        raise BladGeometrii(T("Garb jest za niski względem podstawy."))
     x = b / 2 - bark
     segmenty = [Odcinek((-b / 2, 0.0), (b / 2, 0.0)), Odcinek((b / 2, 0.0), (b / 2, wys_barku)),
                 Odcinek((b / 2, wys_barku), (x, wys_barku)), Odcinek((x, wys_barku), (x, g)),
@@ -450,7 +450,7 @@ def wciskany(w):
     """Trzpień z zadziorami trzyma uszczelkę w rowku pokrywy zatrzaskowej."""
     a, l, b, h, z = w.szerokosc_trzpienia, w.glebokosc_trzpienia, w.szerokosc, w.wysokosc_glowki, w.zadzior
     if b <= a:
-        raise BladGeometrii("Główka musi być szersza od trzpienia.")
+        raise BladGeometrii(T("Główka musi być szersza od trzpienia."))
     skos = min((b - a) / 2, l * 0.5)
     strona = [(a / 2, 0.0), *_zadziory_trzpienia(a / 2, l - skos, w.liczba_zadziorow, z)]
     strona += [(a / 2, l - skos), (b / 2, l - skos + (b - a) / 2)]
@@ -469,7 +469,7 @@ def _zadziory_trzpienia(polowa, dostepne, n, z):
         return []
     podzialka, wysokosc = dostepne / n, z * 1.6 + 0.5
     if podzialka < wysokosc + 0.1:
-        raise BladGeometrii("Zadziory nie mieszczą się na trzpieniu. Wydłuż trzpień albo zmniejsz ich liczbę.")
+        raise BladGeometrii(T("Zadziory nie mieszczą się na trzpieniu. Wydłuż trzpień albo zmniejsz ich liczbę."))
     wynik = []
     for i in range(n):
         v = podzialka * i + (podzialka - wysokosc) * 0.6
@@ -648,5 +648,5 @@ def poczatkowe(kod):
 
 def rodzaj(kod):
     if kod not in _WEDLUG_KODU:
-        raise BladGeometrii(f"Nieznany rodzaj przekroju: {kod}.")
+        raise BladGeometrii(T("Nieznany rodzaj przekroju: {0}.").format(kod))
     return _WEDLUG_KODU[kod]

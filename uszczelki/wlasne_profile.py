@@ -5,6 +5,7 @@ import math
 import os
 
 from . import WERSJA_FORMATU
+from .jezyk import T
 from .kontur import BladGeometrii, Kontur, Luk, Odcinek, Przekroj, luk_przez_punkty, okrag, przesuniecie
 from .sciezki import katalog_uzytkownika, nazwa_pliku, wczytaj_json, zapisz_json
 from .technologia import sprawdz_geometrie
@@ -25,10 +26,10 @@ def z_ksztaltu(ksztalt, umiejscowienie=None):
         ksztalt = ksztalt.copy()
         ksztalt.Placement = umiejscowienie.inverse().multiply(ksztalt.Placement)
     if not ksztalt.Edges:
-        raise BladGeometrii("Szkic przekroju jest pusty.")
+        raise BladGeometrii(T("Szkic przekroju jest pusty."))
     druty = [Part.Wire(g) for g in Part.sortEdges(ksztalt.Edges)]
     if not all(d.isClosed() for d in druty):
-        raise BladGeometrii("Przekrój musi być zamknięty. W szkicu jest otwarty kontur.")
+        raise BladGeometrii(T("Przekrój musi być zamknięty. W szkicu jest otwarty kontur."))
     kontury = sorted((_kontur_z_drutu(d) for d in druty), key=lambda k: -k.momenty().pole)
     return wysrodkowany(Przekroj(kontury[0], kontury[1:]))
 
@@ -68,7 +69,7 @@ def _t(krawedz, x):
 
 def _uv(p):
     if abs(p.z) > 1e-4:
-        raise BladGeometrii("Przekrój musi leżeć w płaszczyźnie szkicu.")
+        raise BladGeometrii(T("Przekrój musi leżeć w płaszczyźnie szkicu."))
     return (p.x, p.y)
 
 
@@ -99,7 +100,7 @@ def z_pliku(sciezka):
     import Part
     rozszerzenie = os.path.splitext(sciezka)[1].lower()
     if rozszerzenie not in (".dxf", ".svg"):
-        raise BladGeometrii("Obsługiwane są pliki DXF i SVG.")
+        raise BladGeometrii(T("Obsługiwane są pliki DXF i SVG."))
     czynny = App.ActiveDocument
     dokument = App.newDocument("UszczelkiImport", hidden=True, temp=True)
     # Importer DXF zakłada warstwy w dokumencie czynnym, a nie we wskazanym.
@@ -108,7 +109,7 @@ def z_pliku(sciezka):
         _wstaw(rozszerzenie, sciezka, dokument.Name)
         krawedzie = [k for o in dokument.Objects if hasattr(o, "Shape") and not o.Shape.isNull() for k in o.Shape.Edges]
         if not krawedzie:
-            raise BladGeometrii("W pliku nie ma linii ani łuków.")
+            raise BladGeometrii(T("W pliku nie ma linii ani łuków."))
         return z_ksztaltu(Part.makeCompound(_bez_podwojnych(krawedzie)))
     finally:
         App.closeDocument(dokument.Name)
@@ -171,7 +172,7 @@ def katalog():
 
 def zapisz(nazwa, przekroj, opis=""):
     if not nazwa.strip():
-        raise BladGeometrii("Podaj nazwę przekroju.")
+        raise BladGeometrii(T("Podaj nazwę przekroju."))
     sciezka = os.path.join(katalog(), nazwa_pliku(nazwa) + ".json")
     zapisz_json(sciezka, {"format": WERSJA_FORMATU, "nazwa": nazwa, "opis": opis, **na_slownik(przekroj)})
     return sciezka
@@ -180,7 +181,7 @@ def zapisz(nazwa, przekroj, opis=""):
 def wczytaj(nazwa):
     sciezka = os.path.join(katalog(), nazwa_pliku(nazwa) + ".json")
     if not os.path.isfile(sciezka):
-        raise BladGeometrii(f"W bibliotece nie ma przekroju „{nazwa}”.")
+        raise BladGeometrii(T("W bibliotece nie ma przekroju „{0}”.").format(nazwa))
     return ze_slownika(wczytaj_json(sciezka))
 
 

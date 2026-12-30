@@ -8,6 +8,7 @@ import Part
 
 from . import bambu, plik_3mf
 from . import technologia as tech
+from .jezyk import T, przecinek
 from .kontur import BladGeometrii
 from .uwagi import liczba
 
@@ -23,7 +24,7 @@ def siatka(bryla):
         s = MeshPart.meshFromShape(Shape=bryla, LinearDeflection=odchylka, AngularDeflection=kat, Relative=False)
         if s.isSolid() and not s.hasNonManifolds():
             return s
-    raise BladGeometrii("Nie udało się utworzyć szczelnej siatki. Zapisz bryłę jako STEP.")
+    raise BladGeometrii(T("Nie udało się utworzyć szczelnej siatki. Zapisz bryłę jako STEP."))
 
 
 def czesc(nazwa, bryla, ustawienia=None):
@@ -58,7 +59,7 @@ def rozstaw(obiekty, szerokosc=256.0, glebokosc=256.0, odstep=5.0):
         x, rzad = x + szer + odstep, max(rzad, gleb)
     wysokosc = y + rzad
     if wysokosc > glebokosc or max(_gabaryt(o)[2] for o in obiekty) > szerokosc:
-        raise BladGeometrii(f"Obiekty nie mieszczą się na stole {szerokosc:.0f} × {glebokosc:.0f} mm.")
+        raise BladGeometrii(T("Obiekty nie mieszczą się na stole {0:.0f} × {1:.0f} mm.").format(szerokosc, glebokosc))
     _wysrodkuj(zajete, szerokosc, glebokosc)
     return obiekty
 
@@ -100,7 +101,7 @@ def zapisz_profile(katalog, nazwa, druk, material, ustawienia_procesu):
 def _zapisz_ini(sciezka, druk, ustawienia):
     wartosci = {**tech.ustawienia_prusa(ustawienia), "nozzle_diameter": f"{druk.dysza:g}"}
     with open(sciezka, "w", encoding="utf-8") as plik:
-        plik.write("# Uszczelki: wczytaj przez Plik → Importuj → Importuj konfigurację\n")
+        plik.write(T("# Uszczelki: wczytaj przez Plik → Importuj → Importuj konfigurację") + "\n")
         plik.writelines(f"{k} = {v}\n" for k, v in sorted(wartosci.items()))
     return sciezka
 
@@ -124,7 +125,7 @@ _TAK_NIE = {"reduce_crossing_wall", "enable_support"}
 
 
 def lista_ustawien(ustawienia):
-    """[(nazwa po polsku, wartość, klucz)] do przepisania ręcznie w programie tnącym."""
+    """[(nazwa, wartość, klucz)] do przepisania ręcznie w programie tnącym."""
     wynik = []
     for klucz, nazwa in NAZWY_USTAWIEN.items():
         if klucz not in ustawienia:
@@ -132,7 +133,7 @@ def lista_ustawien(ustawienia):
         wartosc = str(ustawienia[klucz])
         if klucz in _TAK_NIE:
             wartosc = "tak" if wartosc == "1" else "nie"
-        wynik.append((nazwa, _NAZWY_WARTOSCI.get(wartosc, wartosc.replace(".", ",")), klucz))
+        wynik.append((T(nazwa), T(_NAZWY_WARTOSCI.get(wartosc)) or T(przecinek(wartosc)), klucz))
     return wynik
 
 
@@ -140,7 +141,7 @@ def opis_masy(bryla, material, struktura):
     """Masa z objętości; dla rzadkiego wnętrza tylko górna granica."""
     gestosc = (material or {}).get("gestosc")
     if not gestosc:
-        return "brak gęstości w profilu materiału"
+        return T("brak gęstości w profilu materiału")
     masa = bryla.Volume * gestosc / 1000
-    przedrostek = "najwyżej " if struktura in (tech.GABCZASTA, tech.HYBRYDOWA) else ""
-    return f"{przedrostek}{liczba(masa, 2)} g"
+    wzor = T("najwyżej {0} g") if struktura in (tech.GABCZASTA, tech.HYBRYDOWA) else T("{0} g")
+    return wzor.format(liczba(masa, 2))

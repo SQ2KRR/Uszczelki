@@ -14,6 +14,7 @@ import Part
 from . import przyssawki as ps
 from .bryly import drut, przesunieta, sprawdzona
 from .elementy_przekroju import kropla
+from .jezyk import T
 from .kontur import BladGeometrii, Kontur, Luk, Odcinek
 
 V = App.Vector
@@ -33,8 +34,10 @@ def dodatki(bryla, w):
         bryla = bryla.fuse(_uchwyt(w))
     if w.zakonczenie == ps.DZWIGNIA:
         bryla = bryla.cut(_otwor_trzpienia(w))
-    if w.zakonczenie == ps.PRZYLACZE and w.ksztalt_czaszy == ps.PLASKA:
+    if w.zakonczenie == ps.PRZYLACZE and w.ksztalt_czaszy == ps.PLASKA and _kanaly(w):
         bryla = bryla.cut(_kanaly(w))
+    if w.zakonczenie == ps.BOCZNE:
+        return bryla.fuse(_garb(w)).cut([*_kanal_boczny(w), *_kanaly(w)]).removeSplitter()
     if w.jezyczek:
         bryla = bryla.fuse(_jezyczek(w))
     return bryla.removeSplitter()
@@ -131,8 +134,10 @@ def _kanaly(w):
     """Rowki V rozprowadzają podciśnienie; płaski strop by się zapadł."""
     r, g = ps.rowek_podcisnienia(w)
     if g <= 0.2:
-        return Part.makeBox(0.1, 0.1, 0.1, V(0, 0, -5))
-    trojkat = Part.Face(Part.makePolygon([V(0, -g, 0), V(0, g, 0), V(0, 0, g), V(0, -g, 0)]))
+        return []
+    n = w.naddatek_szlifowania
+    trojkat = Part.Face(Part.makePolygon([V(0, -g, 0), V(0, g, 0), V(0, g, n), V(0, 0, n + g), V(0, -g, n), V(0, -g, 0)]
+                                         if n else [V(0, -g, 0), V(0, g, 0), V(0, 0, g), V(0, -g, 0)]))
     kanal = trojkat.extrude(V(r, 0, 0))
     wynik = []
     for i in range(4):
@@ -140,6 +145,23 @@ def _kanaly(w):
         k.rotate(V(), V(0, 0, 1), 90 * i + 45)
         wynik.append(k)
     return wynik
+
+
+def _garb(w):
+    """Obudowa bocznego gniazda. Jej spód wchodzi w tarczę, ale nie sięga rowka podciśnienia."""
+    g = ps.gniazdo_boczne(w)
+
+    def wewnatrz(x):
+        return x, ps.wierzch_tarczy(w, math.hypot(x, g.polowa)) - 0.2
+    return _plyta(_wielokat([wewnatrz(g.poczatek), wewnatrz(g.koniec), (g.koniec, g.szczyt), (g.poczatek, g.szczyt)]), 2 * g.polowa)
+
+
+def _kanal_boczny(w):
+    """Wąski kanał od pionu pod tarczą, próg dla rurki, gniazdo i ścięta krawędź na wejściu."""
+    g, os = ps.gniazdo_boczne(w), V(1, 0, 0)
+    return [Part.makeCylinder(ps.promien_otworu(w), g.koniec, V(0, 0, g.os), os),
+            Part.makeCylinder(g.promien, g.koniec - g.poczatek + 1, V(g.poczatek, 0, g.os), os),
+            Part.makeCone(g.promien, g.promien + 0.6, 0.6, V(g.koniec - 0.6, 0, g.os), os)]
 
 
 def _jezyczek(w):
@@ -156,7 +178,7 @@ def _jezyczek(w):
 def czesc_dzwigni(nazwa, w, zamknieta=False):
     """Część w położeniu roboczym: rączka stoi (otwarta) albo leży (zamknięta)."""
     if w.zakonczenie != ps.DZWIGNIA:
-        raise BladGeometrii("Ta przyssawka nie ma trzpienia pod dźwignię. Zmień zakończenie na „dźwignia”.")
+        raise BladGeometrii(T("Ta przyssawka nie ma trzpienia pod dźwignię. Zmień zakończenie na „dźwignia”."))
     if nazwa == OBUDOWA:
         return obudowa(w)
     m = ps.mechanizm(w)
@@ -220,7 +242,7 @@ def sworzen(w):
 def do_druku(nazwa, w):
     """Sztywna część odwrócona wierzchem na stół: tak żadna ściana nie wisi."""
     if nazwa == SWORZEN:
-        raise BladGeometrii("Sworzeń to śruba albo stalowy pręt, a nie wydruk.")
+        raise BladGeometrii(T("Sworzeń to śruba albo stalowy pręt, a nie wydruk."))
     bryla = obudowa(w) if nazwa == OBUDOWA else dzwignia(w)
     odwrocona = _obrocona(bryla, 180)
     return przesunieta(odwrocona, V(0, 0, -odwrocona.BoundBox.ZMin))

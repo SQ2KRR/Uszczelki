@@ -8,6 +8,8 @@ from dataclasses import dataclass
 
 from PySide import QtCore, QtWidgets
 
+from ..jezyk import T
+
 NAJWIECEJ = 7
 OGONKI = str.maketrans("ąćęłńóśźż", "acelnoszz")
 
@@ -44,8 +46,8 @@ class Wyszukiwarka(QtWidgets.QWidget):
         super().__init__()
         self.zrodlo, self.trafienia, self._spis = zrodlo, [], None
         self.pole = QtWidgets.QLineEdit()
-        self.pole.setPlaceholderText("Szukaj ustawienia, np. luz")
-        self.pole.setToolTip("<p>Wpisz kawałek nazwy ustawienia, rodzaju uszczelki albo polecenia. Enter otwiera pierwszy wynik.</p>")
+        self.pole.setPlaceholderText(T("Szukaj ustawienia, np. luz"))
+        self.pole.setToolTip(T("<p>Wpisz kawałek nazwy ustawienia, rodzaju uszczelki albo polecenia. Enter otwiera pierwszy wynik.</p>"))
         self.pole.setClearButtonEnabled(True)
         self.pole.textChanged.connect(self._szukaj)
         self.pole.returnPressed.connect(lambda: self.otworz(0))
@@ -67,7 +69,7 @@ class Wyszukiwarka(QtWidgets.QWidget):
         self._spis = self._spis or self.zrodlo()
         self.trafienia = znajdz(self._spis, fraza)
         self.wyniki.clear()
-        self.wyniki.addItems([f"{t.nazwa}\n{t.gdzie}" for t in self.trafienia] or ["Nic nie pasuje. Spróbuj innego słowa."])
+        self.wyniki.addItems([f"{t.nazwa}\n{t.gdzie}" for t in self.trafienia] or [T("Nic nie pasuje. Spróbuj innego słowa.")])
         self.wyniki.setFixedHeight(self.wyniki.sizeHintForRow(0) * self.wyniki.count() + 2 * self.wyniki.frameWidth() + 4)
         self.wyniki.show()
 

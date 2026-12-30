@@ -2,12 +2,14 @@
 
 import FreeCADGui as Gui
 
+from ..jezyk import T
 from ..sciezki import ikona
 
 
 class _Polecenie:
     def __init__(self, tekst, podpowiedz, znak, dzialanie):
-        self._zasoby = {"MenuText": tekst, "ToolTip": podpowiedz, "Pixmap": ikona(znak)}
+        self.teksty = (tekst, podpowiedz)
+        self._zasoby = {"MenuText": T(tekst), "ToolTip": T(podpowiedz), "Pixmap": ikona(znak)}
         self._dzialanie = dzialanie
 
     def GetResources(self):

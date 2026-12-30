@@ -6,6 +6,7 @@ import FreeCAD as App
 
 from . import bambu, bryly_przyssawek, eksport, materialy, obiekty, plik_3mf, probki, zalezne
 from . import technologia as tech
+from .jezyk import T
 from .projekt import Projekt
 from .sciezki import nazwa_pliku
 
@@ -89,7 +90,7 @@ def wstaw_zestaw(dok, nazwa, lista, y):
     """Układa próbki w rzędzie i opisuje je we właściwościach; zwraca następne y."""
     x, glebokosc = 0.0, 0.0
     grupa = dok.addObject("App::DocumentObjectGroup", "Probki")
-    grupa.Label = nazwa
+    grupa.Label = T(nazwa)
     for p in lista:
         b = p.bryla.BoundBox
         obj = dok.addObject("Part::Feature", "Probka")
@@ -113,9 +114,9 @@ def zapisz_zestaw(katalog, nazwa, lista, material, druk):
     proces = tech.ustawienia_procesu(druk, Projekt("prostokatny", {"szerokosc": 13.0}).przekroj, profil)
     try:
         if not lista[0].identyfikator:
-            raise bambu.BrakProfili("Przyrządy drukuje się z innego, twardego materiału.")
+            raise bambu.BrakProfili(T("Przyrządy drukuje się z innego, twardego materiału."))
         eksport.zapisz_projekt_bambu(podstawa + ".3mf", modele, druk, profil, proces)
-        return f"{nazwa}: projekt Bambu Studio z ustawieniami i karta CSV"
+        return T("{0}: projekt Bambu Studio z ustawieniami i karta CSV").format(T(nazwa))
     except bambu.BrakProfili:
         eksport.zapisz_3mf(podstawa + ".3mf", modele)
-        return f"{nazwa}: 3MF bez ustawień druku"
+        return T("{0}: 3MF bez ustawień druku").format(T(nazwa))

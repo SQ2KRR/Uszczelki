@@ -11,6 +11,7 @@ import FreeCAD as App
 from .. import dobor, materialy, obiekty, plaskie, specjalne
 from .. import dopasowanie as dop
 from .. import obliczenia as obl
+from ..jezyk import T
 from ..kontur import BladGeometrii
 from ..projekt import (DO_WYWINIECIA, PARAMETRY_DROGI, PARAMETRY_DRUKU, PARAMETRY_ZABUDOWY, ROBOCZA, Projekt)
 from ..przekroje import KOD_WLASNEGO, PRZEKROJE, poczatkowe, rodzaj
@@ -25,10 +26,10 @@ def grupy():
     """{grupa: [(kod, nazwa, opis)]} do listy rodzajów."""
     wynik = {}
     for r in PRZEKROJE:
-        wynik.setdefault(f"Przekroje – {r.grupa.lower()}", []).append((r.kod, r.nazwa, r.opis))
-    wynik[GRUPA_PLASKIE] = [(k, n, o) for k, (n, o, _) in plaskie.RODZAJE.items()]
-    wynik[GRUPA_SPECJALNE] = [(r.kod, r.nazwa, r.opis) for r in specjalne.RODZAJE.values()]
-    wynik[GRUPA_WLASNE] = [(KOD_WLASNEGO, obiekty.NAZWA_WLASNEGO, "Zamknięty szkic, plik DXF/SVG albo przekrój z biblioteki.")]
+        wynik.setdefault(T("Przekroje – {0}").format(T(r.grupa).lower()), []).append((r.kod, T(r.nazwa), T(r.opis)))
+    wynik[T(GRUPA_PLASKIE)] = [(k, T(n), T(o)) for k, (n, o, _) in plaskie.RODZAJE.items()]
+    wynik[T(GRUPA_SPECJALNE)] = [(r.kod, T(r.nazwa), T(r.opis)) for r in specjalne.RODZAJE.values()]
+    wynik[T(GRUPA_WLASNE)] = [(KOD_WLASNEGO, T(obiekty.NAZWA_WLASNEGO), T("Zamknięty szkic, plik DXF/SVG albo przekrój z biblioteki."))]
     return wynik
 
 
@@ -118,18 +119,18 @@ class Stan:
         z których ta uszczelka wcale nie wynika.
         """
         if not self.dobor:
-            return "Tę uszczelkę ustawiono w trybie zaawansowanym. Zmiana pomiaru poniżej dobierze ją od nowa."
+            return T("Tę uszczelkę ustawiono w trybie zaawansowanym. Zmiana pomiaru poniżej dobierze ją od nowa.")
         try:
             d = dobor.dobierz(*self.dobor, float(self.dane["dysza"].replace(",", ".")))
         except BladGeometrii:
             return ""
         if d.kod != self.kod:
-            return "W trybie zaawansowanym zmieniono rodzaj uszczelki. Zmiana pomiaru poniżej przywróci dobór."
-        inne = [p.etykieta.lower() for p in self.wszystkie() if p.nazwa in d.parametry and p.przytnij(d.parametry[p.nazwa]) != self.dane[p.nazwa]]
+            return T("W trybie zaawansowanym zmieniono rodzaj uszczelki. Zmiana pomiaru poniżej przywróci dobór.")
+        inne = [T(p.etykieta).lower() for p in self.wszystkie() if p.nazwa in d.parametry and p.przytnij(d.parametry[p.nazwa]) != self.dane[p.nazwa]]
         if not inne:
             return ""
-        lista = ", ".join(inne[:3]) + (f" i {len(inne) - 3} więcej" if len(inne) > 3 else "")
-        return f"W trybie zaawansowanym zmieniono: {lista}. Zmiana pomiaru poniżej przywróci dobór."
+        lista = ", ".join(inne[:3]) + (T(" i {0} więcej").format(len(inne) - 3) if len(inne) > 3 else "")
+        return T("W trybie zaawansowanym zmieniono: {0}. Zmiana pomiaru poniżej przywróci dobór.").format(lista)
 
     def zastosowanie(self, z):
         self.__init__()
@@ -168,7 +169,7 @@ class Stan:
 
     def zapisz(self, dokument):
         """Tworzy obiekt albo zmienia istniejący; całość to jeden krok cofania."""
-        dokument.openTransaction("Uszczelki: zmiana uszczelki" if self.obiekt_istnieje() else "Uszczelki: nowa uszczelka")
+        dokument.openTransaction(T("Uszczelki: zmiana uszczelki") if self.obiekt_istnieje() else T("Uszczelki: nowa uszczelka"))
         try:
             if not self.obiekt_istnieje():
                 tworz = {"płaska": obiekty.utworz_plaska, "specjalna": obiekty.utworz_specjalna}.get(self.rodzina, obiekty.utworz_profilowa)
@@ -220,7 +221,7 @@ class Stan:
             return wlasne_profile.z_ksztaltu(self.szkic.Shape, self.szkic.Placement)
         if self.zapisany:
             return wlasne_profile.ze_slownika(json.loads(self.zapisany))
-        raise BladGeometrii("Wskaż szkic, plik albo przekrój z biblioteki.")
+        raise BladGeometrii(T("Wskaż szkic, plik albo przekrój z biblioteki."))
 
     # --- Dopasowanie ---
 
@@ -241,17 +242,18 @@ class Stan:
         zmierzone = obiekty.wymiary_ze_zrodla(self.kod, znalezione)
         if not zmierzone:
             self.zrodlo = None
-            raise BladGeometrii("Z tego elementu nie wynika żaden wymiar uszczelnienia. Przepust, zaślepka i membrana potrzebują otworu, mieszek wałka.")
+            raise BladGeometrii(T("Z tego elementu nie wynika żaden wymiar uszczelnienia. Przepust, zaślepka i membrana potrzebują otworu, mieszek "
+                                  "wałka."))
         self.dane.update(zmierzone)
         if self.kod in specjalne.W_SCIANCE:
             # Kołnierz musi zakryć otwór; mniejszy od niego dałby błąd zamiast bryły.
             self.dane["srednica_kolnierza"] = max(self.dane["srednica_kolnierza"], round(self.dane["srednica_otworu"] * 1.4, 1))
-        opisy = {p.nazwa: p.etykieta for p in self.parametry_przekroju()}
-        return "; ".join(f"{opisy[k]}: {liczba(v, 2)} mm" for k, v in zmierzone.items())
+        opisy = {p.nazwa: T(p.etykieta) for p in self.parametry_przekroju()}
+        return "; ".join(f"{opisy[k]}: {liczba(v, 2)} {T('mm')}" for k, v in zmierzone.items())
 
     def _do_walca(self, walec, znalezione):
         if self.rodzina != "profilowa":
-            raise BladGeometrii("Do walca pasuje pierścień z przekrojem albo przepust, a nie uszczelka płaska.")
+            raise BladGeometrii(T("Do walca pasuje pierścień z przekrojem albo przepust, a nie uszczelka płaska."))
         self.dane["ksztalt_drogi"] = "okrąg"
         self.dane["zabudowa"] = obl.W_OTWORZE if walec.otwor else obl.W_WALKU
         luz = 0.2
@@ -259,18 +261,18 @@ class Stan:
             self.dane.update(srednica_otworu=walec.srednica, srednica_walka=min(self.dane["srednica_walka"], walec.srednica - luz))
         else:
             self.dane.update(srednica_walka=walec.srednica, srednica_otworu=max(self.dane["srednica_otworu"], walec.srednica + luz))
-        return f"{'Otwór' if walec.otwor else 'Wałek'} Ø{walec.srednica:.2f} mm".replace(".", ",")
+        return f"{T('Otwór') if walec.otwor else T('Wałek')} Ø{liczba(walec.srednica)} {T('mm')}"
 
     def _do_konturu(self, znalezione):
         obrys = znalezione if isinstance(znalezione, dop.ObrysZModelu) else znalezione.obrys
-        dl, szer = (f"{x:.1f}".replace(".", ",") for x in (obrys.zewnetrzny.BoundBox.XLength, obrys.zewnetrzny.BoundBox.YLength))
+        dl, szer = (liczba(x, 1) for x in (obrys.zewnetrzny.BoundBox.XLength, obrys.zewnetrzny.BoundBox.YLength))
         if self.rodzina == "płaska":
             self.dane["ksztalt_obrysu"] = obiekty.Z_MODELU
         elif self.rodzina == "profilowa":
             self.dane["ksztalt_drogi"] = obiekty.Z_MODELU
             if isinstance(znalezione, dop.ObrysZModelu):
                 self._zaproponuj_droge(obrys)
-        return f"Kontur {dl} × {szer} mm, otworów na śruby: {len(obrys.otwory)}"
+        return T("Kontur {0} × {1} mm, otworów na śruby: {2}").format(dl, szer, len(obrys.otwory))
 
     def _zaproponuj_droge(self, obrys):
         projekt = Projekt(self.kod, {**self.dane, "ksztalt_drogi": "prostokąt"}, self._wlasny_przekroj())

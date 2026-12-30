@@ -1,19 +1,19 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Uszczelki.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Uszczelki"></p>
 
-# Uszczelki 3.0
+# Uszczelki 3.1
 
 **Polski** · [English](README.en.md) · [Русский](README.ru.md)
 
 **Uszczelki i przyssawki z TPU do druku 3D, dobrane do Twoich pomiarów.**
 
-Wpisujesz wymiary z suwmiarki, a dodatek dobiera uszczelkę, rowek i ustawienia druku. Działa bez internetu.
+Wpisujesz wymiary z suwmiarki, a dodatek dobiera uszczelkę, rowek i ustawienia druku. Działa bez internetu, po polsku, angielsku i rosyjsku.
 
 | Wersja | Stan | Wymagania | Licencja |
 |:---:|:---:|:---:|:---:|
-| 3.0 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 3.1 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Pobierz wersję 3.0](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-3.0.zip)
+### [⬇ Pobierz wersję 3.1](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-3.1.zip)
 
 <table>
 <tr>
@@ -27,7 +27,7 @@ Wpisujesz wymiary z suwmiarki, a dodatek dobiera uszczelkę, rowek i ustawienia 
 
 - Dobór z pomiarów: czapki, pokrywy, wałki, przewody, krawędzie blachy, rurki i przyssawki
 - 26 przekrojów, uszczelki płaskie, przepusty, zaślepki, kapturki, korki, V-ringi, membrany i mieszki
-- Przyssawki z uchem, dźwignią, uchwytem na wężyk lub rurkę i przyłączem podciśnienia
+- Przyssawki z uchem, dźwignią, uchwytem na wężyk lub rurkę i przyłączem podciśnienia, także niskie z rurką z boku do chwytaka
 - Panel mówi, czy wydruk obejdzie się bez podpór; rowki i obliczenia zgniotu, wypełnienia oraz rozciągnięcia
 - Eksport 3MF, STL i STEP oraz profile dla Bambu Studio, OrcaSlicera i PrusaSlicera
 
@@ -52,7 +52,7 @@ Wpisujesz wymiary z suwmiarki, a dodatek dobiera uszczelkę, rowek i ustawienia 
 
 - **Uszczelka z drukarki nie zastępuje fabrycznej.** Nie nadaje się do gazu, LPG, hydrauliki wysokociśnieniowej, hamulców, urządzeń medycznych ani innych zastosowań, w których przeciek zagraża ludziom.
 - Pierwsze pierścienie wydrukowano ze zwykłego TPU 95A. Mają nitki i zgrubienia przy szwie, a szczelności jeszcze nie sprawdzono.
-- Przyssawek, kapturków, korków i V-ringów jeszcze nikt nie wydrukował. Siła przyssawki w programie to obliczenie, a nie pomiar; nie wieszaj na niej niczego nad ludźmi.
+- Przyssawek, kapturków, korków i V-ringów z tego dodatku jeszcze nikt nie wydrukował. Siła przyssawki w programie to obliczenie, a nie pomiar; nie wieszaj na niej niczego nad ludźmi.
 
 ## Dokumentacja
 

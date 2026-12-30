@@ -10,6 +10,7 @@ from xml.sax.saxutils import escape
 from . import obliczenia as obl
 from . import technologia as tech
 from . import wywijanie as wyw
+from .jezyk import T
 from .kontur import Odcinek, Wymiar, przesuniecie
 from .projekt import DO_DRUKU, DO_WYWINIECIA, W_ZABUDOWIE
 from .uklad import DO_SRODKA, PIONOWE, ustaw_przekroj
@@ -160,7 +161,7 @@ def przekroj(p, kolory=JASNY, szerokosc=460, wysokosc=300, podpis="", bezstykowy
     r.odcinek((u0 - zapas, v0), (u1 + zapas, v0), kolory["linia_czesci"], 1.0, True)
     docisk = ((_miejsce_docisku(p), v1), (0, -1)) if p.docisk is None else p.docisk
     if docisk and not bezstykowy:
-        r.strzalka(*docisk, kolory["akcent"], 18, "docisk")
+        r.strzalka(*docisk, kolory["akcent"], 18, T("docisk"))
     for w in p.wymiary:
         r.wymiar(w, f"{w.opis} {liczba(_dlugosc_wymiaru(w) if w.wartosc is None else w.wartosc)}")
     if podpis:
@@ -182,7 +183,7 @@ def zabudowa(projekt, kolory=JASNY, szerokosc=460, wysokosc=300, przekroj_narzed
     """Przekrój złożenia: części, rowek, uszczelka bez odkształcenia i strefa zgniotu."""
     z = projekt.zabudowa
     if z.rodzaj == obl.SWOBODNA:
-        return przekroj(projekt.przekroj, kolory, szerokosc, wysokosc, "Uszczelka bez zabudowy", projekt.bezstykowy)
+        return przekroj(projekt.przekroj, kolory, szerokosc, wysokosc, T("Uszczelka bez zabudowy"), projekt.bezstykowy)
     r = Plotno(szerokosc, wysokosc, kolory, (62, 26, 66, 34))
     b, t, h, g = z.szerokosc, z.glebokosc, z.wysokosc_wolna, z.szczelina
     zapas = max(b * 0.45, h * 0.8)
@@ -197,15 +198,15 @@ def zabudowa(projekt, kolory=JASNY, szerokosc=460, wysokosc=300, przekroj_narzed
     r.podpis(_opis_pracy(projekt), y=wysokosc - 8)
     if projekt.praca_wargi and projekt.wartosci_przekroju.uklad_warg != ROZCHYLONE:
         # Pierścień założony odwrotnie też wejdzie, ale czapka podwinie wargę.
-        r.podpis("← wnętrze osłony", y=16, x=10, kolor=kolory["akcent"])
-        r.podpis("na zewnątrz →", y=16, x=szerokosc - 10, kolor=kolory["akcent"], wyrownanie="end")
+        r.podpis(T("← wnętrze osłony"), y=16, x=10, kolor=kolory["akcent"])
+        r.podpis(T("na zewnątrz →"), y=16, x=szerokosc - 10, kolor=kolory["akcent"], wyrownanie="end")
     return r.svg()
 
 
 def _opis_pracy(projekt):
     if projekt.praca_wargi:
-        return f"Warga ugnie się o {liczba(projekt.praca_wargi.ugiecie)} mm; żółty czubek położy się na czapce."
-    return f"Zgniot {liczba(projekt.zabudowa.zgniot, 1)}%. Strefa żółta: materiał, który musi się odkształcić."
+        return T("Warga ugnie się o {0} mm; żółty czubek położy się na czapce.").format(liczba(projekt.praca_wargi.ugiecie))
+    return T("Zgniot {0}%. Strefa żółta: materiał, który musi się odkształcić.").format(liczba(projekt.zabudowa.zgniot, 1))
 
 
 def _obrot_widoku(projekt):
@@ -280,8 +281,8 @@ def druk(projekt, postac, kolory=JASNY, szerokosc=460, wysokosc=300):
         liczba_nawisow += not n.mostek
         r.strzalka((_srodek_nawisu(p, n), n.wysokosc), (0, 1), kolory["uwaga"] if not n.mostek else kolory["naklad"], 14)
     styk = tech.szerokosc_styku(p, projekt.druk.warstwa)
-    r.podpis(f"Styk ze stołem {liczba(styk)} mm, warstwa {liczba(projekt.druk.warstwa)} mm, "
-             f"{'nawisy zaznaczone strzałką' if liczba_nawisow else 'bez podpór'}", y=wysokosc - 8)
+    nawisy = T("nawisy zaznaczone strzałką") if liczba_nawisow else T("bez podpór")
+    r.podpis(T("Styk ze stołem {0} mm, warstwa {1} mm, {2}").format(liczba(styk), liczba(projekt.druk.warstwa), nawisy), y=wysokosc - 8)
     return r.svg()
 
 
@@ -323,7 +324,7 @@ def wywijanie(projekt, kolory=JASNY, szerokosc=460, wysokosc=300):
     """Przekrój przed i po wywinięciu; kolor brzegu pokazuje odkształcenie."""
     w = projekt.wywiniecie
     if w is None:
-        return przekroj(projekt.przekroj, kolory, szerokosc, wysokosc, "Ta uszczelka nie wymaga wywijania")
+        return przekroj(projekt.przekroj, kolory, szerokosc, wysokosc, T("Ta uszczelka nie wymaga wywijania"))
     r = Plotno(szerokosc, wysokosc, kolory, (30, 40, 30, 60))
     m = projekt.przekroj.momenty()
     przed = projekt.przekroj.przeksztalc(przesuniecie(-m.su, -m.sv))
@@ -357,14 +358,14 @@ def _barwa(x, kolory):
 
 
 def _podpisy_wywijania(r, w, szerokosc, wysokosc):
-    r.podpis("Na stole", y=22, x=szerokosc * 0.27, wyrownanie="middle", waga=600)
-    r.podpis("Po wywinięciu", y=22, x=szerokosc * 0.73, wyrownanie="middle", waga=600)
-    strona = "wałek" if w.kierunek == wyw.DO_WALKA else "otwór"
-    r.podpis(f"← oś pierścienia i {strona}" if w.kierunek == wyw.DO_WALKA else f"{strona} na zewnątrz →", y=wysokosc - 42, x=szerokosc * 0.73,
+    r.podpis(T("Na stole"), y=22, x=szerokosc * 0.27, wyrownanie="middle", waga=600)
+    r.podpis(T("Po wywinięciu"), y=22, x=szerokosc * 0.73, wyrownanie="middle", waga=600)
+    strona = T("← oś pierścienia i wałek") if w.kierunek == wyw.DO_WALKA else T("otwór na zewnątrz →")
+    r.podpis(strona, y=wysokosc - 42, x=szerokosc * 0.73,
              wyrownanie="middle")
-    r.podpis(f"czerwony: rozciąganie do {liczba(max(0, w.odksztalcenie_maks), 1)}%; niebieski: ściskanie do "
-             f"{liczba(max(0, -w.odksztalcenie_min), 1)}%", y=wysokosc - 22, x=szerokosc / 2, wyrownanie="middle")
-    r.podpis("Model geometryczny, nie symulacja", y=wysokosc - 7, x=szerokosc / 2, wyrownanie="middle", rozmiar=10)
+    r.podpis(T("czerwony: rozciąganie do {0}%; niebieski: ściskanie do {1}%").format(
+        liczba(max(0, w.odksztalcenie_maks), 1), liczba(max(0, -w.odksztalcenie_min), 1)), y=wysokosc - 22, x=szerokosc / 2, wyrownanie="middle")
+    r.podpis(T("Model geometryczny, nie symulacja"), y=wysokosc - 7, x=szerokosc / 2, wyrownanie="middle", rozmiar=10)
 
 
 def dla_postaci(projekt, postac, kolory=JASNY, szerokosc=460, wysokosc=300):

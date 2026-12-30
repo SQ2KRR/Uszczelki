@@ -18,11 +18,15 @@ sys.path.insert(0, KATALOG)
 import FreeCAD as App  # noqa: E402
 import Part  # noqa: E402
 from uszczelki import WERSJA, bryly_przyssawek, dobor, eksport, kontury, obiekty, plaskie_opis, plik_3mf, probki, przyssawki, wydruk, zalezne  # noqa: E402
+from uszczelki import jezyk  # noqa: E402
 from uszczelki import obliczenia as obl  # noqa: E402
 from uszczelki import technologia as tech  # noqa: E402
 from uszczelki.projekt import DO_DRUKU, DO_WYWINIECIA, W_ZABUDOWIE  # noqa: E402
 
 V = App.Vector
+# Przykłady mają polskie nazwy, także gdy FreeCAD działa w innym języku.
+os.environ["SQ2KRR_JEZYK"] = "pl"
+jezyk.jezyk.cache_clear()
 
 
 def _sciana(ksztalt, warunek):
@@ -148,13 +152,16 @@ def krawedz_blachy(dok):
     obiekty.utworz_specjalna(dok, d.kod, d.parametry).Placement.Base = V(0, -25, 0)
 
 
+NISKA = {"zakonczenie": przyssawki.BOCZNE, "srednica_przyssawki": 30.0, "typowa_rurka": "wężyk 4 mm"}
+
+
 def przyssawki_i_dzwignia(dok):
-    """Sześć zakończeń obok siebie; zestaw z dźwignią ma też części sztywne."""
+    """Wszystkie zakończenia obok siebie; zestaw z dźwignią ma też części sztywne."""
     x = 0.0
     for nazwa, pomiary in (("Ucho", {"zakonczenie": przyssawki.UCHO}), ("Uchwyt na przewód hamulcowy", {"zakonczenie": przyssawki.UCHWYT}),
                            ("Dźwignia", {"zakonczenie": przyssawki.DZWIGNIA}), ("Przyłącze podciśnienia", {"zakonczenie": przyssawki.PRZYLACZE}),
                            ("Mieszkowa z przyłączem", {"zakonczenie": przyssawki.PRZYLACZE, "powierzchnia": dobor.SKOKOWA}),
-                           ("Grzybek", {"zakonczenie": przyssawki.GRZYBEK})):
+                           ("Grzybek", {"zakonczenie": przyssawki.GRZYBEK}), ("Niska z rurką z boku", NISKA)):
         d = dobor.dobierz("przyssawka", pomiary)
         obj = obiekty.utworz_specjalna(dok, d.kod, d.parametry, f"Przyssawka – {nazwa}")
         obj.Placement.Base = V(x, 0, 0)
@@ -181,12 +188,24 @@ PRZYKLADY = (
 )
 
 
+def _proba_wcisku(dok):
+    """Trzy niskie przyssawki różniące się tylko otworem: po wydruku wiadomo, który trzyma rurkę na danej drukarce."""
+    modele = []
+    for wcisk in (0.2, 0.0, -0.3):
+        d = dobor.dobierz("przyssawka", NISKA)
+        obj = obiekty.utworz_specjalna(dok, d.kod, {**d.parametry, "wcisk_rurki": wcisk}, f"Otwór {4 - wcisk:.1f} mm".replace(".", ","))
+        dok.recompute()
+        modele.append(wydruk.obiekt_druku(obj))
+    return modele
+
+
 def pliki_przyssawek(katalog):
-    """Próba do wydrukowania: trzy części z TPU na jednym stole i dwie sztywne na drugim. Bez ustawień drukarki."""
+    """Próba do wydrukowania: cztery części z TPU na jednym stole i dwie sztywne na drugim. Bez ustawień drukarki."""
     dok = App.newDocument("Proba", hidden=True)
     modele = []
     for etykieta, pomiary in (("Ucho 50 mm", {"zakonczenie": przyssawki.UCHO}),
                               ("Uchwyt 4,75 mm", {"zakonczenie": przyssawki.UCHWYT, "srednica_przyssawki": 40.0}),
+                              ("Niska 30 mm, rurka 4 mm", NISKA),
                               ("Tarcza dźwigni 50 mm", {"zakonczenie": przyssawki.DZWIGNIA})):
         d = dobor.dobierz("przyssawka", pomiary)
         obj = obiekty.utworz_specjalna(dok, d.kod, d.parametry, etykieta)
@@ -197,6 +216,7 @@ def pliki_przyssawek(katalog):
     sztywne = [plik_3mf.ObiektDruku(eksport.czesc(nazwa.capitalize(), bryly_przyssawek.do_druku(nazwa, w)))
                for nazwa in (bryly_przyssawek.OBUDOWA, bryly_przyssawek.DZWIGNIA)]
     eksport.zapisz_3mf(os.path.join(katalog, f"13_Przyssawki_czesci_sztywne-{WERSJA}.3mf"), sztywne)
+    eksport.zapisz_3mf(os.path.join(katalog, f"13_Przyssawki_niskie_rurka_4_mm-{WERSJA}.3mf"), _proba_wcisku(dok))
     App.closeDocument(dok.Name)
 
 

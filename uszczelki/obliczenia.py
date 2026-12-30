@@ -8,6 +8,7 @@ z TPU są punktem odniesienia, a nie gwarancją.
 import math
 from dataclasses import dataclass, field
 
+from .jezyk import T
 from .kontur import BladGeometrii
 from .uwagi import informacja, liczba, ostrzezenie
 
@@ -152,18 +153,18 @@ def dobierz_zabudowe(rodzaj, przekroj, zgniot, wypelnienie, rozciagniecie, szcze
 def _wysokosc_wolna(wysokosc, zgniot, szczelina, glebokosc, bez_rowka):
     if bez_rowka:
         if szczelina <= 0:
-            raise BladGeometrii("Bez rowka musi zostać szczelina na uszczelkę. Podaj ją albo zmniejsz wałek.")
+            raise BladGeometrii(T("Bez rowka musi zostać szczelina na uszczelkę. Podaj ją albo zmniejsz wałek."))
         return szczelina
     wolna = glebokosc + szczelina if glebokosc > 0 else wysokosc * (1 - zgniot / 100)
     if wolna <= szczelina:
-        raise BladGeometrii("Szczelina między częściami jest większa niż wysokość ściśniętej uszczelki. Wybierz wyższy "
-                            "przekrój albo zaznacz „Bez rowka”.")
+        raise BladGeometrii(T("Szczelina między częściami jest większa niż wysokość ściśniętej uszczelki. Wybierz wyższy przekrój albo zaznacz "
+                              "„Bez rowka”."))
     return wolna
 
 
 def _szczelina_promieniowa(walek, otwor):
     if otwor <= walek:
-        raise BladGeometrii("Otwór musi mieć większą średnicę niż wałek.")
+        raise BladGeometrii(T("Otwór musi mieć większą średnicę niż wałek."))
     return (otwor - walek) / 2
 
 
@@ -171,7 +172,7 @@ def _ustaw_promienie(z, walek, otwor, rozciagniecie):
     if z.rodzaj == W_WALKU:
         z.promien_dna = otwor / 2 - z.wysokosc_wolna
         if z.promien_dna <= 0.5:
-            raise BladGeometrii("Wałek jest za cienki na taki rowek.")
+            raise BladGeometrii(T("Wałek jest za cienki na taki rowek."))
         z.promien_podstawy = z.promien_dna / (1 + rozciagniecie / 100)
     if z.rodzaj == W_OTWORZE:
         # W otworze pierścień jest ściskany na obwodzie, więc podana wartość
@@ -195,27 +196,27 @@ def ocen_zabudowe(z, praca, obroty_na_minute=0.0, walek=0.0, wargowa=False):
 def _ocen_zgniot(z, praca):
     klucz = z.rodzaj if z.rodzaj == OSIOWA else "promieniowa"
     if z.zgniot <= 0:
-        return [ostrzezenie(f"Brak zgniotu ({liczba(z.zgniot, 1)}%). Uszczelka nie dotknie drugiej części.")]
+        return [ostrzezenie(T("Brak zgniotu ({0}%). Uszczelka nie dotknie drugiej części.").format(liczba(z.zgniot, 1)))]
     if (praca, klucz) not in ZAKRESY_ZGNIOTU:
         return []
     od, do, zrodlo = ZAKRESY_ZGNIOTU[(praca, klucz)]
     if od <= z.zgniot <= do:
         return []
-    kierunek = "poniżej" if z.zgniot < od else "powyżej"
-    return [ostrzezenie(f"Zgniot {liczba(z.zgniot, 1)}% jest {kierunek} zakresu {od}–{do}% dla O-ringów gumowych ({zrodlo}).")]
+    kierunek = T("poniżej") if z.zgniot < od else T("powyżej")
+    return [ostrzezenie(T("Zgniot {0}% jest {1} zakresu {2}–{3}% dla O-ringów gumowych ({4}).").format(liczba(z.zgniot, 1), kierunek, od, do, zrodlo))]
 
 
 def _ocen_wypelnienie(z):
     if z.glebokosc <= 0:
         return []
     if z.wypelnienie > 100:
-        return [ostrzezenie(f"Uszczelka nie mieści się w rowku: wypełnienie {liczba(z.wypelnienie, 0)}%. "
-                            "TPU jest prawie nieściśliwe i rozepchnie części.")]
+        return [ostrzezenie(T("Uszczelka nie mieści się w rowku: wypełnienie {0}%. TPU jest prawie nieściśliwe i rozepchnie części.").format(
+            liczba(z.wypelnienie, 0)))]
     if z.wypelnienie > WYPELNIENIE_MAKS + 0.5:
-        return [ostrzezenie(f"Wypełnienie rowka {liczba(z.wypelnienie, 0)}% przekracza {WYPELNIENIE_MAKS:.0f}% "
-                            "(Trelleborg B.2.5). Zostaw miejsce na rozszerzalność i tolerancje druku.")]
+        return [ostrzezenie(T("Wypełnienie rowka {0}% przekracza {1:.0f}% (Trelleborg B.2.5). Zostaw miejsce na rozszerzalność i tolerancje druku.").format(
+            liczba(z.wypelnienie, 0), WYPELNIENIE_MAKS))]
     if z.wypelnienie < 60:
-        return [informacja(f"Wypełnienie rowka {liczba(z.wypelnienie, 0)}% – uszczelka ma dużo luzu na boki.")]
+        return [informacja(T("Wypełnienie rowka {0}% – uszczelka ma dużo luzu na boki.").format(liczba(z.wypelnienie, 0)))]
     return []
 
 
@@ -224,21 +225,21 @@ def _ocen_rozciagniecie(z, praca):
         return []
     granica = ROZCIAGNIECIE[praca] or ROZCIAGNIECIE[STATYCZNA]
     if z.rozciagniecie > granica:
-        return [ostrzezenie(f"Rozciągnięcie {liczba(z.rozciagniecie, 1)}% przekracza {liczba(granica)}% (Trelleborg B.2.3). "
-                            "Przekrój się zwęża, a materiał szybciej się starzeje.")]
+        return [ostrzezenie(T("Rozciągnięcie {0}% przekracza {1}% (Trelleborg B.2.3). Przekrój się zwęża, a materiał szybciej się starzeje.").format(
+            liczba(z.rozciagniecie, 1), liczba(granica)))]
     return []
 
 
 def _ocen_ruch(praca, obroty, walek):
     if praca == STATYCZNA:
         return []
-    uwagi = [ostrzezenie("Uszczelnienie ruchowe z TPU jest eksperymentem: warstwy wydruku ścierają się, a tarcie grzeje "
-                         "materiał. Smaruj, sprawdzaj zużycie i nie używaj tam, gdzie przeciek jest groźny.")]
+    uwagi = [ostrzezenie(T("Uszczelnienie ruchowe z TPU jest eksperymentem: warstwy wydruku ścierają się, a tarcie grzeje materiał. Smaruj, "
+                           "sprawdzaj zużycie i nie używaj tam, gdzie przeciek jest groźny."))]
     predkosc = predkosc_obwodowa(walek, obroty) if praca == OBROTOWA else 0.0
     if predkosc > PREDKOSC_MAKS:
-        uwagi.append(ostrzezenie(f"Prędkość obwodowa {liczba(predkosc)} m/s przekracza {liczba(PREDKOSC_MAKS)} m/s podawane "
-                                 "dla O-ringów (Trelleborg B.2.6)."))
+        uwagi.append(ostrzezenie(T("Prędkość obwodowa {0} m/s przekracza {1} m/s podawane dla O-ringów (Trelleborg B.2.6).").format(
+            liczba(predkosc), liczba(PREDKOSC_MAKS))))
     if praca == OBROTOWA:
-        uwagi.append(informacja("Producent nie zaleca O-ringów na wałki obrotowe. Lepszy jest gotowy pierścień wargowy; "
-                                "wałek pod nim ma mieć Ra 0,2–0,8 µm (Trelleborg, DIN 3760)."))
+        uwagi.append(informacja(T("Producent nie zaleca O-ringów na wałki obrotowe. Lepszy jest gotowy pierścień wargowy; wałek pod nim ma mieć Ra "
+                                  "0,2–0,8 µm (Trelleborg, DIN 3760).")))
     return uwagi

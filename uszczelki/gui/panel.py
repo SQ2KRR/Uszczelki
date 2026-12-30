@@ -7,6 +7,7 @@ from PySide import QtCore, QtWidgets
 from .. import materialy, obiekty, podpory, rowki, rysunek, specjalne, wlasne_profile
 from .. import obliczenia as obl
 from .. import technologia as tech
+from ..jezyk import T
 from ..parametry import wartosci
 from ..projekt import DO_DRUKU, DO_WYWINIECIA, PARAMETRY_DRUKU, POSTACIE, ROBOCZA, W_ZABUDOWIE
 from ..przekroje import KOD_WLASNEGO
@@ -31,7 +32,7 @@ _panel = None
 
 class PanelUszczelek(NaglowekPanelu, DoborZPomiarow, DzialaniaModelu, DzialaniaPlikow, QtWidgets.QDockWidget):
     def __init__(self, rodzic):
-        super().__init__("Uszczelki", rodzic)
+        super().__init__(T("Uszczelki"), rodzic)
         self.setObjectName("UszczelkiPanelBoczny")
         self.stan, self.pola, self.barwy = Stan(), {}, styl.kolory()
         self.parametry_rowka = {p.nazwa: p.domyslna for p in rowki.PARAMETRY}
@@ -76,17 +77,17 @@ class PanelUszczelek(NaglowekPanelu, DoborZPomiarow, DzialaniaModelu, DzialaniaP
         uklad = QtWidgets.QVBoxLayout(ramka)
         uklad.setContentsMargins(10, 0, 10, 6)
         self.podglad = Podglad()
-        self.podglad.setToolTip("<p>Rysunek bieżącej uszczelki. Zmienia się razem z wymiarami, zanim powstanie bryła.</p>")
+        self.podglad.setToolTip(T("<p>Rysunek bieżącej uszczelki. Zmienia się razem z wymiarami, zanim powstanie bryła.</p>"))
         uklad.addWidget(self.podglad)
         self.widoki = QtWidgets.QButtonGroup(self)
         przyciski = []
-        for nazwa, tekst, opis in ((ROBOCZA, "Przekrój", "Położenie robocze luzem i zwymiarowany przekrój."),
-                                   (W_ZABUDOWIE, "Złożenie", "Uszczelka po założeniu, rowek i część współpracująca."),
-                                   (DO_DRUKU, "Na stole", "Geometria do bezpośredniego druku, warstwy i nawisy."),
-                                   (DO_WYWINIECIA, "Wywijanie", "Geometria do wywinięcia po druku; porównanie przed i po.")):
+        for nazwa, tekst, opis in ((ROBOCZA, T("Przekrój"), T("Położenie robocze luzem i zwymiarowany przekrój.")),
+                                   (W_ZABUDOWIE, T("Złożenie"), T("Uszczelka po założeniu, rowek i część współpracująca.")),
+                                   (DO_DRUKU, T("Na stole"), T("Geometria do bezpośredniego druku, warstwy i nawisy.")),
+                                   (DO_WYWINIECIA, T("Wywijanie"), T("Geometria do wywinięcia po druku; porównanie przed i po."))):
             p = QtWidgets.QToolButton()
             p.setText(tekst)
-            p.setToolTip(f"<p>{opis} Zmienia też położenie bryły w modelu.</p>")
+            p.setToolTip(T("<p>{0} Zmienia też położenie bryły w modelu.</p>").format(opis))
             p.setCheckable(True)
             p.setProperty("rola", "widok")
             p.setSizePolicy(QtWidgets.QSizePolicy.Policy.Expanding, QtWidgets.QSizePolicy.Policy.Fixed)
@@ -104,19 +105,19 @@ class PanelUszczelek(NaglowekPanelu, DoborZPomiarow, DzialaniaModelu, DzialaniaP
         self.uklad_sekcji.setSpacing(0)
         self.sekcje = {}
         for klucz, tytul, opis, otwarta in (
-                ("dobor", "Co uszczelniasz", "Wpisz wymiary zmierzone suwmiarką; program dobierze rodzaj i przekrój.", True),
-                ("rodzaj", "Rodzaj uszczelnienia", "Gotowe zastosowania i pełna lista rodzajów.", True),
-                ("model", "Dopasowanie do modelu", "Uszczelka według zaznaczonej ściany, krawędzi, szkicu, otworu albo rowka.", True),
-                ("wymiary", "Wymiary", "Kształt i wielkość całej uszczelki.", True),
-                ("przekroj", "Przekrój", "Wymiary samego przekroju.", True),
-                ("montaz", "Montaż", "Sposób zabudowy, zgniot i naciąg.", True),
-                ("rowek", "Rowek", "Bryła narzędziowa i wycięcie rowka w istniejącej części.", False),
-                ("material", "Materiał i dysza", "Profil filamentu z biblioteki i średnica dyszy.", True),
-                ("struktura", "Struktura wewnętrzna", "Pełna, z wypełnieniem, komorowa, wzmocniona albo mieszana.", False),
-                ("druk", "Technologia druku", "Warstwa i kompensacja skurczu.", False),
-                ("obliczenia", "Obliczenia", "Wyniki dla bieżących wymiarów.", False),
-                ("eksport", "Eksport", "STEP, STL, 3MF i ustawienia programu tnącego.", False),
-                ("dokumentacja", "Dokumentacja techniczna", "Karta PDF, rysunki SVG i strona TechDraw.", False)):
+                ("dobor", T("Co uszczelniasz"), T("Wpisz wymiary zmierzone suwmiarką; program dobierze rodzaj i przekrój."), True),
+                ("rodzaj", T("Rodzaj uszczelnienia"), T("Gotowe zastosowania i pełna lista rodzajów."), True),
+                ("model", T("Dopasowanie do modelu"), T("Uszczelka według zaznaczonej ściany, krawędzi, szkicu, otworu albo rowka."), True),
+                ("wymiary", T("Wymiary"), T("Kształt i wielkość całej uszczelki."), True),
+                ("przekroj", T("Przekrój"), T("Wymiary samego przekroju."), True),
+                ("montaz", T("Montaż"), T("Sposób zabudowy, zgniot i naciąg."), True),
+                ("rowek", T("Rowek"), T("Bryła narzędziowa i wycięcie rowka w istniejącej części."), False),
+                ("material", T("Materiał i dysza"), T("Profil filamentu z biblioteki i średnica dyszy."), True),
+                ("struktura", T("Struktura wewnętrzna"), T("Pełna, z wypełnieniem, komorowa, wzmocniona albo mieszana."), False),
+                ("druk", T("Technologia druku"), T("Warstwa i kompensacja skurczu."), False),
+                ("obliczenia", T("Obliczenia"), T("Wyniki dla bieżących wymiarów."), False),
+                ("eksport", T("Eksport"), T("STEP, STL, 3MF i ustawienia programu tnącego."), False),
+                ("dokumentacja", T("Dokumentacja techniczna"), T("Karta PDF, rysunki SVG i strona TechDraw."), False)):
             self.sekcje[klucz] = Sekcja(tytul, opis, otwarta)
             self.uklad_sekcji.addWidget(self.sekcje[klucz])
         self.uklad_sekcji.addStretch(1)
@@ -141,13 +142,13 @@ class PanelUszczelek(NaglowekPanelu, DoborZPomiarow, DzialaniaModelu, DzialaniaP
 
     def _sekcja_rodzaju(self):
         s = self.sekcje["rodzaj"]
-        self.lista_zastosowan = Lista(["Wybierz zastosowanie…", *(z.nazwa for z in ZASTOSOWANIA)])
-        self.lista_zastosowan.setToolTip("<p>Gotowy punkt startowy z przykładowymi wymiarami. Zaczyna nową uszczelkę; bieżący obiekt zostaje "
-                                         "w dokumencie.</p>")
+        self.lista_zastosowan = Lista([T("Wybierz zastosowanie…"), *(z.nazwa for z in ZASTOSOWANIA)])
+        self.lista_zastosowan.setToolTip(T("<p>Gotowy punkt startowy z przykładowymi wymiarami. Zaczyna nową uszczelkę; bieżący obiekt zostaje w "
+                                           "dokumencie.</p>"))
         self.lista_zastosowan.activated.connect(self._wybierz_zastosowanie)
         self.lista_grup, self.lista_rodzajow = Lista(grupy()), Lista()
-        self.lista_grup.setToolTip("<p>Grupa rodzajów uszczelnień.</p>")
-        self.lista_rodzajow.setToolTip("<p>Rodzaj uszczelnienia. Zmiana zachowuje wartości, które zostały wpisane ręcznie.</p>")
+        self.lista_grup.setToolTip(T("<p>Grupa rodzajów uszczelnień.</p>"))
+        self.lista_rodzajow.setToolTip(T("<p>Rodzaj uszczelnienia. Zmiana zachowuje wartości, które zostały wpisane ręcznie.</p>"))
         self.lista_grup.activated.connect(self._zmien_grupe)
         self.lista_rodzajow.activated.connect(self._zmien_rodzaj)
         self.opis_rodzaju = etykieta("")
@@ -157,41 +158,42 @@ class PanelUszczelek(NaglowekPanelu, DoborZPomiarow, DzialaniaModelu, DzialaniaP
     def _sekcja_materialu(self):
         s = self.sekcje["material"]
         self.lista_materialow = Lista()
-        self.lista_materialow.setToolTip("<p>Profil filamentu. Decyduje o masie, ostrzeżeniach i ustawieniach druku.</p>")
-        self.lista_materialow.textActivated.connect(self._zmien_material)
+        self.lista_materialow.setToolTip(T("<p>Profil filamentu. Decyduje o masie, ostrzeżeniach i ustawieniach druku.</p>"))
+        self.lista_materialow.activated.connect(lambda _: self._zmien_material(self.lista_materialow.currentData()))
         self.opis_materialu = etykieta("")
         s.dodaj_szeroko(self.lista_materialow)
         s.dodaj_szeroko(self.opis_materialu)
         self._dodaj_pole(s, next(p for p in PARAMETRY_DRUKU if p.nazwa == "dysza"))
-        s.dodaj_szeroko(przycisk("Biblioteka materiałów…", "Dodawanie, kopiowanie, edycja, eksport i import profili oraz wyniki prób.",
+        s.dodaj_szeroko(przycisk(T("Biblioteka materiałów…"), T("Dodawanie, kopiowanie, edycja, eksport i import profili oraz wyniki prób."),
                                  self._edytor_materialow))
 
     def _sekcja_obliczen(self):
         s = self.sekcje["obliczenia"]
         self.tabela = QtWidgets.QTableWidget(0, 2)
-        self.tabela.setHorizontalHeaderLabels(["Wielkość", "Wartość"])
+        self.tabela.setHorizontalHeaderLabels([T("Wielkość"), T("Wartość")])
         self.tabela.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.ResizeMode.Stretch)
         self.tabela.verticalHeader().hide()
         self.tabela.setEditTriggers(QtWidgets.QAbstractItemView.EditTrigger.NoEditTriggers)
         self.tabela.setMinimumHeight(260)
-        self.tabela.setToolTip("<p>Najedź na wiersz, żeby zobaczyć wzór, źródło i zakres stosowania.</p>")
+        self.tabela.setToolTip(T("<p>Najedź na wiersz, żeby zobaczyć wzór, źródło i zakres stosowania.</p>"))
         s.dodaj_szeroko(self.tabela)
 
     def _stopka(self):
         self.komunikat = etykieta("", "uwaga")
         self.komunikat.setMinimumHeight(44)
-        self.komunikat.setToolTip("<p>Wynik kontroli geometrii i drukowalności. ■ błąd, ▲ ostrzeżenie, ○ informacja.</p>")
+        self.komunikat.setToolTip(T("<p>Wynik kontroli geometrii i drukowalności. ■ błąd, ▲ ostrzeżenie, ○ informacja.</p>"))
         obszar = QtWidgets.QScrollArea()
         obszar.setWidgetResizable(True)
         obszar.setWidget(self.komunikat)
         obszar.setFixedHeight(88)
-        self.przycisk_glowny = przycisk("Utwórz uszczelkę", "Dodaje parametryczny obiekt do dokumentu. Późniejsze zmiany w panelu od razu go "
-                                        "przeliczają.", self._utworz, True)
-        nowa = przycisk("Nowa", "Zaczyna kolejną uszczelkę z tymi samymi wymiarami. Poprzednia zostaje w dokumencie.", self._nowa)
+        self.przycisk_glowny = przycisk(T("Utwórz uszczelkę"), T("Dodaje parametryczny obiekt do dokumentu. Późniejsze zmiany w panelu od razu go "
+                                                                 "przeliczają."), self._utworz, True)
+        nowa = przycisk(T("Nowa"), T("Zaczyna kolejną uszczelkę z tymi samymi wymiarami. Poprzednia zostaje w dokumencie."), self._nowa)
         zapis = przycisk(*self._polecenia_eksportu()[0])
         self.stan_podpor = etykieta("", "opis")
-        self.stan_podpor.setToolTip("<p>Czy wydruk obejdzie się bez podpór. Podpory z TPU zrastają się z uszczelką i psują jej powierzchnię.</p>")
-        self.przycisk_podpor = przycisk("Drukuj na płasko", "Przestawia uszczelkę w ułożenie bez podpór: drukujesz ją płasko i wywijasz po druku.",
+        self.stan_podpor.setToolTip(T("<p>Czy wydruk obejdzie się bez podpór. Podpory z TPU zrastają się z uszczelką i psują jej powierzchnię.</p>"))
+        self.przycisk_podpor = przycisk(T("Drukuj na płasko"), T("Przestawia uszczelkę w ułożenie bez podpór: drukujesz ją płasko i wywijasz po "
+                                                                 "druku."),
                                         lambda: self._zmien_postac(DO_WYWINIECIA))
         podpory_ = rzad(self.stan_podpor, self.przycisk_podpor)
         podpory_.layout().setStretch(0, 1)
@@ -235,21 +237,21 @@ class PanelUszczelek(NaglowekPanelu, DoborZPomiarow, DzialaniaModelu, DzialaniaP
         if self.stan.rodzina != "profilowa":
             return
         if self.stan.kod == KOD_WLASNEGO:
-            s.dodaj_szeroko(etykieta("Profil rysuje się podstawą na dole. X szkicu to szerokość, Y wysokość."))
-            s.dodaj_szeroko(rzad(przycisk("Z zaznaczonego szkicu", "Zaznacz zamknięty szkic przekroju. Uszczelka będzie szła za jego zmianami.",
+            s.dodaj_szeroko(etykieta(T("Profil rysuje się podstawą na dole. X szkicu to szerokość, Y wysokość.")))
+            s.dodaj_szeroko(rzad(przycisk(T("Z zaznaczonego szkicu"), T("Zaznacz zamknięty szkic przekroju. Uszczelka będzie szła za jego zmianami."),
                                           self._przekroj_ze_szkicu),
-                                 przycisk("Z pliku DXF/SVG…", "Wczytuje zamknięty kontur z pliku i zapisuje go w dokumencie.", self._przekroj_z_pliku)))
-            lista = Lista(["Wybierz z biblioteki…", *wlasne_profile.lista()])
-            lista.setToolTip("<p>Przekroje zapisane wcześniej w bibliotece użytkownika.</p>")
-            lista.textActivated.connect(self._przekroj_z_biblioteki)
+                                 przycisk(T("Z pliku DXF/SVG…"), T("Wczytuje zamknięty kontur z pliku i zapisuje go w dokumencie."), self._przekroj_z_pliku)))
+            lista = Lista([T("Wybierz z biblioteki…"), *wlasne_profile.lista()])
+            lista.setToolTip(T("<p>Przekroje zapisane wcześniej w bibliotece użytkownika.</p>"))
+            lista.activated.connect(lambda _: self._przekroj_z_biblioteki(lista.currentData()))
             s.dodaj_szeroko(lista)
-        s.dodaj_szeroko(przycisk("Zapisz przekrój w bibliotece…", "Zapisuje bieżący przekrój jako własny, do użycia w kolejnych projektach.",
+        s.dodaj_szeroko(przycisk(T("Zapisz przekrój w bibliotece…"), T("Zapisuje bieżący przekrój jako własny, do użycia w kolejnych projektach."),
                                  self._zapisz_przekroj))
 
     def _dodatki_struktury(self):
         self.opis_struktury = etykieta("")
         self.sekcje["struktura"].dodaj_szeroko(self.opis_struktury)
-        self.wzmocnij = przycisk("Wzmocnij przekrój", "Pogrubia podstawę o 25% i powiększa promienie przy nasadzie warg do połowy ich grubości.",
+        self.wzmocnij = przycisk(T("Wzmocnij przekrój"), T("Pogrubia podstawę o 25% i powiększa promienie przy nasadzie warg do połowy ich grubości."),
                                  self._wzmocnij)
         self.sekcje["struktura"].dodaj_szeroko(self.wzmocnij)
 
@@ -268,7 +270,7 @@ class PanelUszczelek(NaglowekPanelu, DoborZPomiarow, DzialaniaModelu, DzialaniaP
         for klucz, sekcja in self.sekcje.items():
             sekcja.setVisible(widoczne.get(klucz, True) if zaaw else klucz in KROKI)
             sekcja.ponumeruj(0 if zaaw else KROKI.index(klucz) + 1 if klucz in KROKI else 0)
-        self.opis_struktury.setText(tech.OPISY_STRUKTUR[d["struktura"]])
+        self.opis_struktury.setText(T(tech.OPISY_STRUKTUR[d["struktura"]]))
         self.wzmocnij.setVisible(d["struktura"] == tech.WZMOCNIONA and "grubosc_podstawy" in d and "grubosc_podstawy" in self.pola)
         self.przycisk_zlozenia.setVisible(profilowa)
         self.przycisk_porownania.setVisible(profilowa and d["zabudowa"] in (obl.W_WALKU, obl.W_OTWORZE) and d["ksztalt_drogi"] == OKRAG)
@@ -280,7 +282,7 @@ class PanelUszczelek(NaglowekPanelu, DoborZPomiarow, DzialaniaModelu, DzialaniaP
         """Po zmianie rodzaju, obiektu albo trybu."""
         for grupa, pozycje in grupy().items():
             if any(kod == self.stan.kod for kod, *_ in pozycje):
-                self.lista_grup.setCurrentText(grupa)
+                self.lista_grup.wybierz(grupa)
                 self._wypelnij_rodzaje(pozycje)
         self._przebuduj_pola()
         self._odswiez_materialy()
@@ -302,7 +304,7 @@ class PanelUszczelek(NaglowekPanelu, DoborZPomiarow, DzialaniaModelu, DzialaniaP
         self._odswiez_dobor()
         self.widoki.button(POSTACIE.index(self.stan.postac)).setChecked(True)
         istnieje = self.stan.obiekt_istnieje()
-        self.przycisk_glowny.setText(self._skrocona(f"Edytujesz: {self.stan.obiekt.Label}") if istnieje else "Utwórz uszczelkę")
+        self.przycisk_glowny.setText(self._skrocona(T("Edytujesz: {0}").format(self.stan.obiekt.Label)) if istnieje else T("Utwórz uszczelkę"))
         self.przycisk_glowny.setEnabled(not istnieje)
         opis = next((o for p in grupy().values() for k, _, o in p if k == self.stan.kod), "")
         self.opis_rodzaju.setText(opis)
@@ -319,9 +321,9 @@ class PanelUszczelek(NaglowekPanelu, DoborZPomiarow, DzialaniaModelu, DzialaniaP
 
     def _opis_zrodla(self):
         if not self.stan.zrodlo:
-            return "Brak powiązania z modelem. Wymiary pochodzą z pól poniżej."
+            return T("Brak powiązania z modelem. Wymiary pochodzą z pól poniżej.")
         obj, elementy = self.stan.zrodlo
-        return f"Powiązano z: {obj.Label} {', '.join(e for e in elementy if e)}"
+        return T("Powiązano z: {0} {1}").format(obj.Label, ', '.join(e for e in elementy if e))
 
     def _pokaz_projekt(self):
         projekt = self.stan.projekt()
@@ -329,19 +331,20 @@ class PanelUszczelek(NaglowekPanelu, DoborZPomiarow, DzialaniaModelu, DzialaniaP
         self._pokaz_podpory(projekt)
         if projekt:
             self.podglad.pokaz(rysunek.dla_postaci(projekt, self.stan.postac, kolory))
-            wyniki = [(klucz, n, f"{liczba(w, 3)} {j}") for klucz, n, w, j in projekt.wyniki()]
+            wyniki = [(klucz, n, f"{liczba(w, 3)} {T(j)}") for klucz, n, w, j in projekt.wyniki()]
             uwagi = [str(u) for u in projekt.uwagi(self.stan.postac)]
         else:
             wyniki, uwagi = self._pokaz_inne(kolory)
         if self.stan.obiekt_istnieje():
-            wyniki += [("", *w.split(": ", 1)) for w in self.stan.obiekt.Wyniki if w.startswith(("Objętość", "Masa", "Pole docisku", "Grubość"))]
-            uwagi = list(dict.fromkeys([*(u for u in self.stan.obiekt.Uwagi if "otwor" in u.lower()), *uwagi]))
+            # Obiekt zna to samo, co podgląd, a oprócz tego masę, pole docisku i odległość od otworów w modelu.
+            wyniki += [("", *w.split(": ", 1)) for w in self.stan.obiekt.Wyniki[len(wyniki):]]
+            uwagi = list(dict.fromkeys([*obiekty.uwagi_o_otworach(self.stan.obiekt), *uwagi]))
         self._pokaz_wyniki(wyniki)
-        self.pokaz_komunikat("\n".join(uwagi) or "● Kontrola geometrii i druku bez uwag.", "ok" if not uwagi else "")
+        self.pokaz_komunikat("\n".join(uwagi) or T("● Kontrola geometrii i druku bez uwag."), "ok" if not uwagi else "")
 
     def _pokaz_podpory(self, projekt):
         rada = podpory.porada(projekt, DO_WYWINIECIA if self.stan.postac == DO_WYWINIECIA else DO_DRUKU) if projekt else self._porada_innych()
-        self.stan_podpor.setText(f"▲ Potrzebne podpory. {rada.opis}" if rada.potrzebne else "● Drukuje się bez podpór.")
+        self.stan_podpor.setText(T("▲ Potrzebne podpory. {0}").format(rada.opis) if rada.potrzebne else T("● Drukuje się bez podpór."))
         self.stan_podpor.setStyleSheet(f"color: {self.barwy['uwaga' if rada.potrzebne else 'ok']};")
         self.przycisk_podpor.setVisible(bool(rada.postac))
 
@@ -351,7 +354,7 @@ class PanelUszczelek(NaglowekPanelu, DoborZPomiarow, DzialaniaModelu, DzialaniaP
             return podpory.Porada(False)
         w = wartosci(self.stan.wszystkie(), self.stan.dane)
         wisi = [n for n in tech.nawisy(specjalne.RODZAJE[self.stan.kod].przekroj(w), tech.Druk()) if not n.mostek]
-        return podpory.Porada(bool(wisi), "Zmień wymiary zaznaczone w uwagach niżej.")
+        return podpory.Porada(bool(wisi), T("Zmień wymiary zaznaczone w uwagach niżej."))
 
     def _pokaz_inne(self, kolory):
         """Uszczelki płaskie i specjalne: rysunek z bryły albo z przekroju obrotu."""
@@ -361,26 +364,26 @@ class PanelUszczelek(NaglowekPanelu, DoborZPomiarow, DzialaniaModelu, DzialaniaP
             r = specjalne.RODZAJE[self.stan.kod]
             self.podglad.pokaz(dokumentacja.przekroj_specjalnej(self.stan.kod, w, kolory))
             uwagi = obiekty.uwagi_rodzaju(self.stan.kod, w, obiekty.Projekt("prostokatny", self.stan.dane).druk, materialy.znajdz(w.material))
-            wyniki = [(klucz, n, f"{liczba(x, 1)} {j}") for klucz, n, x, j in (r.wyniki(w) if r.wyniki else ())]
+            wyniki = [(klucz, n, f"{liczba(x, 1)} {T(j)}") for klucz, n, x, j in (r.wyniki(w) if r.wyniki else ())]
             return wyniki, [str(u) for u in uwagi]
         if w.ksztalt_obrysu == obiekty.Z_MODELU:
             if not self.stan.obiekt_istnieje():
-                return [], ["○ Zaznacz ścianę pokrywy i naciśnij „Z zaznaczenia”."]
+                return [], [T("○ Zaznacz ścianę pokrywy i naciśnij „Z zaznaczenia”.")]
             self.podglad.pokaz(dokumentacja.obrys_z_gory(self.stan.obiekt.Shape, kolory, obiekty.otwory_zrodla(self.stan.obiekt)))
             return [], list(self.stan.obiekt.Uwagi)
         bryla, uwagi = plaskie.zbuduj(w)
         self.podglad.pokaz(dokumentacja.obrys_z_gory(bryla, kolory))
-        return [("", "Objętość", f"{liczba(bryla.Volume, 1)} mm³")], [str(u) for u in uwagi + plaskie.uwaga_o_docisku(w)]
+        return [("", T("Objętość"), T("{0} mm³").format(liczba(bryla.Volume, 1)))], [str(u) for u in uwagi + plaskie.uwaga_o_docisku(w)]
 
     def _pokaz_wyniki(self, wyniki):
         from ..obliczenia import WZORY
         self.tabela.setRowCount(len(wyniki))
         for i, (klucz, nazwa, wartosc) in enumerate(wyniki):
             opis = WZORY.get(klucz)
-            for kolumna, tekst in enumerate((nazwa, wartosc)):
+            for kolumna, tekst in enumerate((T(nazwa), wartosc)):
                 pozycja = QtWidgets.QTableWidgetItem(tekst)
                 if opis:
-                    pozycja.setToolTip(f"<p><b>{opis.wzor}</b></p><p>Źródło: {opis.zrodlo}</p><p>{opis.zakres}</p>")
+                    pozycja.setToolTip(T("<p><b>{0}</b></p><p>Źródło: {1}</p><p>{2}</p>").format(T(opis.wzor), T(opis.zrodlo), T(opis.zakres)))
                 self.tabela.setItem(i, kolumna, pozycja)
 
     def pokaz_komunikat(self, tekst, stan=""):
@@ -389,9 +392,8 @@ class PanelUszczelek(NaglowekPanelu, DoborZPomiarow, DzialaniaModelu, DzialaniaP
         self.komunikat.setStyleSheet(f"color: {barwa};")
 
     def _odswiez_materialy(self):
-        self.lista_materialow.clear()
-        self.lista_materialow.addItems([m["nazwa"] for m in materialy.wszystkie()])
-        self.lista_materialow.setCurrentText(self.stan.dane["material"])
+        self.lista_materialow.wstaw(m["nazwa"] for m in materialy.wszystkie())
+        self.lista_materialow.wybierz(self.stan.dane["material"])
         m = materialy.znajdz(self.stan.dane["material"])
         self.opis_materialu.setText(_skrot_materialu(m))
 
@@ -408,7 +410,7 @@ class PanelUszczelek(NaglowekPanelu, DoborZPomiarow, DzialaniaModelu, DzialaniaP
         self.parametry_rowka[parametr.nazwa] = parametr.przytnij(wartosc)
         rowek = self._rowek_uszczelki()
         if rowek:
-            self._w_transakcji("Uszczelki: zmiana rowka", lambda: obiekty.ustaw(rowek, rowki.PARAMETRY, self.parametry_rowka))
+            self._w_transakcji(T("Uszczelki: zmiana rowka"), lambda: obiekty.ustaw(rowek, rowki.PARAMETRY, self.parametry_rowka))
 
     def zaplanuj(self):
         if self.stan.obiekt_istnieje():
@@ -443,7 +445,7 @@ class PanelUszczelek(NaglowekPanelu, DoborZPomiarow, DzialaniaModelu, DzialaniaP
         self.zaplanuj()
 
     def _zmien_grupe(self, _numer):
-        pozycje = grupy()[self.lista_grup.currentText()]
+        pozycje = grupy()[self.lista_grup.currentData()]
         self._ustaw_rodzaj(pozycje[0][0])
 
     def _zmien_rodzaj(self, _numer):
@@ -461,7 +463,7 @@ class PanelUszczelek(NaglowekPanelu, DoborZPomiarow, DzialaniaModelu, DzialaniaP
             return
         self.stan.zastosowanie(ZASTOSOWANIA[numer - 1])
         self.odswiez_wszystko()
-        self.lista_zastosowan.setToolTip(f"<p>{ZASTOSOWANIA[numer - 1].opis}</p>")
+        self.lista_zastosowan.setToolTip(f"<p>{T(ZASTOSOWANIA[numer - 1].opis)}</p>")
 
     def _zmien_material(self, nazwa):
         self.stan.dane["material"] = nazwa
@@ -520,10 +522,10 @@ class PanelUszczelek(NaglowekPanelu, DoborZPomiarow, DzialaniaModelu, DzialaniaP
 
 def _skrot_materialu(m):
     if not m:
-        return "Tego profilu nie ma w bibliotece."
-    czesci = [m["twardosc"] or "twardość nieznana", f"E = {liczba(m['modul'], 1)} MPa" if m.get("modul") else "moduł nieznany",
+        return T("Tego profilu nie ma w bibliotece.")
+    czesci = [m["twardosc"] or T("twardość nieznana"), f"E = {liczba(m['modul'], 1)} {T('MPa')}" if m.get("modul") else T("moduł nieznany"),
               f"{liczba(m['temperatura_dyszy'])} °C" if m.get("temperatura_dyszy") else "",
-              f"do {liczba(m['przeplyw'], 1)} mm³/s" if m.get("przeplyw") else ""]
+              T("do {0} mm³/s").format(liczba(m['przeplyw'], 1)) if m.get("przeplyw") else ""]
     return ", ".join(c for c in czesci if c)
 
 

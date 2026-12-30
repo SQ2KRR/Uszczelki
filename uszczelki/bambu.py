@@ -8,6 +8,7 @@ projekt. Bez instalacji nadal powstają profile do importu i lista ustawień.
 import os
 import sys
 
+from .jezyk import T
 from .sciezki import nazwa_pliku, wczytaj_json, zapisz_json
 
 DRUKARKA = "Bambu Lab X2D"
@@ -48,7 +49,7 @@ def _wczytaj(katalog, rodzaj, nazwa):
     """Profil z dziedziczeniem: najpierw rodzic, potem dołączone, na końcu własne."""
     sciezka = os.path.join(katalog, rodzaj, nazwa + ".json")
     if not os.path.isfile(sciezka):
-        raise BrakProfili(f"W Bambu Studio nie ma profilu „{nazwa}”.")
+        raise BrakProfili(T("W Bambu Studio nie ma profilu „{0}”.").format(nazwa))
     dane = wczytaj_json(sciezka)
     wynik = _wczytaj(katalog, rodzaj, dane["inherits"]) if dane.get("inherits") else {}
     for dolaczony in dane.get("include", []):
@@ -71,15 +72,15 @@ def nazwa_filamentu(profil_bambu, dysza, katalog=None):
             continue
         if f"{DRUKARKA} {dysza:g} nozzle" in dane.get("compatible_printers", []):
             return nazwa
-    raise BrakProfili(f"Bambu Studio nie ma profilu „{profil_bambu}” dla X2D z dyszą {dysza:g} mm.")
+    raise BrakProfili(T("Bambu Studio nie ma profilu „{0}” dla X2D z dyszą {1:g} mm.").format(profil_bambu, dysza))
 
 
 def ustawienia_projektu(druk, material, proces, filament, katalog=None):
     """Pełna konfiguracja projektu: profile producenta z naszymi zmianami."""
     katalog = katalog or katalog_profili()
     if not katalog:
-        raise BrakProfili("Nie znaleziono profili Bambu Studio dla X2D. Uruchom Bambu Studio 02.09 lub nowsze choć raz "
-                          "na tym komputerze i dodaj w nim drukarkę X2D.")
+        raise BrakProfili(T("Nie znaleziono profili Bambu Studio dla X2D. Uruchom Bambu Studio 02.09 lub nowsze choć raz na tym komputerze i dodaj "
+                            "w nim drukarkę X2D."))
     maszyna = _wczytaj(katalog, "machine", f"{DRUKARKA} {druk.dysza:g} nozzle")
     profil_procesu = _wczytaj(katalog, "process", _PROCESY[druk.dysza])
     nazwa_f = nazwa_filamentu((material or {}).get("profil_bambu") or "Generic TPU", druk.dysza, katalog)

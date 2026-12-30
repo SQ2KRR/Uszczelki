@@ -12,6 +12,7 @@ from . import nakladki, przyssawki
 from . import obliczenia as obl
 from . import technologia as tech
 from . import warga_osiowa as warga
+from .jezyk import T
 from .kontur import BladGeometrii
 from .parametry import Parametr, wartosci, wybor
 from .przekroje import rodzaj
@@ -49,7 +50,7 @@ class Przypadek:
 def dobierz(kod, pomiary=None, dysza=0.4):
     """Zwraca `Dobor` dla pomiarów w słowniku; braki uzupełnia przykładowymi."""
     if kod not in PRZYPADKI:
-        raise BladGeometrii(f"Nieznany przypadek doboru: {kod}. Dostępne: {', '.join(PRZYPADKI)}.")
+        raise BladGeometrii(T("Nieznany przypadek doboru: {0}. Dostępne: {1}.").format(kod, ', '.join(PRZYPADKI)))
     przypadek, dysza = PRZYPADKI[kod], tech.najblizsza_dysza(dysza)
     wynik = przypadek.funkcja(wartosci(przypadek.parametry, pomiary), tech.Druk(dysza))
     wynik.parametry["dysza"] = f"{dysza:g}".replace(".", ",")
@@ -72,7 +73,7 @@ class _Miejsce:
 
 def _na_szyjce(w, druk):
     if not w.dno_rowka < w.srednica_szyjki < w.srednica_czapki:
-        raise BladGeometrii("Średnice muszą rosnąć: dno rowka, szyjka, wnętrze czapki. Sprawdź, czy nie są zamienione.")
+        raise BladGeometrii(T("Średnice muszą rosnąć: dno rowka, szyjka, wnętrze czapki. Sprawdź, czy nie są zamienione."))
     m = _Miejsce((w.srednica_szyjki - w.dno_rowka) / 2, w.szerokosc_rowka, (w.srednica_czapki - w.srednica_szyjki) / 2)
     return _promieniowa(m, w, druk, w.dno_rowka, {
         "zabudowa": obl.W_WALKU, "srednica_walka": w.srednica_szyjki, "srednica_otworu": w.srednica_czapki, "naciag": 1.5})
@@ -80,7 +81,7 @@ def _na_szyjce(w, druk):
 
 def _w_otworze(w, druk):
     if not w.srednica_walka < w.srednica_otworu < w.dno_rowka_otworu:
-        raise BladGeometrii("Średnice muszą rosnąć: wałek, otwór, dno rowka. Sprawdź, czy nie są zamienione.")
+        raise BladGeometrii(T("Średnice muszą rosnąć: wałek, otwór, dno rowka. Sprawdź, czy nie są zamienione."))
     m = _Miejsce((w.dno_rowka_otworu - w.srednica_otworu) / 2, w.szerokosc_rowka, (w.srednica_otworu - w.srednica_walka) / 2)
     return _promieniowa(m, w, druk, w.srednica_walka, {
         "zabudowa": obl.W_OTWORZE, "srednica_walka": w.srednica_walka, "srednica_otworu": w.srednica_otworu, "naciag": 0.5})
@@ -100,8 +101,8 @@ def _wymiary_wargi(m, w, druk):
     nasada = max(0.45, 2 * warstwa)
     uklad = _uklad_warg(szerokosc, nasada) if w.uklad_warg == DOBIERZ else w.uklad_warg
     if szerokosc < _szerokosc_na(uklad, warga.NAJKROTSZA, nasada) - 1e-6:
-        raise BladGeometrii(f"Układ „{uklad}” potrzebuje rowka o szerokości co najmniej "
-                            f"{liczba(_szerokosc_na(uklad, warga.NAJKROTSZA, nasada) + LUZ_BOCZNY, 1)} mm, a rowek ma {liczba(m.szerokosc)} mm.")
+        raise BladGeometrii(T("Układ „{0}” potrzebuje rowka o szerokości co najmniej {1} mm, a rowek ma {2} mm.").format(
+            T(uklad), liczba(_szerokosc_na(uklad, warga.NAJKROTSZA, nasada) + LUZ_BOCZNY, 1), liczba(m.szerokosc)))
     grubosc = _grubosc_wargi(szerokosc, nasada, uklad, druk)
     obrysy = _obrysy_podstawy(m.wolne - grubosc, druk)
     # Czapka przesunięta w bok o cały luz nadal ma dotykać wargi z drugiej strony.
@@ -109,10 +110,13 @@ def _wymiary_wargi(m, w, druk):
     wymiary = {"szerokosc": szerokosc, "wysokosc": round(m.wolne + wcisk, 2), "uklad_warg": uklad, "grubosc_wargi": grubosc,
                "grubosc_podstawy": round(obrysy * druk.sciezka, 2), "grubosc_nasady": round(nasada, 2),
                "szczelina_wargi": round(0.6 * druk.sciezka, 2), "warstwa": warstwa}
-    opis = [f"Miejsce na uszczelkę: {liczba(m.wolne)} × {liczba(m.szerokosc)} mm. Podstawa: {obrysy} × ścieżka dyszy, warga {liczba(grubosc)} mm, "
-            f"ugięcie około {liczba(wcisk)} mm.", f"Wydruk ma {round(szerokosc / warstwa)} warstw po {liczba(warstwa)} mm i nie potrzebuje podpór."]
+    opis = [T("Miejsce na uszczelkę: {0} × {1} mm. Podstawa: {2} × ścieżka dyszy, warga {3} mm, ugięcie około {4} mm.").format(
+        liczba(m.wolne), liczba(m.szerokosc), obrysy, liczba(grubosc), liczba(wcisk)),
+            T("Wydruk ma {0} warstw po {1} mm i nie potrzebuje podpór.").format(
+            round(szerokosc / warstwa), liczba(warstwa))]
     if uklad == warga.JEDNA:
-        opis.append(f"Dwie miękkie wargi zmieszczą się w rowku od {liczba(_szerokosc_na(warga.DWIE, MIEKKA_DLUGOSC, nasada) + LUZ_BOCZNY, 1)} mm.")
+        opis.append(T("Dwie miękkie wargi zmieszczą się w rowku od {0} mm.").format(
+            liczba(_szerokosc_na(warga.DWIE, MIEKKA_DLUGOSC, nasada) + LUZ_BOCZNY, 1)))
     return "wargowy_osiowy", wymiary, opis
 
 
@@ -152,8 +156,8 @@ def _obrysy_podstawy(miejsce, druk):
         obrysy = math.floor((miejsce - zapas) / druk.sciezka + 1e-6)
         if obrysy >= 1:
             return obrysy
-    raise BladGeometrii(f"Od dna rowka do drugiej części jest za ciasno na wargę z dyszy {liczba(druk.dysza)} mm: brakuje "
-                        f"{liczba(druk.sciezka + 0.3 - miejsce)} mm. Weź mniejszą dyszę, pogłęb rowek albo wybierz O-ring.")
+    raise BladGeometrii(T("Od dna rowka do drugiej części jest za ciasno na wargę z dyszy {0} mm: brakuje {1} mm. Weź mniejszą dyszę, pogłęb rowek "
+                          "albo wybierz O-ring.").format(liczba(druk.dysza), liczba(druk.sciezka + 0.3 - miejsce)))
 
 
 def _wymiary_o_ringu(m, w, _druk):
@@ -163,11 +167,11 @@ def _wymiary_o_ringu(m, w, _druk):
     sznur = round(min(m.wolne / (1 - zgniot / 100), najwiekszy), 2)
     faktyczny = (1 - m.wolne / sznur) * 100
     if faktyczny < 8:
-        raise BladGeometrii(f"Rowek {liczba(m.szerokosc)} × {liczba(m.wolne)} mm jest za wąski na O-ring: zgniot wyszedłby {liczba(max(0, faktyczny), 0)}%. "
-                            "Wybierz wargę.")
+        raise BladGeometrii(T("Rowek {0} × {1} mm jest za wąski na O-ring: zgniot wyszedłby {2}%. Wybierz wargę.").format(
+            liczba(m.szerokosc), liczba(m.wolne), liczba(max(0, faktyczny), 0)))
     return "o_ring", {"srednica_przekroju": sznur, "splaszczenie": 0.0}, [
-        f"Sznur {liczba(sznur)} mm, zgniot {liczba(faktyczny, 0)}%. Lity pierścień z TPU jest dużo twardszy niż gumowy. Jeśli części schodzą "
-        "się za ciężko, wybierz rodzaj miękki."]
+        T("Sznur {0} mm, zgniot {1}%. Lity pierścień z TPU jest dużo twardszy niż gumowy. Jeśli części schodzą się za ciężko, wybierz rodzaj miękki.").format(
+            liczba(sznur), liczba(faktyczny, 0))]
 
 
 def _kupny_o_ring(m, srednica):
@@ -176,14 +180,14 @@ def _kupny_o_ring(m, srednica):
     if not pasuje:
         return ""
     d = min(pasuje, key=lambda x: abs(1 - m.wolne / x - 0.18))
-    return f"Do tego rowka pasuje też kupny O-ring NBR lub EPDM około {round(srednica / 1.01)} × {liczba(d)} mm."
+    return T("Do tego rowka pasuje też kupny O-ring NBR lub EPDM około {0} × {1} mm.").format(round(srednica / 1.01), liczba(d))
 
 
 # --- Rowek w płaskiej powierzchni ------------------------------------------------
 
 def _czolowa(w, druk):
     if w.srednica_zewn_rowka - w.srednica_wewn_rowka < 1:
-        raise BladGeometrii("Zewnętrzna średnica rowka musi być co najmniej o 1 mm większa od wewnętrznej.")
+        raise BladGeometrii(T("Zewnętrzna średnica rowka musi być co najmniej o 1 mm większa od wewnętrznej."))
     m = _Miejsce(w.glebokosc_rowka_pokrywy, (w.srednica_zewn_rowka - w.srednica_wewn_rowka) / 2, w.szczelina_pokrywy)
     kod, wymiary, opis = {O_RING: _wymiary_o_ringu, PROFIL_D: _wymiary_d, KOMOROWY: _wymiary_komorowego}[w.rodzaj_czolowej](m, w, druk)
     return Dobor(kod, {"zabudowa": obl.OSIOWA, "ksztalt_drogi": "okrąg", "wymiar_nadrzedny": "średnica podziałowa",
@@ -198,9 +202,10 @@ def _obwodowa(w, druk):
     kod, wymiary, opis = {PROFIL_D: _wymiary_d, O_RING: _wymiary_o_ringu, KOMOROWY: _wymiary_komorowego}[w.rodzaj_czolowej](m, w, druk)
     promien = w.promien_rowka - m.szerokosc / 2
     if promien < m.szerokosc / 2 + 0.1:
-        raise BladGeometrii(f"Naroże rowka jest za ostre. Jego zewnętrzny promień musi mieć co najmniej {liczba(m.szerokosc + 0.1, 1)} mm.")
+        raise BladGeometrii(T("Naroże rowka jest za ostre. Jego zewnętrzny promień musi mieć co najmniej {0} mm.").format(
+            liczba(m.szerokosc + 0.1, 1)))
     if 2 * promien > min(dlugosc, szerokosc):
-        raise BladGeometrii("Promień naroża jest większy niż połowa boku rowka. Zmniejsz promień.")
+        raise BladGeometrii(T("Promień naroża jest większy niż połowa boku rowka. Zmniejsz promień."))
     return Dobor(kod, {"zabudowa": obl.OSIOWA, "ksztalt_drogi": PROSTOKAT, "dlugosc_konturu": dlugosc, "szerokosc_konturu": szerokosc,
                        "promien_konturu": round(promien, 2), "glebokosc_rowka": m.glebokosc, "szerokosc_rowka": m.szerokosc, "szczelina": m.szczelina,
                        "bez_rowka": False, **wymiary}, opis)
@@ -208,13 +213,13 @@ def _obwodowa(w, druk):
 
 def _podkladka(w, _druk):
     if w.srednica_podkladki - w.otwor_podkladki < 2:
-        raise BladGeometrii("Średnica zewnętrzna musi być większa od otworu co najmniej o 2 mm.")
+        raise BladGeometrii(T("Średnica zewnętrzna musi być większa od otworu co najmniej o 2 mm."))
     pas = (w.srednica_podkladki - w.otwor_podkladki) / 2
     linia = 1 if w.wypukla_linia == LINIA and pas >= 3 else 0
     return Dobor("plaska_okragla", {"ksztalt_obrysu": OKRAG, "dlugosc": w.srednica_podkladki, "szerokosc_pasa": round(pas, 3),
                                     "grubosc": w.grubosc_podkladki, "liczba_linii": linia}, [
-        f"Podkładka {liczba(w.otwor_podkladki)} × {liczba(w.srednica_podkladki)} × {liczba(w.grubosc_podkladki)} mm"
-        + (" z wypukłą linią, która skupia nacisk." if linia else ". Pas jest za wąski na wypukłą linię." if w.wypukla_linia == LINIA else ".")])
+        T("Podkładka {0} × {1} × {2} mm").format(liczba(w.otwor_podkladki), liczba(w.srednica_podkladki), liczba(w.grubosc_podkladki))
+        + (T(" z wypukłą linią, która skupia nacisk.") if linia else T(". Pas jest za wąski na wypukłą linię.") if w.wypukla_linia == LINIA else ".")])
 
 
 def _wymiary_d(m, w, _druk):
@@ -223,7 +228,7 @@ def _wymiary_d(m, w, _druk):
     srednia = scianka + math.pi / 4 * (wysokosc - scianka)  # pole profilu D podzielone przez szerokość
     szerokosc = min(0.8 * m.szerokosc * m.wolne / srednia, m.szerokosc - LUZ_BOCZNY)
     return "profil_d", {"szerokosc": round(szerokosc, 2), "wysokosc": round(wysokosc, 2), "wysokosc_scianki": round(scianka, 2)}, [
-        f"Profil D {liczba(szerokosc)} × {liczba(wysokosc)} mm, zgniot {liczba(_ZGNIOT[w.docisk], 0)}%, wypełnienie rowka do 80%."]
+        T("Profil D {0} × {1} mm, zgniot {2}%, wypełnienie rowka do 80%.").format(liczba(szerokosc), liczba(wysokosc), liczba(_ZGNIOT[w.docisk], 0))]
 
 
 def _wymiary_komorowego(m, w, druk):
@@ -231,13 +236,14 @@ def _wymiary_komorowego(m, w, druk):
     wymiary = {"wysokosc": round(wysokosc, 2), "grubosc_scianki": scianka, "grubosc_dna": scianka, "wysokosc_scianki": round(0.25 * wysokosc, 2)}
     najwezszy, szerokosc = 2 * scianka + 1, m.szerokosc - 2 * LUZ_BOCZNY
     if min(szerokosc, wysokosc) < najwezszy:
-        raise BladGeometrii(f"Rowek jest za mały na profil z komorą: potrzeba co najmniej {liczba(najwezszy)} mm w każdym kierunku. "
-                            "Wybierz profil D.")
+        raise BladGeometrii(T("Rowek jest za mały na profil z komorą: potrzeba co najmniej {0} mm w każdym kierunku. Wybierz profil D.").format(
+            liczba(najwezszy)))
     komorowy = rodzaj("komorowy")
     while szerokosc - 0.1 >= najwezszy and komorowy.buduj({**wymiary, "szerokosc": szerokosc}).pole() > 0.83 * m.szerokosc * m.wolne:
         szerokosc -= 0.1
     return "komorowy", {**wymiary, "szerokosc": round(szerokosc, 2)}, [
-        f"Pusty profil {liczba(szerokosc)} × {liczba(wysokosc)} mm ze ścianką {liczba(scianka)} mm: duże ugięcie przy małym docisku."]
+        T("Pusty profil {0} × {1} mm ze ścianką {2} mm: duże ugięcie przy małym docisku.").format(
+            liczba(szerokosc), liczba(wysokosc), liczba(scianka))]
 
 
 def _scianka_komory(druk):
@@ -259,26 +265,27 @@ def _krawedz(w, druk):
     if w.dodatek_nakladki != nakladki.BEZ:
         parametry["srednica_garbu"] = w.wielkosc_dodatku
     return Dobor("krawedziowy", parametry, [
-        f"Szczelina {liczba(w.grubosc_blachy + 0.1)} mm, ramiona {liczba(scianka)} mm, część uszczelniająca {liczba(miekka)} mm.",
-        "Taśmę drukujesz prosto i wyginasz na krawędzi. Dla zamkniętego obwodu zmień „Kształt uszczelki” na prostokąt albo kontur z modelu."])
+        T("Szczelina {0} mm, ramiona {1} mm, część uszczelniająca {2} mm.").format(liczba(w.grubosc_blachy + 0.1), liczba(scianka), liczba(miekka)),
+        T("Taśmę drukujesz prosto i wyginasz na krawędzi. Dla zamkniętego obwodu zmień „Kształt uszczelki” na prostokąt albo kontur z modelu.")])
 
 
 def _przewod(w, _druk):
     kolnierz = round(w.otwor_sciany * 1.4 + 1, 1)
     parametry = {"srednica_otworu": w.otwor_sciany, "grubosc_scianki": w.grubosc_sciany, "srednica_kolnierza": kolnierz}
     if w.rodzaj_przepustu == ZASLEPKA:
-        return Dobor("zaslepka", parametry, [f"Zaślepka otworu {liczba(w.otwor_sciany)} mm z kołnierzem {liczba(kolnierz)} mm."])
+        return Dobor("zaslepka", parametry, [T("Zaślepka otworu {0} mm z kołnierzem {1} mm.").format(liczba(w.otwor_sciany), liczba(kolnierz))])
     if w.rodzaj_przepustu == STOPNIOWANY:
         najwiekszy = round(min(w.srednica_kabla + 1, w.otwor_sciany - 2.4), 1)
         najmniejszy = round(max(1.5, w.srednica_kabla * 0.5), 1)
         if najwiekszy <= najmniejszy:
-            raise BladGeometrii("Otwór w ścianie jest za mały na stożek dla tego przewodu. Potrzeba co najmniej 2,4 mm więcej niż ma przewód.")
+            raise BladGeometrii(T("Otwór w ścianie jest za mały na stożek dla tego przewodu. Potrzeba co najmniej 2,4 mm więcej niż ma przewód."))
         return Dobor("przepust_stopniowany", {**parametry, "srednica_najwieksza": najwiekszy, "srednica_najmniejsza": najmniejszy}, [
-            f"Stożek na przewody od {liczba(najmniejszy)} do {liczba(najwiekszy)} mm. Utnij go nożem na stopniu trochę mniejszym od przewodu."])
+            T("Stożek na przewody od {0} do {1} mm. Utnij go nożem na stopniu trochę mniejszym od przewodu.").format(
+                liczba(najmniejszy), liczba(najwiekszy))])
     if w.srednica_kabla > w.otwor_sciany - 1.6:
-        raise BladGeometrii("Między przewodem i otworem musi zostać co najmniej 0,8 mm na stronę. Powiększ otwór.")
+        raise BladGeometrii(T("Między przewodem i otworem musi zostać co najmniej 0,8 mm na stronę. Powiększ otwór."))
     return Dobor("przepust", {**parametry, "srednica_przewodu": w.srednica_kabla}, [
-        f"Przepust obejmuje przewód z zaciskiem 10%. Kołnierz {liczba(kolnierz)} mm."])
+        T("Przepust obejmuje przewód z zaciskiem 10%. Kołnierz {0} mm.").format(liczba(kolnierz))])
 
 
 # --- Rurki, wałki i przyssawki ------------------------------------------------------------
@@ -287,8 +294,10 @@ WLASNA = "inna (wpisz niżej)"
 TYPOWE_RURKI = {"przewód hamulcowy 4,75 mm": 4.75, WLASNA: 0.0, "wężyk 4 mm": 4.0, "wężyk 6 mm": 6.0, "wężyk 8 mm": 8.0, "wężyk 10 mm": 10.0,
                 "rurka 15 mm": 15.0}
 KAPTUREK, KOREK = "kapturek na zewnątrz", "korek do środka"
+SZLIFOWANY, Z_PLYTY = "szlifowany papierem", "prosto z gładkiej płyty"
+NADDATEK = 0.2          # mm; jedna warstwa wystarcza, żeby zetrzeć fakturę płyty
 GLADKA, WYPUKLA, SKOKOWA = "gładka i płaska", "lekko wypukła lub nierówna", "różna wysokość"
-_NA_RURKE = (przyssawki.UCHWYT, przyssawki.PRZYLACZE)
+_NA_RURKE = (przyssawki.UCHWYT, przyssawki.PRZYLACZE, przyssawki.BOCZNE)
 _CZASZE = {GLADKA: przyssawki.PLASKA, WYPUKLA: przyssawki.DZWONOWA, SKOKOWA: przyssawki.MIESZKOWA}
 
 
@@ -302,35 +311,41 @@ def _koniec_rurki(w, _druk):
     if w.sposob_zamkniecia == KAPTUREK:
         dlugosc = round(max(10.0, 1.5 * d), 1)
         return Dobor("kapturek", {"srednica_rurki": d, "dlugosc": dlugosc}, [
-            f"Kapturek na rurkę {liczba(d)} mm, nasuwany na {liczba(dlugosc)} mm. Chroni przed brudem; nie trzyma ciśnienia."])
+            T("Kapturek na rurkę {0} mm, nasuwany na {1} mm. Chroni przed brudem; nie trzyma ciśnienia.").format(liczba(d), liczba(dlugosc))])
     wnetrze = d - 2 * w.scianka_rurki
     if wnetrze < 3:
-        raise BladGeometrii("Wnętrze rurki ma mniej niż 3 mm. Taki korek się nie wydrukuje; wybierz kapturek.")
+        raise BladGeometrii(T("Wnętrze rurki ma mniej niż 3 mm. Taki korek się nie wydrukuje; wybierz kapturek."))
     return Dobor("korek", {"srednica_wewnetrzna": wnetrze, "srednica_kolnierza": round(d + 2, 1), "dlugosc": round(max(10.0, 0.7 * wnetrze), 1),
                            "wcisk": round(min(0.5, 0.2 + 0.015 * wnetrze), 2)}, [
-        f"Korek do wnętrza {liczba(wnetrze)} mm z trzema miękkimi żebrami."])
+        T("Korek do wnętrza {0} mm z trzema miękkimi żebrami.").format(liczba(wnetrze))])
 
 
 def _osloniety_walek(w, _druk):
     b = round(min(max(2.4, 0.14 * w.srednica_walka + 1.4), 8), 1)
     return Dobor("v_ring", {"srednica_walka": w.srednica_walka, "szerokosc_korpusu": b, "wysokosc_korpusu": round(1.2 * b, 1),
                             "wysieg_wargi": round(b, 1)}, [
-        f"Pierścień naciągasz na wałek {liczba(w.srednica_walka)} mm, a warga opiera się o ściankę obok łożyska.",
-        "Na czas druku stoi na korpusie; warga rośnie pod 45° i nie potrzebuje podpór."])
+        T("Pierścień naciągasz na wałek {0} mm, a warga opiera się o ściankę obok łożyska.").format(liczba(w.srednica_walka)),
+        T("Na czas druku stoi na korpusie; warga rośnie pod 45° i nie potrzebuje podpór.")])
 
 
 def _przyssawka(w, _druk):
     parametry = {**przyssawki.proporcje(w.srednica_przyssawki), "srednica_przyssawki": w.srednica_przyssawki,
-                 "ksztalt_czaszy": _CZASZE[w.powierzchnia], "zakonczenie": w.zakonczenie}
+                 "ksztalt_czaszy": _CZASZE[w.powierzchnia], "zakonczenie": w.zakonczenie,
+                 "naddatek_szlifowania": NADDATEK if w.wykonczenie_spodu == SZLIFOWANY else 0.0}
     if w.zakonczenie in _NA_RURKE:
         parametry["srednica_rurki"] = srednica_rurki(w)
-    if w.zakonczenie == przyssawki.DZWIGNIA:
+    if w.zakonczenie == przyssawki.BOCZNE:
+        parametry["dlugosc_uchwytu"] = przyssawki.dlugosc_gniazda(w.srednica_przyssawki, parametry["srednica_rurki"])
+    if w.zakonczenie in przyssawki.TYLKO_PLASKA:
         parametry["ksztalt_czaszy"] = przyssawki.PLASKA
     d = wartosci(przyssawki.PARAMETRY, parametry)
-    opis = [f"Czasza {d.ksztalt_czaszy}, brzeg {liczba(d.grubosc_brzegu)} mm. Przy podciśnieniu {liczba(d.podcisnienie, 0)} kPa teoretycznie "
-            f"{liczba(przyssawki.sila_teoretyczna(d), 0)} N; na próbę wieszaj najwyżej połowę."]
-    if w.zakonczenie == przyssawki.DZWIGNIA and w.powierzchnia != GLADKA:
-        opis.append("Dźwignia działa tylko z płaską tarczą, więc powierzchnia też musi być płaska.")
+    opis = [T("Czasza {0}, brzeg {1} mm. Przy podciśnieniu {2} kPa teoretycznie {3} N; na próbę wieszaj najwyżej połowę.").format(
+        T(d.ksztalt_czaszy), liczba(d.grubosc_brzegu), liczba(d.podcisnienie, 0), liczba(przyssawki.sila_teoretyczna(d), 0))]
+    if w.zakonczenie == przyssawki.BOCZNE:
+        opis.append(T("Cała przyssawka ma {0} mm wysokości. Rurka wchodzi z boku na {1} mm.").format(
+            liczba(przyssawki.gniazdo_boczne(d).szczyt, 1), liczba(d.dlugosc_uchwytu, 1)))
+    if w.zakonczenie in przyssawki.TYLKO_PLASKA and w.powierzchnia != GLADKA:
+        opis.append(T("To zakończenie działa tylko z płaską tarczą, więc powierzchnia też musi być płaska."))
     return Dobor("przyssawka", parametry, opis)
 
 
@@ -397,12 +412,14 @@ PRZYPADKI = {p.kod: p for p in (
         Parametr("scianka_rurki", "Grubość ścianki rurki", 1.0, "Potrzebna tylko do korka.", 0.2, 20)), _koniec_rurki),
     Przypadek("walek_obrotowy", "Obracający się wałek przy ściance", "Osłona łożyska koła albo silnika przed błotem i trawą.", (
         Parametr("srednica_walka", "Średnica wałka", 12.0, "Zmierz tam, gdzie usiądzie pierścień.", 3, 200),), _osloniety_walek),
-    Przypadek("przyssawka", "Przyssawka", "Ucho, dźwignia, uchwyt na wężyk lub rurkę, przyłącze podciśnienia albo grzybek.", (
-        wybor("zakonczenie", "Zakończenie", przyssawki.ZAKONCZENIA, "Uchwyt trzyma wężyk na szybie. Przyłącze wysysa przez niego powietrze. "
-              "Grzybek wciskasz w otwór własnej części."),
+    Przypadek("przyssawka", "Przyssawka", "Ucho, dźwignia, uchwyt na wężyk lub rurkę, przyłącze podciśnienia z góry lub z boku albo grzybek.", (
+        wybor("zakonczenie", "Zakończenie", przyssawki.ZAKONCZENIA, "Uchwyt trzyma wężyk na szybie. Przyłącze wysysa przez niego powietrze, "
+              "a niska przyssawka z rurką z boku mieści się w ciasnym chwytaku. Grzybek wciskasz w otwór własnej części."),
         Parametr("srednica_przyssawki", "Średnica przyssawki", 50.0, "Dwa razy większa średnica daje cztery razy większą siłę.", 20, 200),
         wybor("powierzchnia", "Powierzchnia", tuple(_CZASZE), "Od niej zależy kształt czaszy. Na tynku, drewnie i chropowatym plastiku żadna nie "
-              "będzie trzymać."), _TYPOWA, _RURKA), _przyssawka),
+              "będzie trzymać."),
+        wybor("wykonczenie_spodu", "Spód po druku", (SZLIFOWANY, Z_PLYTY), "Szlifowany dostaje pod spodem 0,2 mm zapasu do starcia. Z gładkiej "
+              "płyty działa od razu."), _TYPOWA, _RURKA), _przyssawka),
 )}
 
 

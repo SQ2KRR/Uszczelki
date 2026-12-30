@@ -10,6 +10,7 @@ import FreeCAD as App
 import Part
 
 from .bryly import pierscien, przesunieta, sprawdzona, wzdluz_sciezki
+from .jezyk import T
 from .kontur import BladGeometrii, Przekroj, Przeksztalcenie, przesuniecie, zaokraglona_lamana
 from .kontury import odsun, pas
 from .obliczenia import OSIOWA, W_OTWORZE, W_WALKU, dlugosc_fazy
@@ -38,7 +39,7 @@ def przekroj_rowka(ksztalt, szerokosc, glebokosc, promien=0.0, faza=0.0, kat=24.
     """Przekrój narzędzia: dno na v = 0, powierzchnia na v = głębokość."""
     b, t, f = szerokosc / 2, glebokosc, min(faza, glebokosc * 0.4)
     if t <= 0.05:
-        raise BladGeometrii("Rowek nie ma głębokości. Zmniejsz zgniot, szczelinę albo wybierz wyższy przekrój.")
+        raise BladGeometrii(T("Rowek nie ma głębokości. Zmniejsz zgniot, szczelinę albo wybierz wyższy przekrój."))
     if ksztalt in (JASKOLCZY, POLJASKOLCZY):
         return _przekroj_ogona(ksztalt, b, t, promien, kat, wlot)
     r = min(b, t) * 0.98 if ksztalt == ZAOKRAGLONY else promien
@@ -62,7 +63,7 @@ def narzedzie(projekt, w, sciezka=None):
     if projekt.bezstykowy:
         return negatyw_labiryntu(projekt, sciezka)
     if z.rodzaj not in (OSIOWA, W_WALKU, W_OTWORZE):
-        raise BladGeometrii("Uszczelka bez zabudowy nie ma rowka. Wybierz zabudowę czołową, na wałku albo w otworze.")
+        raise BladGeometrii(T("Uszczelka bez zabudowy nie ma rowka. Wybierz zabudowę czołową, na wałku albo w otworze."))
     glebokosc = z.glebokosc + w.luz_glebokosci
     # Wlot ogona o 8% węższy od uszczelki: trzyma ją, a miękki przekrój jeszcze przejdzie.
     wlot = projekt.przekroj.szerokosc() * 0.92

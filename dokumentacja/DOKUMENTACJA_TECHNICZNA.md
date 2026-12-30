@@ -6,6 +6,7 @@
 uszczelki_api.py        interfejs dla innych dodatków
 uszczelki/
   parametry.py          jedna definicja parametru: właściwość, pole, podpowiedź, zakres
+  jezyk.py jezyki/      tłumaczenia interfejsu: en.json, ru.json
   kontur.py             geometria 2D: odcinki, łuki, pole, momenty, samoprzecięcie, grubość
   przekroje.py          26 przekrojów
   elementy_przekroju.py części wspólne: gabaryt, wielokąt, warga, komora
@@ -74,6 +75,12 @@ Panel ma ten sam układ i zachowanie co Generator Pudełek i Modelarstwo. Nowy e
 8. **Stan** poznaje się po znaku, a nie tylko po kolorze: ● gotowe, ▲ ostrzeżenie, ■ błąd, ○ informacja.
 
 Punkty 1–7 sprawdza `testy/test_panel.py`.
+
+## Języki
+
+`jezyk.T` zamienia polskie zdanie na zdanie w języku sesji, a bez tłumaczenia oddaje oryginał. Tłumaczenia są w `uszczelki/jezyki/en.json` i `ru.json`. Język ustala się raz na uruchomienie FreeCAD.
+
+Do dokumentu trafiają polskie nazwy opcji i właściwości, więc projekt otwiera się tak samo w każdym języku. Etykiety obiektów w drzewie, pola `Wyniki` i `Uwagi` oraz karta techniczna są w języku sesji, która je zapisała. Znak dziesiętny zmienia `uwagi.liczba`.
 
 ## Przyssawki i dźwignia
 

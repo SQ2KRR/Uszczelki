@@ -9,6 +9,7 @@ za punkt startowy i mają swoje próbki w generatorze próbek.
 import math
 from dataclasses import dataclass
 
+from .jezyk import T
 from .kontur import BladGeometrii, najmniejsza_grubosc, przesuniecie, samoprzeciecie, skalowanie
 from .materialy import czy_za_twardy, dysza_dozwolona
 from .uwagi import blad, informacja, liczba, ostrzezenie
@@ -19,6 +20,7 @@ DYSZE = {0.2: (0.22, 0.10, 0.08, 0.12), 0.4: (0.42, 0.20, 0.08, 0.28), 0.6: (0.6
 
 SZCZELNA, GABCZASTA, KOMOROWA, WZMOCNIONA, HYBRYDOWA = ("szczelna", "miękka z wypełnieniem", "komorowa", "wzmocniona",
                                                         "hybrydowa")
+ODWROCONY = "Do druku przekrój jest odwrócony: strona robocza leży na stole."
 DLUGI_MOSTEK = 3.0  # mm, wytyczna dodatku dla elastycznych filamentów
 STRUKTURY = (SZCZELNA, GABCZASTA, KOMOROWA, WZMOCNIONA, HYBRYDOWA)
 OPISY_STRUKTUR = {
@@ -182,11 +184,11 @@ def sprawdz_geometrie(przekroj):
     """Błędy, z którymi nie wolno budować bryły."""
     punkt = samoprzeciecie(przekroj)
     if punkt:
-        raise BladGeometrii(f"Kontur przecina sam siebie w pobliżu ({liczba(punkt[0])}; {liczba(punkt[1])}) mm. "
-                            "Zmniejsz pochylenie, promienie albo liczbę elementów.")
+        raise BladGeometrii(T("Kontur przecina sam siebie w pobliżu ({0}; {1}) mm. Zmniejsz pochylenie, promienie albo liczbę elementów.").format(
+            liczba(punkt[0]), liczba(punkt[1])))
     grubosc = najmniejsza_grubosc(przekroj)
     if grubosc and grubosc.wartosc < 0.05:
-        raise BladGeometrii("Ścianka ma praktycznie zerową grubość.")
+        raise BladGeometrii(T("Ścianka ma praktycznie zerową grubość."))
     return grubosc
 
 
@@ -199,7 +201,7 @@ def kontrola_druku(przekroj, druk, material=None, warga=None, warga_osiowa=False
     uwagi = (_kontrola_wargi_osiowej(warga, druk) if warga_osiowa else _kontrola_grubosci(p, druk)) + _kontrola_wargi(warga, druk, material) + _kontrola_nawisow(p, druk)
     uwagi += _kontrola_styku(p, druk) + _kontrola_materialu(material, druk) + _kontrola_struktury(p, druk)
     if odwroc_do_druku(przekroj):
-        uwagi.append(informacja("Do druku przekrój jest odwrócony: strona robocza leży na stole."))
+        uwagi.append(informacja(T(ODWROCONY)))
     return uwagi
 
 
@@ -209,13 +211,13 @@ def _kontrola_grubosci(p, druk):
         return []
     pozioma, grubosc = g.przewaznie_pozioma(), g.w_druku()
     minimum, zalecana = minimalna_grubosc(druk, pozioma), minimalna_grubosc(druk, pozioma, True)
-    miara = f"ścieżki {liczba(druk.sciezka)} mm" if pozioma else f"warstwy {liczba(druk.warstwa)} mm"
+    miara = T("ścieżki {0} mm").format(liczba(druk.sciezka)) if pozioma else T("warstwy {0} mm").format(liczba(druk.warstwa))
     if grubosc < minimum - 0.005:
-        return [blad(f"Najcieńsze miejsce ma {liczba(grubosc)} mm, mniej niż {liczba(minimum)} mm wynikające ze {miara}. "
-                     "Program tnący je pominie. Pogrub je albo wybierz mniejszą dyszę.")]
+        return [blad(T("Najcieńsze miejsce ma {0} mm, mniej niż {1} mm wynikające ze {2}. Program tnący je pominie. Pogrub je albo wybierz "
+                       "mniejszą dyszę.").format(liczba(grubosc), liczba(minimum), miara))]
     if grubosc < zalecana - 0.02:
-        return [ostrzezenie(f"Najcieńsze miejsce ma {liczba(grubosc)} mm. Przy tej dyszy lepiej co najmniej "
-                            f"{liczba(zalecana)} mm: pojedyncza ścieżka lub warstwa łatwo przecieka i pęka.")]
+        return [ostrzezenie(T("Najcieńsze miejsce ma {0} mm. Przy tej dyszy lepiej co najmniej {1} mm: pojedyncza ścieżka lub warstwa łatwo "
+                              "przecieka i pęka.").format(liczba(grubosc), liczba(zalecana)))]
     return []
 
 
@@ -225,12 +227,12 @@ def _kontrola_wargi_osiowej(warga, druk):
     grubosc, _, podstawa = warga
     najcienszy, minimum = min(grubosc, podstawa), minimalna_grubosc(druk, True)
     if najcienszy < minimum - 0.005:
-        return [blad(f"Warga albo podstawa ma {liczba(najcienszy)} mm, a ścieżka dyszy {liczba(druk.dysza)} mm ma {liczba(minimum)} mm. "
-                     "Program tnący ją pominie. Pogrub ją albo wybierz mniejszą dyszę.")]
+        return [blad(T("Warga albo podstawa ma {0} mm, a ścieżka dyszy {1} mm ma {2} mm. Program tnący ją pominie. Pogrub ją albo wybierz mniejszą "
+                       "dyszę.").format(liczba(najcienszy), liczba(druk.dysza), liczba(minimum)))]
     if grubosc >= minimalna_grubosc(druk, True, True) - 0.02:
         return []
-    return [informacja(f"Warga ma {liczba(grubosc)} mm, czyli jedną ścieżkę dookoła, i dlatego jest miękka. Drukuj z suchego filamentu "
-                       "i obejrzyj ją pod światło: nie może mieć dziur.")]
+    return [informacja(T("Warga ma {0} mm, czyli jedną ścieżkę dookoła, i dlatego jest miękka. Drukuj z suchego filamentu i obejrzyj ją pod "
+                         "światło: nie może mieć dziur.").format(liczba(grubosc)))]
 
 
 def _kontrola_wargi(warga, druk, material):
@@ -239,8 +241,8 @@ def _kontrola_wargi(warga, druk, material):
     smuklosc, granica = warga[1] / warga[0], smuklosc_graniczna(material)
     if smuklosc <= granica:
         return []
-    return [ostrzezenie(f"Warga jest {liczba(smuklosc, 1)} raza dłuższa niż grubsza (wytyczna dodatku: do {liczba(granica)} "
-                        "dla tego materiału). Może się giąć pod dyszą – pogrub ją, skróć albo drukuj wolniej.")]
+    return [ostrzezenie(T("Warga jest {0} raza dłuższa niż grubsza (wytyczna dodatku: do {1} dla tego materiału). Może się giąć pod dyszą – pogrub "
+                          "ją, skróć albo drukuj wolniej.").format(liczba(smuklosc, 1), liczba(granica)))]
 
 
 def _kontrola_nawisow(p, druk):
@@ -252,27 +254,27 @@ def _uwagi_o_mostkach(mostki):
     if not mostki:
         return []
     najdluzszy = max(n.rozpietosc for n in mostki)
-    opis = f"Strop bez podparcia w środku ma {liczba(najdluzszy, 1)} mm szerokości"
+    opis = T("Strop bez podparcia w środku ma {0} mm szerokości").format(liczba(najdluzszy, 1))
     if najdluzszy <= DLUGI_MOSTEK:
-        return [informacja(f"{opis} – krótki mostek, drukuje się bez podpory.")]
-    return [ostrzezenie(f"{opis}. Elastyczny filament na takim mostku opada; kształt „kropla” albo dach dwuspadowy "
-                        "zamyka się bez mostkowania.")]
+        return [informacja(T("{0} – krótki mostek, drukuje się bez podpory.").format(opis))]
+    return [ostrzezenie(T("{0}. Elastyczny filament na takim mostku opada; kształt „kropla” albo dach dwuspadowy zamyka się bez "
+                          "mostkowania.").format(opis))]
 
 
 def _uwagi_o_nawisach(nawisy_wolne):
     if not nawisy_wolne:
         return []
     n = max(nawisy_wolne, key=lambda x: x.rozpietosc)
-    return [ostrzezenie(f"Nawis {liczba(n.rozpietosc, 1)} mm o nachyleniu {liczba(n.kat, 0)}° od pionu, na wysokości "
-                        f"{liczba(n.wysokosc, 1)} mm. Potrzebna podpora, spłaszczenie spodu albo inny przekrój.")]
+    return [ostrzezenie(T("Nawis {0} mm o nachyleniu {1}° od pionu, na wysokości {2} mm. Potrzebna podpora, spłaszczenie spodu albo inny przekrój.").format(
+        liczba(n.rozpietosc, 1), liczba(n.kat, 0), liczba(n.wysokosc, 1)))]
 
 
 def _kontrola_styku(p, druk):
     styk = szerokosc_styku(p, druk.warstwa)
     if styk >= 3 * druk.sciezka:
         return []
-    return [ostrzezenie(f"Pierwsza warstwa ma tylko {liczba(styk)} mm szerokości. Użyj obrzeża albo spłaszczenia spodu, "
-                        "żeby pierścień nie odkleił się od stołu.")]
+    return [ostrzezenie(T("Pierwsza warstwa ma tylko {0} mm szerokości. Użyj obrzeża albo spłaszczenia spodu, żeby pierścień nie odkleił się od "
+                          "stołu.").format(liczba(styk)))]
 
 
 def _kontrola_materialu(material, druk):
@@ -280,11 +282,11 @@ def _kontrola_materialu(material, druk):
         return []
     uwagi = []
     if czy_za_twardy(material):
-        uwagi.append(ostrzezenie(f"„{material['nazwa']}” ma twardość w skali D i prawie się nie ściska. Nadaje się na "
-                                 "ograniczniki i osłony, nie na uszczelkę."))
+        uwagi.append(ostrzezenie(T("„{0}” ma twardość w skali D i prawie się nie ściska. Nadaje się na ograniczniki i osłony, nie na uszczelkę.").format(
+            material['nazwa'])))
     if not dysza_dozwolona(material, druk.dysza):
-        uwagi.append(blad(f"Producent nie dopuszcza dyszy {liczba(druk.dysza)} mm dla „{material['nazwa']}” "
-                          f"(dozwolone: {material['dysze'].replace(';', ', ').replace('.', ',')} mm)."))
+        uwagi.append(blad(T("Producent nie dopuszcza dyszy {0} mm dla „{1}” (dozwolone: {2} mm).").format(
+            liczba(druk.dysza), material['nazwa'], material['dysze'].replace(';', ', ').replace('.', ','))))
     return uwagi
 
 
@@ -293,8 +295,8 @@ def _kontrola_struktury(p, druk):
         return []
     wnetrze = min(p.szerokosc(), p.wysokosc()) - 2 * druk.obrysy * druk.sciezka
     if wnetrze < 3 * druk.sciezka:
-        return [ostrzezenie("Między obrysami prawie nie ma miejsca na wypełnienie, więc wydruk i tak będzie pełny. "
-                            "Zmniejsz liczbę obrysów, dyszę albo użyj profilu komorowego.")]
+        return [ostrzezenie(T("Między obrysami prawie nie ma miejsca na wypełnienie, więc wydruk i tak będzie pełny. Zmniejsz liczbę obrysów, "
+                              "dyszę albo użyj profilu komorowego."))]
     return []
 
 
