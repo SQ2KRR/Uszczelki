@@ -1,22 +1,35 @@
+<!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Uszczelki.json. -->
+<p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Uszczelki"></p>
+
 # Uszczelki 2.0
 
-**Nowość 2.0:** wpisujesz wymiary z suwmiarki, a program dobiera uszczelkę. Doszła miękka warga pod nasuwaną czapkę lub osłonę anteny, nowe nakładki na krawędź blachy, przepust do przycięcia i zaślepka.
+**Polski** · [English](README.en.md) · [Русский](README.ru.md)
 
-Dodatek do FreeCAD 1.1 i nowszych. Projektuje uszczelki z TPU i TPE do druku FDM: 26 przekrojów, uszczelki płaskie, przepusty, zaślepki, membrany i mieszki, razem z rowkami, obliczeniami, próbkami i ustawieniami druku. Działa bez internetu.
+**Uszczelki z TPU i TPE do druku 3D, dobrane do Twoich pomiarów.**
 
-**Uszczelka z drukarki nie zastępuje fabrycznej.** Nie nadaje się do gazu, LPG, hydrauliki wysokociśnieniowej, hamulców, urządzeń medycznych ani innych zastosowań, w których przeciek zagraża ludziom.
+Wpisujesz wymiary z suwmiarki, a dodatek dobiera uszczelkę, rowek i ustawienia druku. Działa bez internetu.
 
-**[Pobierz paczkę instalacyjną z GitHub Releases](https://github.com/SQ2KRR/Uszczelki/releases)**
+| Wersja | Stan | Wymagania | Licencja |
+|:---:|:---:|:---:|:---:|
+| 2.0 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-## Uszczelki wargowe — próbne wydruki
+### [⬇ Pobierz wersję 2.0](https://github.com/SQ2KRR/Uszczelki/releases)
 
-29.12.2026 — próbne wydruki z dodatku Uszczelki: pierścienie o różnych średnicach oraz komplet czterech uszczelek do przygotowywanej stacji bazowej RTK TRAWIATOR. Na zbliżeniach widać wargę, warstwy i miejscowe nitkowanie.
+<table>
+<tr>
+<td width="33%" align="center"><img src="dokumentacja/obrazy/wydruki/dwa-pierscienie-prezentacja.webp" alt="Próbne wydruki pierścieni wargowych"><br><sub>Próbne wydruki pierścieni wargowych</sub></td>
+<td width="33%" align="center"><img src="dokumentacja/obrazy/panel.png" alt="Panel doboru uszczelki"><br><sub>Panel doboru uszczelki</sub></td>
+<td width="33%" align="center"><img src="dokumentacja/obrazy/wycinek.png" alt="Uszczelka w rowku, model CAD"><br><sub>Uszczelka w rowku, model CAD</sub></td>
+</tr>
+</table>
 
-![Uszczelka wargowa — zbliżenie profilu](dokumentacja/obrazy/wydruki/uszczelka-wargowa-01-prezentacja.webp)
+## Możliwości
 
-Próba szczelności pozostaje do wykonania.
-
-[Galeria wydruków](dokumentacja/obrazy/wydruki/README.md) · [Stacja BS — dokumentacja montażu](https://github.com/SQ2KRR/GeneratorPudelek/tree/main/grafiki/prototyp/bs)
+- 26 przekrojów: O-ringi, profile wargowe, komorowe, krawędziowe i inne
+- Uszczelki płaskie, przepusty, zaślepki, membrany i mieszki
+- Rowki, próbki i obliczenia zgniotu, wypełnienia oraz rozciągnięcia
+- Dopasowanie do ściany, krawędzi, szkicu, wałka lub otworu
+- Eksport 3MF, STL i STEP oraz profile dla Bambu Studio, OrcaSlicera i PrusaSlicera
 
 ## Instalacja
 
@@ -24,20 +37,24 @@ Próba szczelności pozostaje do wykonania.
 2. Usuń stary folder `Mod/Uszczelki`, jeśli istnieje, i rozpakuj paczkę do `Mod`.
 3. Uruchom FreeCAD ponownie i wybierz środowisko **Uszczelki**.
 
-[Instrukcja PDF do pobrania](https://github.com/SQ2KRR/Uszczelki/releases/latest).
+## Zanim użyjesz
 
-## Gdzie co jest
+- **Uszczelka z drukarki nie zastępuje fabrycznej.** Nie nadaje się do gazu, LPG, hydrauliki wysokociśnieniowej, hamulców, urządzeń medycznych ani innych zastosowań, w których przeciek zagraża ludziom.
+- Pierwsze pierścienie wydrukowano. Próby szczelności jeszcze nie było.
 
-| Plik lub folder | Zawartość |
-|---|---|
-| `dokumentacja/INSTRUKCJA.md` | instrukcja; w programie pod przyciskiem **?** |
-| `dokumentacja/BIBLIOTEKA_PRZEKROJOW.md` | rysunki i parametry przekrojów |
-| `dokumentacja/DOKUMENTACJA_TECHNICZNA.md` | budowa, model wywijania, wyniki krojenia, testy |
-| `dokumentacja/API.md` | użycie z innych dodatków |
-| `dokumentacja/ZRODLA.md`, `WZORY.md` | źródła i wzory |
-| `przyklady/` | 12 projektów FreeCAD i 6 plików 3MF dla Bambu Lab X2D |
-| `profile_druku/` | gotowe profile dla Bambu Studio, OrcaSlicera i PrusaSlicera |
-| `STAN_PROJEKTU.md` | co działa, co sprawdzono, czego nie |
-| `AGENTS.md` | zasady dla osób i programów rozwijających kod |
+## Dokumentacja
 
-Licencja: [MIT](LICENSE).
+- [Instrukcja](dokumentacja/INSTRUKCJA.md)
+- [Biblioteka przekrojów](dokumentacja/BIBLIOTEKA_PRZEKROJOW.md)
+- [Co sprawdzono](STAN_PROJEKTU.md)
+- [Historia zmian](CHANGELOG.md)
+- [Szczegółowy opis](dokumentacja/OPIS_SZCZEGOLOWY.md)
+- [Zgłoś błąd](https://github.com/SQ2KRR/Uszczelki/issues)
+
+## Licencja
+
+Kod i dokumentacja projektu: [MIT](LICENSE). Biblioteki i materiały innych autorów zachowują własne licencje.
+
+---
+
+<p align="center"><a href="https://github.com/SQ2KRR">Wszystkie projekty</a> · <a href="https://github.com/SQ2KRR/SQ2KRR/blob/main/KONSTYTUCJA.md">Zasady projektów</a></p>
