@@ -1,5 +1,10 @@
 # Historia zmian
 
+## Dokumentacja – 30.12.2026
+
+- Nowy opis druku z TPU i rozwiązywania problemów: `dokumentacja/DRUK_TPU.md`.
+- Nowy profil do prób dla zwykłego TPU 95A: `profile_druku/TPU_95A_zwykle_dysza_0.4-1.0`. Kod dodatku bez zmian.
+
 ## 2.0 – 2026-12-29
 
 Pełny numer w górę, bo dochodzi nowy sposób pracy: od pomiarów do uszczelki.

@@ -13,7 +13,7 @@ Enter your caliper readings and the add-on selects the seal, groove and print se
 |:---:|:---:|:---:|:---:|
 | 2.0 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Download version 2.0](https://github.com/SQ2KRR/Uszczelki/releases)
+### [⬇ Download version 2.0](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-2.0.zip)
 
 <table>
 <tr>
@@ -37,14 +37,22 @@ Enter your caliper readings and the add-on selects the seal, groove and print se
 2. Remove the old `Mod/Uszczelki` folder if there is one, then extract the package into `Mod`.
 3. Restart FreeCAD and select the **Uszczelki** workbench.
 
+## First steps
+
+1. Open a new document. In **Dobór z pomiarów** (select from measurements), choose what you are sealing and enter your caliper readings.
+2. Press **Dobierz uszczelkę** (select seal) and read the notes at the bottom of the panel.
+3. Press **Utwórz uszczelkę** (create seal), then save a print file in the **Eksport** section.
+4. Dry the TPU and print one small ring first. See [printing with TPU (Polish)](dokumentacja/DRUK_TPU.md) for settings.
+
 ## Before you use it
 
 - **A printed seal does not replace a factory-made one.** Do not use it for gas, LPG, high-pressure hydraulics, brakes, medical devices or anything else where a leak could endanger people.
-- The first rings have been printed. Leak tightness has not been tested yet.
+- The first rings were printed in ordinary TPU 95A. They show stringing and blobs at the seam, and leak tightness has not been tested yet.
 
 ## Documentation
 
 - [User guide (Polish)](dokumentacja/INSTRUKCJA.md)
+- [Printing with TPU (Polish)](dokumentacja/DRUK_TPU.md)
 - [Section library (Polish)](dokumentacja/BIBLIOTEKA_PRZEKROJOW.md)
 - [Test status (Polish)](STAN_PROJEKTU.md)
 - [Changelog (Polish)](CHANGELOG.md)

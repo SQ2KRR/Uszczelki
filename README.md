@@ -13,7 +13,7 @@ Wpisujesz wymiary z suwmiarki, a dodatek dobiera uszczelkę, rowek i ustawienia 
 |:---:|:---:|:---:|:---:|
 | 2.0 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Pobierz wersję 2.0](https://github.com/SQ2KRR/Uszczelki/releases)
+### [⬇ Pobierz wersję 2.0](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-2.0.zip)
 
 <table>
 <tr>
@@ -37,14 +37,22 @@ Wpisujesz wymiary z suwmiarki, a dodatek dobiera uszczelkę, rowek i ustawienia 
 2. Usuń stary folder `Mod/Uszczelki`, jeśli istnieje, i rozpakuj paczkę do `Mod`.
 3. Uruchom FreeCAD ponownie i wybierz środowisko **Uszczelki**.
 
+## Pierwsze kroki
+
+1. Otwórz nowy dokument. W sekcji **Dobór z pomiarów** wybierz, co uszczelniasz, i wpisz wymiary z suwmiarki.
+2. Naciśnij **Dobierz uszczelkę** i przeczytaj uwagi na dole panelu.
+3. Naciśnij **Utwórz uszczelkę**, a w sekcji **Eksport** zapisz plik do druku.
+4. Wysusz TPU i wydrukuj najpierw jeden mały pierścień. Ustawienia opisuje [druk z TPU](dokumentacja/DRUK_TPU.md).
+
 ## Zanim użyjesz
 
 - **Uszczelka z drukarki nie zastępuje fabrycznej.** Nie nadaje się do gazu, LPG, hydrauliki wysokociśnieniowej, hamulców, urządzeń medycznych ani innych zastosowań, w których przeciek zagraża ludziom.
-- Pierwsze pierścienie wydrukowano. Próby szczelności jeszcze nie było.
+- Pierwsze pierścienie wydrukowano ze zwykłego TPU 95A. Mają nitki i zgrubienia przy szwie, a szczelności jeszcze nie sprawdzono.
 
 ## Dokumentacja
 
 - [Instrukcja](dokumentacja/INSTRUKCJA.md)
+- [Druk z TPU i rozwiązywanie problemów](dokumentacja/DRUK_TPU.md)
 - [Biblioteka przekrojów](dokumentacja/BIBLIOTEKA_PRZEKROJOW.md)
 - [Co sprawdzono](STAN_PROJEKTU.md)
 - [Historia zmian](CHANGELOG.md)

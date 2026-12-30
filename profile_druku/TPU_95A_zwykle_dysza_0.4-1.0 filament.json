@@ -1,0 +1,22 @@
+{
+  "type": "filament",
+  "name": "TPU_95A_zwykle_dysza_0.4-1.0 filament",
+  "from": "User",
+  "inherits": "Bambu TPU 95A HF @BBL X2D 0.4 nozzle",
+  "filament_settings_id": [
+    "TPU_95A_zwykle_dysza_0.4-1.0 filament"
+  ],
+  "version": "2.9.2.62",
+  "nozzle_temperature": [
+    "220"
+  ],
+  "nozzle_temperature_initial_layer": [
+    "225"
+  ],
+  "filament_max_volumetric_speed": [
+    "2.5"
+  ],
+  "filament_density": [
+    "1.22"
+  ]
+}
