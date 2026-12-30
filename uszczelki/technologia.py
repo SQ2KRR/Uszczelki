@@ -305,11 +305,11 @@ def predkosc_zewnetrzna(material):
     return int(min((material or {}).get("predkosc") or 40, 40))
 
 
-def ustawienia_procesu(druk, przekroj, material=None, tasma=False):
+def ustawienia_procesu(druk, przekroj, material=None, obrzeze=False):
     """Ustawienia w nazwach Bambu Studio i OrcaSlicer (jednostki: mm, mm/s, %).
 
-    `tasma`: prosty odcinek potrafi się przewrócić pod dyszą, bo nie trzyma
-    go kształt pierścienia, więc zawsze dostaje obrzeże.
+    `obrzeze`: wysoki i wąski wydruk potrafi się przewrócić pod dyszą, choć
+    jego przekrój stoi na dość szerokiej podstawie.
     """
     pelna = druk.struktura in (SZCZELNA, KOMOROWA, WZMOCNIONA)
     warstwa = _warstwa_struktury(druk)
@@ -318,7 +318,7 @@ def ustawienia_procesu(druk, przekroj, material=None, tasma=False):
         ustawienia.update(_pelne_wnetrze(druk, przekroj))
     else:
         ustawienia.update(_rzadkie_wnetrze(druk, warstwa))
-    if tasma or szerokosc_styku(przekroj_do_druku(przekroj), warstwa) < 3 * druk.sciezka:
+    if obrzeze or szerokosc_styku(przekroj_do_druku(przekroj), warstwa) < 3 * druk.sciezka:
         ustawienia.update(brim_type="outer_and_inner", brim_width="3")
     return ustawienia
 
@@ -418,6 +418,9 @@ _PRUSA = {
 
 def ustawienia_prusa(ustawienia):
     wynik = {_PRUSA[k]: v for k, v in ustawienia.items() if k in _PRUSA}
+    if "layer_height" in wynik:
+        # Bez tego PrusaSlicer daje pierwszej warstwie 0,35 mm i niski pierścień wychodzi za wysoki.
+        wynik["first_layer_height"] = liczba_ustawienia(max(0.2, float(wynik["layer_height"])))
     if ustawienia.get("brim_type") == "outer_and_inner":
         wynik["brim_type"] = "outer_and_inner"
     if wynik.get("fill_density") == "100%":

@@ -1,6 +1,6 @@
-# Uszczelki 2.1 – instrukcja
+# Uszczelki 3.0 – instrukcja
 
-Dodatek do FreeCAD 1.1 i nowszych. Projektuje uszczelki drukowane z TPU i TPE, rowki dla nich oraz próbki technologiczne. Działa bez internetu.
+Dodatek do FreeCAD 1.1 i nowszych. Projektuje uszczelki i przyssawki drukowane z TPU i TPE, rowki dla nich oraz próbki technologiczne. Działa bez internetu.
 
 > **Uszczelka z drukarki nie zastępuje fabrycznej.** Nie stosuj jej w instalacjach gazowych i LPG, w hydraulice wysokociśnieniowej, w hamulcach, w urządzeniach medycznych ani tam, gdzie przeciek zagraża ludziom. Szczelność, odporność na ciśnienie i trwałość pokazuje dopiero próba.
 
@@ -17,15 +17,25 @@ Typowe położenie w Linux Mint: `~/.local/share/FreeCAD/v1-1/Mod`, w Windows: `
 
 ![Panel](obrazy/panel.png)
 
-1. W sekcji **Dobór z pomiarów** wybierz, co uszczelniasz, i wpisz wymiary z suwmiarki.
-2. Naciśnij **Dobierz uszczelkę**. Program ustawi rodzaj, przekrój i montaż, a pod przyciskiem opisze, co wybrał.
-3. Przeczytaj uwagi na dole: ■ błąd, ▲ ostrzeżenie, ○ informacja.
-4. Naciśnij **Utwórz uszczelkę**. Od tej chwili każda zmiana w panelu przelicza bryłę.
-5. W sekcji **Eksport** zapisz plik do druku.
+Tryb **Prosty** ma dwa kroki:
 
-Zamiast doboru możesz w sekcji **Rodzaj uszczelnienia** wybrać gotowe zastosowanie albo rodzaj i wpisać wymiary samemu.
+1. **Co uszczelniasz** – wybierz przypadek i wpisz wymiary z suwmiarki. Uszczelka dobiera się sama po każdej zmianie.
+2. **Materiał i dysza** – wybierz filament. Program zapamięta go na następny raz.
 
-Do wcześniejszej uszczelki wrócisz podwójnym kliknięciem w drzewie. **Nowa** zaczyna kolejną, a poprzednia zostaje w dokumencie. Kółko myszy przewija panel i nigdy nie zmienia wartości. Tryb **Zaawansowany** pokazuje resztę pól. Najedź na dowolne pole albo wynik, żeby zobaczyć opis, zakres i wzór.
+Pod spodem widać, czy wydruk obejdzie się bez podpór, a niżej uwagi: ■ błąd, ▲ ostrzeżenie, ○ informacja. **Zapisz do druku…** zapisuje plik 3MF, a **Utwórz uszczelkę** dodaje bryłę do dokumentu. Od tej chwili każda zmiana w panelu ją przelicza.
+
+Tryb **Zaawansowany** pokazuje wszystkie rodzaje i wymiary, rowki, obliczenia, eksport i dokumentację. Tu dobór z pomiarów czeka na przycisk **Dobierz uszczelkę**, żeby nie nadpisać ręcznych poprawek. Po powrocie do trybu prostego program powie, co zostało zmienione ręcznie.
+
+Góra panelu działa tak samo jak w Generatorze Pudełek i Modelarstwie:
+
+| Element | Działanie |
+|---|---|
+| **?** | włącza i wyłącza podpowiedzi po najechaniu myszą |
+| **Wygląd** | przełącza panel między jasnym i ciemnym |
+| **Menu** | nowa uszczelka, gotowe zastosowania, próbki, materiały, instrukcja |
+| **Szukaj ustawienia** | znajduje pole, rodzaj uszczelki albo polecenie i od razu je otwiera |
+
+Do wcześniejszej uszczelki wrócisz podwójnym kliknięciem w drzewie; wrócą też pomiary, z których powstała. **Nowa** zaczyna kolejną, a poprzednia zostaje w dokumencie. Kółko myszy przewija panel i nigdy nie zmienia wartości. Liczbę spoza zakresu program zamienia na najbliższą dozwoloną i mówi o tym.
 
 Cztery widoki pod rysunkiem zmieniają też położenie bryły w modelu:
 
@@ -43,8 +53,35 @@ Cztery widoki pod rysunkiem zmieniają też położenie bryły w modelu:
 | Czapka lub osłona na szyjce z rowkiem | dno rowka, szyjka obok rowka, wnętrze czapki, szerokość rowka |
 | Wałek lub rura w otworze z rowkiem | wałek, otwór, dno rowka w otworze, szerokość rowka |
 | Okrągły rowek w płaskiej pokrywie | obie średnice rowka, głębokość, szczelina między częściami |
+| Prostokątny rowek w pokrywie | długość i szerokość między zewnętrznymi ściankami, promień naroża, szerokość i głębokość rowka |
+| Płaska podkładka pod śrubę lub złącze | otwór, średnica zewnętrzna, grubość |
 | Nakładka na krawędź blachy | grubość blachy z lakierem, głębokość osadzenia, długość |
 | Przewód przez ściankę | otwór, grubość ścianki, przewód |
+| Koniec rurki: kapturek lub korek | średnica zewnętrzna, a do korka także grubość ścianki |
+| Obracający się wałek przy ściance | średnica wałka |
+| Przyssawka | średnica, rodzaj powierzchni i ewentualnie średnica rurki; więcej w opisie [Przyssawki](PRZYSSAWKI.md) |
+
+### Które kształty warto drukować
+
+Dobór w trybie prostym używa tylko kształtów, które drukują się bez podpór:
+
+| Zadanie | Kształt | Dlaczego |
+|---|---|---|
+| Nasuwana czapka, osłona anteny | warga pod czapkę | ugina się, zamiast zgniatać; mieści się w wąskim rowku |
+| Pokrywa z rowkiem | profil D | szeroka podstawa trzyma się stołu, a łuk potrzebuje małego docisku |
+| Cienka, miękka pokrywa | profil komorowy | najmniejszy docisk, ale potrzebuje większego rowka |
+| Śruba, złącze, kołnierz | płaska podkładka z wypukłą linią | linia skupia nacisk, więc wystarczy słabsze dokręcenie |
+| Krawędź blachy | profil U z zadziorami i garbem | trzyma się bez kleju |
+| Przewód przez ściankę | przepust, a przy nieznanej średnicy stożek do przycięcia | jeden stożek pasuje do kilku przewodów |
+| Koło lub silnik na wałku | V-ring | osłania łożysko i nie wymaga rowka |
+
+O-ring lepiej kupić, jeśli rowek pasuje do sznura ze sklepu. Drukowany z TPU 95A jest dużo twardszy od gumowego i stoi na stole tylko wąskim paskiem. Program podpowiada pasujący rozmiar.
+
+### Gdy potrzebne są podpory
+
+Podpory z TPU zrastają się z uszczelką i psują jej powierzchnię. Kiedy wybrany kształt w obecnym ułożeniu ich wymaga, panel pisze **Potrzebne podpory** i podpowiada, co zmienić. Przycisk **Drukuj na płasko** pojawia się, gdy pomoże samo ułożenie: drukujesz pierścień płasko i wywijasz go po druku.
+
+Podpór z drugiego materiału program nie ustawia. Nie sprawdzono, który materiał odchodzi od TPU na X2D czysto.
 
 ### Gdy czapka wchodzi za ciasno
 
@@ -102,7 +139,7 @@ To model geometryczny z liniową sprężystością, a nie symulacja mechaniczna.
 
 ## 6. Materiały
 
-**Biblioteka materiałów** zawiera 12 profili: dziesięć z danymi producentów i dwa puste do wypełnienia. Puste pole oznacza brak danych u producenta. Program go nie zgaduje i nie wylicza modułu z twardości Shore: cztery karty materiałów 95A podają moduły od 9 do 34 MPa.
+**Biblioteka materiałów** zawiera 13 profili: jedenaście z danymi producentów i dwa puste do wypełnienia. Puste pole oznacza brak danych u producenta. Program go nie zgaduje i nie wylicza modułu z twardości Shore: cztery karty materiałów 95A podają moduły od 9 do 34 MPa.
 
 Profil wbudowany skopiuj, żeby go zmienić. Własne profile leżą poza folderem dodatku, więc aktualizacja ich nie usuwa. Można je zapisać do pliku i wczytać na innym komputerze.
 
@@ -121,6 +158,8 @@ Rzadkie wypełnienie to nie pianka: pustki są duże i połączone, więc po usz
 ## 8. Druk
 
 ### Bambu Lab X2D i Bambu Studio
+
+**Zapisz do druku…** na dole panelu zapisuje wszystko, czego potrzebujesz: uszczelkę z ustawieniami, a dla przyssawki z dźwignią także drugi plik ze sztywnymi częściami. Pozostałe formaty są w sekcji **Eksport** trybu zaawansowanego.
 
 **Projekt Bambu Studio (X2D)…** zapisuje plik 3MF z ustawieniami druku. Program bierze profile z Bambu Studio zainstalowanego na tym komputerze, dlatego trzeba je wcześniej uruchomić i dodać w nim drukarkę X2D.
 
@@ -151,7 +190,11 @@ Kubek do próby szczelności służy tylko do wody bez ciśnienia. Nie podłącz
 
 Uszczelki płaskie mają otwory w narożach, na okręgu albo z listy `x; y; średnica`, kolejne po znaku `|`. Wypukła linia zmniejsza potrzebny docisk. **Dodaj tuleje dystansowe** wstawia w otwory tuleje, na których opiera się śruba; zgniot nie zależy wtedy od siły dokręcania. Tuleje wydrukuj ze sztywnego materiału.
 
-Przepust, membrana i mieszek mają własne wymiary w sekcji **Przekrój**. **Przepust do przycięcia** to stożek ze stopni: utnij go nożem na stopniu trochę mniejszym od przewodu. **Zaślepka** zamyka nieużywany otwór. Dla przepustów i zaślepki sekcja **Rowek** wycina otwór z załamanymi krawędziami.
+Przepust, membrana, mieszek i przyssawka mają własne wymiary w sekcji **Przekrój**. Membrana leży na stole, więc nie potrzebuje podpór; membrany z projektów sprzed wersji 3.0 zostają w środku obrzeża. **Przepust do przycięcia** to stożek ze stopni: utnij go nożem na stopniu trochę mniejszym od przewodu. **Zaślepka** zamyka nieużywany otwór. Dla przepustów i zaślepki sekcja **Rowek** wycina otwór z załamanymi krawędziami.
+
+**Kapturek** nasuwasz na koniec rurki, a **korek** wciskasz do środka. Chronią odłożony przewód hamulcowy, wężyk albo rurę przed brudem. Nie trzymają ciśnienia.
+
+**V-ring** naciągasz na wałek i ustawiasz tak, żeby warga lekko oparła się o gładką ściankę obok łożyska. Obraca się razem z wałkiem. Posmaruj wargę; TPU grzeje się od tarcia, a trwałości nikt nie zmierzył.
 
 ### Nakładki na krawędź blachy
 
@@ -175,4 +218,4 @@ Wybierz grupę **Własne przekroje**. Narysuj zamknięty szkic podstawą na dole
 | Obiekt z czerwonym znakiem w drzewie | Kliknij go dwa razy; panel pokaże przyczynę |
 | Uszczelka zgłasza błąd po dużej zmianie modelu | Ściana dostała inny numer. Zaznacz ją i użyj **Z zaznaczenia** |
 | Pokrywa nie domyka się | Zmniejsz zgniot albo wybierz profil komorowy lub wargowy |
-| Nasuwana czapka wchodzi za ciasno | W **Doborze z pomiarów** wybierz „warga (miękka)” i lżejszy docisk |
+| Nasuwana czapka wchodzi za ciasno | W sekcji **Co uszczelniasz** wybierz „warga (miękka)” i lżejszy docisk |

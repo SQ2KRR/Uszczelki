@@ -29,7 +29,9 @@ class TestSpojnosc(unittest.TestCase):
     def test_wersja_jest_wszedzie_taka_sama(self):
         with open(os.path.join(KATALOG, "package.xml"), encoding="utf-8") as plik:
             self.assertEqual(re.search(r"<version>([^<]+)</version>", plik.read()).group(1), WERSJA + ".0")
-        for nazwa in ("README.md", "CHANGELOG.md", "STAN_PROJEKTU.md", "dokumentacja/INSTRUKCJA.md"):
+        # Paczka instalacyjna nie ma strony README, bo jej baner i odnośniki działają tylko na GitHubie.
+        strona = ("README.md",) if os.path.exists(os.path.join(KATALOG, "README.md")) else ()
+        for nazwa in (*strona, "CHANGELOG.md", "STAN_PROJEKTU.md", "dokumentacja/INSTRUKCJA.md"):
             with open(os.path.join(KATALOG, nazwa), encoding="utf-8") as plik:
                 self.assertIn(WERSJA, plik.read(), nazwa)
 
@@ -51,7 +53,7 @@ class TestSpojnosc(unittest.TestCase):
                 self.assertNotRegex(plik.read(), r"^\s*(import|from) (urllib|requests|socket|http)\b", sciezka)
 
     def test_ikony_istnieja(self):
-        for nazwa in ("uszczelki", "uszczelka", "plaska", "przepust", "rowek", "probki", "materialy"):
+        for nazwa in ("uszczelki", "uszczelka", "plaska", "przepust", "przyssawka", "rowek", "probki", "materialy"):
             self.assertTrue(os.path.isfile(os.path.join(KATALOG, "ikony", nazwa + ".svg")))
 
 
@@ -137,10 +139,11 @@ class TestPrzyklady(unittest.TestCase):
     def test_przyklady_otwieraja_sie_i_przeliczaja(self):
         katalog = os.path.join(KATALOG, "przyklady")
         pliki = sorted(p for p in os.listdir(katalog) if p.endswith(".FCStd"))
-        self.assertEqual(len(pliki), 12)
+        self.assertEqual(len(pliki), 13)
         for nazwa in pliki:
             with self.subTest(nazwa):
-                self.assertTrue(nazwa.endswith(("-1.0.FCStd", f"-{WERSJA}.FCStd")))  # przykłady 1.0 sprawdzają zgodność wsteczną
+                # Przykłady zostają w wersji, która je zapisała, więc sprawdzają też zgodność wsteczną.
+                self.assertRegex(nazwa, r"-\d+\.\d\.FCStd$")
                 dok = App.openDocument(os.path.join(katalog, nazwa), True)
                 try:
                     objetosci = {o.Name: o.Shape.Volume for o in dok.Objects if hasattr(o, "Shape")}

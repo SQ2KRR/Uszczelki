@@ -13,7 +13,8 @@ from . import styl
 from .kontrolki import przycisk, rzad
 
 DOKUMENTACJA = os.path.join(KATALOG_DODATKU, "dokumentacja")
-DZIALY = (("Instrukcja", "INSTRUKCJA.md"), ("Biblioteka przekrojów", "BIBLIOTEKA_PRZEKROJOW.md"), ("Wzory", "WZORY.md"), ("Źródła", "ZRODLA.md"))
+DZIALY = (("Instrukcja", "INSTRUKCJA.md"), ("Przyssawki", "PRZYSSAWKI.md"), ("Druk z TPU", "DRUK_TPU.md"),
+          ("Biblioteka przekrojów", "BIBLIOTEKA_PRZEKROJOW.md"), ("Wzory", "WZORY.md"), ("Źródła", "ZRODLA.md"))
 
 
 class OknoPomocy(QtWidgets.QDialog):

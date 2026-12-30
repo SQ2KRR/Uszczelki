@@ -1,11 +1,12 @@
 """Obiekty zależne od uszczelki: rowek, części współpracujące, kopia w innej
-postaci i tuleje dystansowe. Zmiana uszczelki przelicza je razem z nią."""
+postaci, tuleje dystansowe i dźwignia przyssawki. Zmiana uszczelki
+przelicza je razem z nią."""
 
 import FreeCAD as App
 import Part
 
 from . import dopasowanie as dop
-from . import plaskie, rowki, specjalne
+from . import bryly_przyssawek, plaskie, przyssawki, rowki, specjalne
 from .bryly import przesunieta
 from .kontur import BladGeometrii
 from .obiekty import (Podstawa, Z_MODELU, bryla_uszczelki, dodaj_wlasciwosci, droga_uszczelki, nowy, odczytaj, projekt_obiektu, rodzina,
@@ -149,6 +150,35 @@ def otwory_uszczelki(uszczelka, w):
     return otwory
 
 
+class CzescDzwigni(Zalezny):
+    """Obudowa, dźwignia albo sworzeń do przyssawki z trzpieniem."""
+    rodzina = "dźwignia"
+
+    def przygotuj(self, obj):
+        super().przygotuj(obj)
+        if "Czesc" in obj.PropertiesList:
+            return
+        obj.addProperty("App::PropertyEnumeration", "Czesc", "Dźwignia", "Która część zestawu.")
+        obj.Czesc = list(bryly_przyssawek.CZESCI)
+        obj.addProperty("App::PropertyBool", "Zamknieta", "Dźwignia", "Pokazuje rączkę opuszczoną. Druk zawsze używa tej samej części.")
+
+    def execute(self, obj):
+        u = self.uszczelka(obj)
+        w = wartosci_przyssawki(u)
+        obj.Shape = bryly_przyssawek.czesc_dzwigni(obj.Czesc, w, obj.Zamknieta)
+        self._przy_uszczelce(obj)
+        gwint, dlugosc = przyssawki.sruba(w)
+        obj.Wyniki = [f"Skok: {liczba(w.skok, 1)} mm", f"Śruba zamiast sworznia: {gwint} × {dlugosc}"]
+        obj.Uwagi = ["○ Drukuj ze sztywnego materiału, np. PETG. Na stole leży wierzchem w dół, bez podpór."
+                     if obj.Czesc != bryly_przyssawek.SWORZEN else "○ Tego nie drukujesz: użyj śruby z nakrętką samohamowną albo stalowego pręta."]
+
+
+def wartosci_przyssawki(uszczelka):
+    if getattr(uszczelka, "Kod", "") != "przyssawka":
+        raise BladGeometrii("Dźwignia pasuje tylko do przyssawki.")
+    return wartosci_specjalnej(uszczelka)
+
+
 # --- Tworzenie -----------------------------------------------------------------
 
 def _zalezny(uszczelka, nazwa, etykieta, klasa, przezroczystosc=0):
@@ -197,6 +227,35 @@ def utworz_porownanie(uszczelka):
 
 def utworz_tuleje(uszczelka):
     return _zalezny(uszczelka, "TulejeDystansowe", f"Tuleje dystansowe – {uszczelka.Label}", Tuleje)
+
+
+def czesci_dzwigni(uszczelka):
+    return [o for o in uszczelka.Document.Objects if rodzina(o) == "dźwignia" and o.Uszczelka is uszczelka]
+
+
+def utworz_dzwignie(uszczelka):
+    """Obudowa, dźwignia i sworzeń; drugie wywołanie oddaje już istniejące."""
+    if wartosci_przyssawki(uszczelka).zakonczenie != przyssawki.DZWIGNIA:
+        raise BladGeometrii("Najpierw zmień zakończenie przyssawki na „dźwignia”.")
+    istniejace = czesci_dzwigni(uszczelka)
+    if istniejace:
+        return istniejace
+    wynik = []
+    for nazwa in bryly_przyssawek.CZESCI:
+        obj = _zalezny(uszczelka, "CzescDzwigni", f"{nazwa.capitalize()} – {uszczelka.Label}", CzescDzwigni)
+        obj.Czesc = nazwa
+        wynik.append(obj)
+    return wynik
+
+
+def usun_dzwignie(uszczelka):
+    for obj in czesci_dzwigni(uszczelka):
+        uszczelka.Document.removeObject(obj.Name)
+
+
+def zamknij_dzwignie(uszczelka, zamknieta):
+    for obj in czesci_dzwigni(uszczelka):
+        obj.Zamknieta = zamknieta
 
 
 def wytnij(cel, narzedzie):

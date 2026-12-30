@@ -15,13 +15,20 @@ sys.path.insert(0, KATALOG)
 # Własne profile z tego komputera nie mogą trafić do dokumentacji.
 os.environ["USZCZELKI_DANE"] = tempfile.mkdtemp(prefix="uszczelki_dok_")
 
-from uszczelki import WERSJA, dobor, plaskie_opis, przekroje, rysunek, wywijanie  # noqa: E402
+from uszczelki import WERSJA, dobor, osiowe, plaskie_opis, przekroje, przyssawki, rysunek, wywijanie  # noqa: E402
 from uszczelki import obliczenia as obl  # noqa: E402
+from uszczelki.parametry import wartosci  # noqa: E402
 from uszczelki.projekt import DO_WYWINIECIA, PARAMETRY_WSPOLNE, W_ZABUDOWIE, Projekt  # noqa: E402
 
 DOKUMENTACJA = os.path.join(KATALOG, "dokumentacja")
 OBRAZY = os.path.join(DOKUMENTACJA, "obrazy")
-JEDNOSTKI = ("mm", "°", "%", "szt.")
+JEDNOSTKI = ("mm", "°", "%", "szt.", "kPa")
+# Kształty obrotowe, których przekrój nie wymaga FreeCAD.
+OSIOWE = (("przyssawka", "Przyssawka", "Czasza i szyjka wspólne dla pięciu zakończeń. Opis i dobór: [Przyssawki](PRZYSSAWKI.md).",
+           przyssawki.PARAMETRY, przyssawki.przekroj, {"zakonczenie": przyssawki.PRZYLACZE}),
+          ("kapturek", "Kapturek na rurkę", "Zakrywa koniec rurki, śruby albo wałka.", osiowe.KAPTUREK, osiowe.kapturek, {}),
+          ("korek", "Korek do rury", "Miękkie żebra uszczelniają rurę od środka.", osiowe.KOREK, osiowe.korek, {}),
+          ("v_ring", "V-ring na wałek", "Obraca się z wałkiem, a warga opiera się o ściankę.", osiowe.V_RING, osiowe.v_ring, {}))
 
 
 def _zapisz(nazwa, tekst, katalog=DOKUMENTACJA):
@@ -56,6 +63,10 @@ def biblioteka():
     czesci.append(f"## Kształt, zabudowa i druk – wspólne dla wszystkich przekrojów\n\n{_tabela(PARAMETRY_WSPOLNE)}\n")
     czesci.append("## Uszczelki płaskie\n\n" + "\n".join(f"- **{n}** (`{kod}`): {o}" for kod, (n, o, _) in plaskie_opis.RODZAJE.items())
                   + f"\n\n{_tabela(plaskie_opis.PARAMETRY)}\n")
+    for kod, nazwa, opis, parametry, przekroj, zmiany in OSIOWE:
+        _zapisz(f"osiowy_{kod}.svg", rysunek.przekroj(przekroj(wartosci(parametry, zmiany)), podpis=f"{nazwa}: połowa przekroju, oś obrotu po lewej",
+                                                      bezstykowy=True), OBRAZY)
+        czesci.append(f"## {nazwa}\n\nKod: `{kod}`. {opis}\n\n![{nazwa}](obrazy/osiowy_{kod}.svg)\n\n{_tabela(parametry)}\n")
     _zapisz("BIBLIOTEKA_PRZEKROJOW.md", "\n".join(czesci))
 
 

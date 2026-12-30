@@ -123,7 +123,7 @@ class TestMaterialy(unittest.TestCase):
 
     def test_modul_nie_wynika_z_twardosci(self):
         """Trzy karty 95A, trzy różne moduły – dlatego brak danych zostaje brakiem."""
-        moduly = {m["modul"] for m in materialy.wbudowane() if m["twardosc"] == "95A"}
+        moduly = {m["modul"] for m in materialy.wbudowane() if m["twardosc"] == "95A" and m["modul"]}
         self.assertGreater(max(moduly) / min(moduly), 3)
         self.assertIsNone(materialy.znajdz("Bambu TPU 90A")["modul"])
 

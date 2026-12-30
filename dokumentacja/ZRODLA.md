@@ -11,6 +11,7 @@ Dodatek rozróżnia cztery rodzaje informacji: **normę**, **zalecenie producent
 | Freudenberg FST, *Technical Manual*, O-ringi, s. 67 | zgniot 15–30% w spoczynku, wypełnienie 70–90% | zalecenie producenta |
 | SKF, uszczelnienia wałów (HMS5, HMSA10) i Trelleborg, uszczelnienia promieniowe | chropowatość i twardość wałka pod wargą; powód ostrzeżenia przed użyciem wydruku przy obrotach | zalecenie producenta |
 | ISO 3601 (O-ringi) | **nieużyta**: nie miałem dostępu do tekstu normy, więc żadna liczba w dodatku się na nią nie powołuje | norma |
+| Schmalz, *Design of the Suction Cup* i *Theoretical Holding Force of a Suction Cup* (schmalz.com, odczyt 30.12.2026) | siła `F = Δp · A`, współczynnik bezpieczeństwa co najmniej 2 | zalecenie producenta |
 | ISO 228-1 | średnica zewnętrzna gwintu G 1/2 (20,955 mm) w gotowym zastosowaniu | norma |
 
 Katalogi Trelleborg i Parker przeczytałem tylko w częściach dotyczących doboru rowka i zgniotu.
@@ -31,6 +32,9 @@ Katalogi Trelleborg i Parker przeczytałem tylko w częściach dotyczących dobo
 |---|---|
 | Karty Bambu Lab: TPU 95A HF V1.0, TPU 95A V2.0, TPU for AMS V1.0 | moduły, gęstości |
 | Karty NinjaFlex, UltiMaker TPU 95A, PolyFlex TPU95 V5.4, colorFabb varioShore | moduły, wydłużenia, temperatury |
+| Opisy sprzedawców filament.ee, smart3d.cz i ruumik.ee dla Professional LAB TPU 95A (kod FG-P118-E1), 30.12.2026 | 205–235 °C, stół 50–60 °C, 30–70 mm/s, nadmuch 0–50%, wydłużenie 536%, moduł przy zginaniu 87,6 MPa |
+| Opis modelu *Suction cup bathroom basket*, makerworld.com/models/33111 | doświadczenie autora: spód przyssawki ma być gładki i pełny, a 85A trzyma lepiej niż twardsze TPU |
+| Oferty przewodów hamulcowych (Kaufland, ATE, TRW), 30.12.2026 | typowa średnica zewnętrzna 4,75 mm, czyli 3/16 cala |
 | Bambu Studio, kod źródłowy, wydanie 02.09.02 (rewizja `9d78c04`) | nazwy ustawień, budowa pliku 3MF, profile X2D, dysze dopuszczone dla filamentów |
 | Wiki Bambu Lab, poradnik druku z TPU | suszenie, podawanie poza AMS, klej tylko na gładkiej płycie |
 | blog.bambulab.com, *MakerWorld: A Guide to One-Step Printing* | krojenie w chmurze pomija ustawienia drukarki i filamentu z profilu |
@@ -43,5 +47,7 @@ Nie pochodzą z normy ani z katalogu. To punkty startowe, które sprawdza zestaw
 - długość mostka nad komorą: do 3 mm,
 - smukłość cienkiej ścianki: 8 dla 95A, 6 dla 85A, 4 dla miększych,
 - nawis do 50° od pionu,
+- przyssawki: ścianki pod 45°, zakładane podciśnienie 30 kPa, wlot uchwytu 78% średnicy rurki, wcisk zadziorów 0,35 mm na promieniu, rygiel dźwigni 0,3 mm,
+- V-ring: naciąg 5%, ugięcie wargi równe jednej trzeciej jej wysokości ponad korpus,
 - zapas naciągu przy wywijaniu: dwukrotność wartości obliczonej,
 - warga pod czapkę: ugięcie 0,35 mm albo luz czapki na stronę plus 0,05 mm, odkształcenie u nasady do 20%, co najmniej 0,15 mm miejsca pod ugiętą wargą.

@@ -25,8 +25,8 @@ PARAMETRY = (
     wybor("ksztalt_rowka", "Kształt rowka", KSZTALTY, "Jaskółczy ogon ma zwężony wlot i trzyma uszczelkę przy otwartej pokrywie."),
     Parametr("promien_dna", "Promień dna", 0.3, "Zaokrąglenie dolnych naroży rowka.", 0, 20),
     Parametr("faza_krawedzi", "Faza krawędzi wlotu", 0.3, "Ścięcie ostrej krawędzi, która mogłaby przeciąć uszczelkę.", 0, 10),
-    Parametr("luz_szerokosci", "Dodatkowa szerokość", 0.0, "Naddatek szerokości na niedokładność druku.", -2, 10, zaawansowany=True),
-    Parametr("luz_glebokosci", "Dodatkowa głębokość", 0.0, "Naddatek głębokości. Zmniejsza zgniot.", -2, 10, zaawansowany=True),
+    Parametr("luz_szerokosci", "Luz szerokości rowka", 0.0, "Naddatek szerokości na niedokładność druku.", -2, 10, zaawansowany=True),
+    Parametr("luz_glebokosci", "Luz głębokości rowka", 0.0, "Naddatek głębokości. Zmniejsza zgniot.", -2, 10, zaawansowany=True),
     Parametr("kat_ogona", "Pochylenie ścianek ogona", 24.0, "Kąt ścianek rowka jaskółczego od pionu.", 5, 45, KAT, zaawansowany=True),
     tak_nie("faza_montazowa", "Faza wejściowa na końcu wałka lub otworu", False, "Dodaje do narzędzia stożkowe ścięcie krawędzi, "
             "które nie przytnie uszczelki przy wsuwaniu."),

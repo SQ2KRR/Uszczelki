@@ -1,5 +1,5 @@
 """Uszczelnienia, które nie są przekrojem prowadzonym po linii:
-przepusty kablowe, zaślepki, membrany, mieszki i osłony."""
+przepusty kablowe, zaślepki, przyssawki, membrany, mieszki i osłony."""
 
 import math
 from dataclasses import dataclass
@@ -7,9 +7,11 @@ from dataclasses import dataclass
 import FreeCAD as App
 import Part
 
+from . import bryly_przyssawek, osiowe, przyssawki
 from .bryly import drut, sprawdzona
 from .kontur import BladGeometrii, Przekroj, gruba_lamana, przesuniecie, zaokraglona_lamana
-from .parametry import LICZBA, PROCENT, Parametr, tak_nie
+from .parametry import LICZBA, PROCENT, Parametr, tak_nie, wybor
+from .uwagi import liczba
 
 V = App.Vector
 # Rodzaje wciskane w otwór ścianki: mają wspólny kołnierz, szyjkę, zaczep i gniazdo.
@@ -24,6 +26,8 @@ class RodzajSpecjalny:
     parametry: tuple
     przekroj: object   # wartości → Przekroj we współrzędnych (promień, wysokość)
     dodatki: object = None  # (bryła, wartości) → bryła
+    wyniki: object = None   # wartości → [(klucz wzoru, nazwa, wartość, jednostka)]
+    uwagi: object = None    # wartości → [Uwaga]
 
 
 def zbuduj(rodzaj, w):
@@ -143,7 +147,35 @@ def _przekroj_zaslepki(w):
 
 # --- Membrana i mieszek ------------------------------------------------------
 
+NA_SPODZIE, W_SRODKU = "na spodzie (bez podpór)", "w środku obrzeża"
+
+
 def _przekroj_membrany(w):
+    return _membrana_na_spodzie(w) if w.polozenie_membrany == NA_SPODZIE else _membrana_w_srodku(w)
+
+
+def _membrana_na_spodzie(w):
+    """Membrana leży na stole, a fale mają ścianki pod 45°, więc drukują się bez podpór."""
+    r, t, ro, a, n = w.srednica / 2, w.grubosc_membrany, w.srednica / 2 - w.szerokosc_obrzeza, w.wysokosc_fali, w.liczba_fal
+    if ro <= 1:
+        raise BladGeometrii("Obrzeże zajmuje całą membranę.")
+    if t >= w.grubosc_obrzeza:
+        raise BladGeometrii("Membrana musi być cieńsza od obrzeża.")
+    dodatek = t * (math.sqrt(2) - 1)      # ścianka fali mierzona w poprzek ma tę samą grubość co płaska część
+    podstawa, srodek = 2 * (a + dodatek), ro * 0.35
+    podzialka = (ro - srodek) / max(1, n)
+    if n and podzialka < podstawa + 0.6:
+        raise BladGeometrii(f"Fale się nie mieszczą. Zmniejsz ich liczbę albo wysokość poniżej {liczba((podzialka - 0.6) / 2 - dodatek, 1)} mm.")
+    spod, gora = [(0, 0, 0)], [(0, t, 0)]
+    for i in range(n):
+        x = srodek + podzialka * (i + 0.5)
+        spod += [(x - a, 0, 0), (x, a, 0.3), (x + a, 0, 0)]
+        gora += [(x - podstawa / 2, t, 0.3), (x, a + t + dodatek, 0.3 + t), (x + podstawa / 2, t, 0.3)]
+    obrzeze = [(r, 0, 0), (r, w.grubosc_obrzeza, 0.3), (ro, w.grubosc_obrzeza, 0.3), (ro, t, 0.2)]
+    return Przekroj(zaokraglona_lamana([*spod, *obrzeze, *reversed(gora)])[0])
+
+
+def _membrana_w_srodku(w):
     r, t, ro = w.srednica / 2, w.grubosc_membrany, w.srednica / 2 - w.szerokosc_obrzeza
     if ro <= 1:
         raise BladGeometrii("Obrzeże zajmuje całą membranę.")
@@ -220,13 +252,23 @@ RODZAJE = {r.kod: r for r in (
         Parametr("grubosc_trzpienia", "Ścianka trzpienia", 1.6, "Trzpień jest pusty, więc ugina się przy wciskaniu. Większa od promienia "
                  "otworu daje pełny.", 0.6, 30, symbol="t"),
         *_KOLNIERZ), _przekroj_zaslepki),
+    RodzajSpecjalny("przyssawka", "Przyssawka", "Jedna czasza i szyjka, pięć zakończeń: ucho, uchwyt na rurkę, dźwignia, przyłącze "
+                    "podciśnienia i grzybek.", przyssawki.PARAMETRY, przyssawki.przekroj, bryly_przyssawek.dodatki, przyssawki.wyniki,
+                    przyssawki.uwagi),
+    RodzajSpecjalny("kapturek", "Kapturek na rurkę", "Zakrywa koniec rurki, śruby albo wałka. Pasuje też na przewód hamulcowy odłożony na "
+                    "półkę.", osiowe.KAPTUREK, osiowe.kapturek),
+    RodzajSpecjalny("korek", "Korek do rury", "Zatyka rurę od środka. Uszczelniają go miękkie żebra.", osiowe.KOREK, osiowe.korek),
+    RodzajSpecjalny("v_ring", "V-ring na wałek", "Pierścień naciągany na wałek, z wargą opartą o ściankę. Osłania łożysko przed brudem.",
+                    osiowe.V_RING, osiowe.v_ring, wyniki=osiowe.wyniki_v_ringu, uwagi=osiowe.uwagi_v_ringu),
     RodzajSpecjalny("membrana", "Membrana", "Cienka przegroda z grubszym obrzeżem; fale zwiększają skok.", (
         Parametr("srednica", "Średnica zewnętrzna", 50.0, "Średnica z obrzeżem.", 5, 500, symbol="D"),
         Parametr("grubosc_membrany", "Grubość membrany", 0.8, "Grubość cienkiej części.", 0.2, 10, symbol="t"),
         Parametr("szerokosc_obrzeza", "Szerokość obrzeża", 5.0, "Obrzeże zaciskane między częściami.", 1, 100),
         Parametr("grubosc_obrzeza", "Grubość obrzeża", 2.4, "Grubość obrzeża.", 0.4, 30),
         Parametr("liczba_fal", "Liczba fal", 2, "Koncentryczne fale. Zero daje płaską membranę.", 0, 8, LICZBA),
-        Parametr("wysokosc_fali", "Wysokość fali", 1.5, "Wychylenie fali od płaszczyzny.", 0.1, 20)), _przekroj_membrany),
+        Parametr("wysokosc_fali", "Wysokość fali", 1.5, "Wychylenie fali od płaszczyzny.", 0.1, 20),
+        wybor("polozenie_membrany", "Położenie membrany", (NA_SPODZIE, W_SRODKU), "Na spodzie obrzeża membrana leży na stole. W środku wisi "
+              "w powietrzu i potrzebuje podpór.", zaawansowany=True)), _przekroj_membrany),
     RodzajSpecjalny("mieszek", "Mieszek i osłona przeciwpyłowa", "Harmonijka osłaniająca przegub, drążek lub wałek.", (
         Parametr("srednica_dolna", "Średnica wewnętrzna dołu", 20.0, "Średnica części, na którą wchodzi dolny koniec.", 2, 500),
         Parametr("srednica_gorna", "Średnica wewnętrzna góry", 20.0, "Średnica części, na którą wchodzi górny koniec.", 2, 500),

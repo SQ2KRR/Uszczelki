@@ -118,7 +118,7 @@ NAZWY_USTAWIEN = {
     "nozzle_temperature": "Temperatura dyszy [°C]", "filament_max_volumetric_speed": "Maksymalny przepływ [mm³/s]",
     "filament_density": "Gęstość [g/cm³]",
 }
-_NAZWY_WARTOSCI = {"arachne": "Arachne", "concentric": "koncentryczny", "gyroid": "gyroid", "aligned": "wyrównany", "all": "obrysy zewnętrzne i wewnętrzne",
+_NAZWY_WARTOSCI = {"arachne": "Arachne", "concentric": "koncentryczny", "gyroid": "gyroid", "aligned": "wyrównany", "random": "losowe", "all": "obrysy zewnętrzne i wewnętrzne",
                    "outer_and_inner": "zewnętrzne i wewnętrzne"}
 _TAK_NIE = {"reduce_crossing_wall", "enable_support"}
 

@@ -31,9 +31,19 @@ Przed projektowaniem części do druku przejdź rozdział „Zanim coś wydrukuj
 2. `python3 testy/uruchom_testy.py` – testy przechodzą po wszystkich przekrojach same.
 3. `python3 narzedzia/zbuduj_dokumentacje.py`.
 
+## Nowy kształt obrotowy
+
+1. Funkcja `wartości → Przekroj` we współrzędnych (promień, wysokość) i krotka parametrów w `osiowe.py` albo we własnym module bez FreeCAD.
+2. Wpis `RodzajSpecjalny` w `RODZAJE` w `specjalne.py`. Czego nie da się obrócić, dodaje pole `dodatki`.
+3. Kształt musi stać bez podpór. Pilnuje tego `test_wszystkie_specjalne`.
+
+## Panel
+
+Układ i zachowanie opisuje rozdział „Standard panelu” w dokumentacji technicznej. Jest wspólny z pozostałymi dodatkami, więc nie zmieniaj go tylko tutaj.
+
 ## Nowy przypadek doboru
 
-Wpis w `PRZYPADKI` w `dobor.py`: pomiary jako `Parametr` i funkcja, która zwraca `Dobor`. Panel, API i testy biorą go stamtąd same. Wynik nie może zawierać uwag poziomu „błąd”; gdy się nie da, zgłoś `BladGeometrii` z brakującym wymiarem.
+Wpis w `PRZYPADKI` w `dobor.py`: pomiary jako `Parametr` i funkcja, która zwraca `Dobor`. Panel, API i testy biorą go stamtąd same. Wynik nie może zawierać uwag poziomu „błąd” ani wymagać podpór; gdy się nie da, zgłoś `BladGeometrii` z brakującym wymiarem.
 
 ## Wydanie
 

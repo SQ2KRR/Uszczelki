@@ -1,0 +1,226 @@
+"""Bryły przyssawek, których nie da się obrócić wokół osi: ucho, uchwyt na
+rurkę, języczek oraz sztywne części dźwigni.
+
+Każda część jest zbudowana w położeniu roboczym, a `do_druku` kładzie
+sztywne części tak, żeby nie potrzebowały podpór.
+"""
+
+import math
+from dataclasses import dataclass
+
+import FreeCAD as App
+import Part
+
+from . import przyssawki as ps
+from .bryly import drut, przesunieta, sprawdzona
+from .elementy_przekroju import kropla
+from .kontur import BladGeometrii, Kontur, Luk, Odcinek
+
+V = App.Vector
+OBUDOWA, DZWIGNIA, SWORZEN = "obudowa", "dźwignia", "sworzeń"
+CZESCI = (OBUDOWA, DZWIGNIA, SWORZEN)
+LUZ_OTWORU = 0.5       # mm na stronę między trzpieniem i obudową
+LUZ_SWORZNIA = 0.3     # mm na średnicy w sztywnej dźwigni
+GRUBOSC_RACZKI = 5.0
+ZAGLEBIENIE = 1.5      # mm; zakończenie wchodzi w szyjkę, żeby bryły na pewno się zrosły
+
+
+def dodatki(bryla, w):
+    """Dokłada do obróconej czaszy to, co nie jest osiowe."""
+    if w.zakonczenie == ps.UCHO:
+        bryla = bryla.fuse(_ucho(w))
+    if w.zakonczenie == ps.UCHWYT:
+        bryla = bryla.fuse(_uchwyt(w))
+    if w.zakonczenie == ps.DZWIGNIA:
+        bryla = bryla.cut(_otwor_trzpienia(w))
+    if w.zakonczenie == ps.PRZYLACZE and w.ksztalt_czaszy == ps.PLASKA:
+        bryla = bryla.cut(_kanaly(w))
+    if w.jezyczek:
+        bryla = bryla.fuse(_jezyczek(w))
+    return bryla.removeSplitter()
+
+
+def _plyta(kontur, grubosc):
+    """Kontur w płaszczyźnie XZ pogrubiony symetrycznie wzdłuż Y."""
+    sciana = Part.Face(drut(kontur, lambda x, z: V(x, -grubosc / 2, z)))
+    return sciana.extrude(V(0, grubosc, 0))
+
+
+def _wielokat(punkty):
+    return Kontur([Odcinek(p, q) for p, q in zip(punkty, punkty[1:] + punkty[:1])])
+
+
+@dataclass(frozen=True)
+class _Oko:
+    """Okrągłe oko na szyjce: ucho albo uchwyt. Bok wychodzi z szyjki pod 45°
+    stycznie do koła, więc nic nie wisi."""
+    z: float         # wierzch szyjki
+    os: float        # wysokość środka otworu
+    otwor: float     # promień
+    zewnetrzny: float
+    polowa: float    # połowa szerokości przy szyjce
+
+    @property
+    def bok(self):
+        return self.zewnetrzny / math.sqrt(2)
+
+    def prawy_bok(self):
+        """Od szyjki do punktu styczności; przy małym oku najpierw prosto w górę."""
+        styk = self.os - self.bok
+        return [(self.polowa, self.z - ZAGLEBIENIE), (self.polowa, styk - self.bok + self.polowa), (self.bok, styk)]
+
+
+def _oko(w, srednica, scianka, grubosc, pod_otworem):
+    z, otwor = ps.podstawa_zakonczenia(w), srednica / 2
+    zewnetrzny = otwor + scianka
+    cieciwa = math.sqrt(ps.promien_szyjki(w) ** 2 - (grubosc / 2) ** 2) - 0.05
+    polowa = min(cieciwa, zewnetrzny / math.sqrt(2))
+    return _Oko(z, max(z + zewnetrzny * math.sqrt(2) - polowa, z + otwor + pod_otworem), otwor, zewnetrzny, polowa)
+
+
+def oko_ucha(w):
+    return _oko(w, w.otwor_ucha, max(4.0, 0.2 * w.otwor_ucha), w.grubosc_ucha, 3.0)
+
+
+def oko_uchwytu(w):
+    return _oko(w, w.srednica_rurki, max(1.8, 0.3 * w.srednica_rurki), w.dlugosc_uchwytu, 1.6)
+
+
+def _lamana(punkty):
+    return [Odcinek(p, q) for p, q in zip(punkty, punkty[1:]) if math.dist(p, q) > 1e-6]
+
+
+def _symetryczny(prawa, prawy_luk, szczyt):
+    """Kontur z prawej połowy: bok, łuk i punkty szczytu odbite na lewo."""
+    lewa = Luk((-prawy_luk.srodek[0], prawy_luk.srodek[1]), prawy_luk.a, prawy_luk.b, math.pi - prawy_luk.k1, math.pi - prawy_luk.k0)
+    odbite = [(-x, z) for x, z in reversed(szczyt)]
+    return Kontur([Odcinek((-prawa[0][0], prawa[0][1]), prawa[0]), *_lamana(prawa), prawy_luk, *_lamana([prawy_luk.punkt(1), *szczyt, *odbite, lewa.punkt(0)]),
+                   lewa, *_lamana([(-x, z) for x, z in reversed(prawa)])])
+
+
+def _ucho(w):
+    """Spiczaste jak kropla od środka i z zewnątrz, więc ścianka jest wszędzie tak samo gruba."""
+    o, sciecie = oko_ucha(w), 3.0
+    luk = Luk((0.0, o.os), (o.zewnetrzny, 0.0), (0.0, o.zewnetrzny), -math.pi / 4, math.pi / 4)
+    czubek = o.os + o.zewnetrzny * math.sqrt(2) - sciecie
+    return _plyta(_symetryczny(o.prawy_bok(), luk, [(sciecie, czubek)]), w.grubosc_ucha).cut(
+        _plyta(kropla((0.0, o.os), o.otwor), w.grubosc_ucha + 2))
+
+
+def _uchwyt(w):
+    o = oko_uchwytu(w)
+    # Wlot ma 78% średnicy: rurka wskakuje, a ramiona pochylają się najwyżej o 39°.
+    wlot = 0.78 * o.otwor
+    gardlo, warga = o.os + math.sqrt(o.otwor ** 2 - wlot ** 2), o.zewnetrzny - 0.8
+    szczyt = gardlo + warga - wlot
+    luk = Luk((0.0, o.os), (o.zewnetrzny, 0.0), (0.0, o.zewnetrzny), -math.pi / 4, 0.0)
+    obrys = _symetryczny(o.prawy_bok(), luk, [(o.zewnetrzny, szczyt)])
+    lejek = _wielokat([(-wlot, o.os), (wlot, o.os), (wlot, gardlo), (warga, szczyt), (warga, szczyt + 1), (-warga, szczyt + 1), (-warga, szczyt),
+                       (-wlot, gardlo)])
+    dlugosc = w.dlugosc_uchwytu
+    rurka = Part.makeCylinder(o.otwor, dlugosc + 2, V(0, -dlugosc / 2 - 1, o.os), V(0, 1, 0))
+    return _plyta(obrys, dlugosc).cut([rurka, _plyta(lejek, dlugosc + 2)])
+
+
+def _otwor_trzpienia(w):
+    m = ps.mechanizm(w)
+    return _plyta(kropla((0.0, m.os_sworznia), w.srednica_sworznia / 2 + 0.1), 2 * ps.promien_szyjki(w) + 2)
+
+
+def _kanaly(w):
+    """Rowki V rozprowadzają podciśnienie; płaski strop by się zapadł."""
+    r, g = ps.rowek_podcisnienia(w)
+    if g <= 0.2:
+        return Part.makeBox(0.1, 0.1, 0.1, V(0, 0, -5))
+    trojkat = Part.Face(Part.makePolygon([V(0, -g, 0), V(0, g, 0), V(0, 0, g), V(0, -g, 0)]))
+    kanal = trojkat.extrude(V(r, 0, 0))
+    wynik = []
+    for i in range(4):
+        k = kanal.copy()
+        k.rotate(V(), V(0, 0, 1), 90 * i + 45)
+        wynik.append(k)
+    return wynik
+
+
+def _jezyczek(w):
+    promien, polowa = w.srednica_przyssawki / 2, min(6.0, w.srednica_przyssawki / 8)
+    cofniecie = min(1.0, w.grubosc_brzegu)
+    h = ps.wierzch_brzegu(w)
+    dlugosc = 8.0
+    plytka = Part.makeBox(dlugosc + cofniecie, 2 * polowa, h, V(promien - cofniecie, -polowa, 0))
+    return plytka.fuse(Part.makeCylinder(polowa, h, V(promien + dlugosc, 0, 0)))
+
+
+# --- Sztywne części dźwigni ---------------------------------------------------------------
+
+def czesc_dzwigni(nazwa, w, zamknieta=False):
+    """Część w położeniu roboczym: rączka stoi (otwarta) albo leży (zamknięta)."""
+    if w.zakonczenie != ps.DZWIGNIA:
+        raise BladGeometrii("Ta przyssawka nie ma trzpienia pod dźwignię. Zmień zakończenie na „dźwignia”.")
+    if nazwa == OBUDOWA:
+        return obudowa(w)
+    m = ps.mechanizm(w)
+    os = V(0, 0, m.os_sworznia + (w.skok if zamknieta else 0))
+    bryla = sworzen(w) if nazwa == SWORZEN else dzwignia(w)
+    if nazwa == DZWIGNIA and not zamknieta:
+        bryla = _obrocona(bryla, -90)
+    return przesunieta(bryla, os)
+
+
+def _obrocona(bryla, kat):
+    m = App.Matrix()
+    m.rotateY(math.radians(kat))
+    kopia = bryla.copy()
+    kopia.transformShape(m, True)
+    return kopia
+
+
+def obudowa(w):
+    """Dzwonek, który dociska brzeg tarczy, gdy dźwignia ciągnie jej środek."""
+    m = ps.mechanizm(w)
+    zew, wew = m.promien_obudowy, m.promien_obudowy - ps.SCIANKA_OBUDOWY
+    trzpien = ps.promien_szyjki(w) + LUZ_OTWORU
+    punkty = [(zew, ps.wierzch_tarczy(w, zew)), (zew, m.szczyt_obudowy), (trzpien, m.szczyt_obudowy), (trzpien, m.spod_stropu),
+              (wew, m.spod_stropu), (wew, ps.wierzch_tarczy(w, wew))]
+    dzwonek = Part.Face(Part.makePolygon([V(r, 0, z) for r, z in [*punkty, punkty[0]]])).revolve(V(), V(0, 0, 1), 360)
+    dzwonek = dzwonek if dzwonek.Volume > 0 else dzwonek.reversed()
+    return sprawdzona(dzwonek.fuse(_ucho_obudowy(w, m)).removeSplitter() if w.otwor_zaczepu > 0 else dzwonek)
+
+
+def _ucho_obudowy(w, m):
+    """Ucho leży w płaszczyźnie stropu, więc drukuje się razem z nim na stole."""
+    r = w.otwor_zaczepu / 2 + 4.0
+    x, z = -(m.promien_obudowy + w.otwor_zaczepu / 2 + 1.0), m.spod_stropu
+    h = ps.STROP_OBUDOWY
+    plytka = Part.makeBox(-x - m.promien_obudowy + 2, 2 * r, h, V(x, -r, z)).fuse(Part.makeCylinder(r, h, V(x, 0, z)))
+    return plytka.cut(Part.makeCylinder(w.otwor_zaczepu / 2, h + 2, V(x, 0, z - 1)))
+
+
+def dzwignia(w):
+    """Dźwignia w położeniu zamkniętym, z osią sworznia w początku układu."""
+    m, n = ps.mechanizm(w), ps.promien_szyjki(w) + 0.4
+    r, h1, h2, gora = m.promien_krzywki, m.otwarta, m.zamknieta, m.pod_raczka
+    koniec = max(h2, 8.0)
+    luk = Luk((r - h1, r - h2), (r, 0.0), (0.0, r), math.pi, 1.5 * math.pi)
+    policzek = Kontur([luk, *_lamana([luk.punkt(1), (koniec, -h2), (koniec, gora + 0.5), (-h1, gora + 0.5), luk.punkt(0)])])
+    polowa = m.szerokosc / 2
+    policzki = [przesunieta(_plyta(policzek, ps.POLICZEK), V(0, znak * (n + ps.POLICZEK / 2), 0)) for znak in (-1, 1)]
+    dlugosc = max(w.dlugosc_dzwigni, koniec + polowa)
+    raczka = Part.makeBox(h1 + dlugosc - polowa, 2 * polowa, GRUBOSC_RACZKI, V(-h1, -polowa, gora))
+    raczka = raczka.fuse(Part.makeCylinder(polowa, GRUBOSC_RACZKI, V(dlugosc - polowa, 0, gora)))
+    os = Part.makeCylinder((w.srednica_sworznia + LUZ_SWORZNIA) / 2, 2 * polowa + 2, V(0, -polowa - 1, 0), V(0, 1, 0))
+    return sprawdzona(raczka.fuse(policzki).cut(os).removeSplitter())
+
+
+def sworzen(w):
+    dlugosc = ps.mechanizm(w).szerokosc
+    return Part.makeCylinder(w.srednica_sworznia / 2, dlugosc, V(0, -dlugosc / 2, 0), V(0, 1, 0))
+
+
+def do_druku(nazwa, w):
+    """Sztywna część odwrócona wierzchem na stół: tak żadna ściana nie wisi."""
+    if nazwa == SWORZEN:
+        raise BladGeometrii("Sworzeń to śruba albo stalowy pręt, a nie wydruk.")
+    bryla = obudowa(w) if nazwa == OBUDOWA else dzwignia(w)
+    odwrocona = _obrocona(bryla, 180)
+    return przesunieta(odwrocona, V(0, 0, -odwrocona.BoundBox.ZMin))

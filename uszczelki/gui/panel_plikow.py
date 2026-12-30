@@ -14,18 +14,24 @@ from .kontrolki import przycisk, rzad
 class DzialaniaPlikow:
     """Domieszka panelu. Korzysta z jego stanu, ustawień i `_wykonaj`."""
 
+    def _polecenia_eksportu(self):
+        """[(napis, podpowiedź, akcja)]; te same pozycje znajduje wyszukiwarka."""
+        return (
+            ("Zapisz do druku…", "Komplet plików 3MF: część z TPU z ustawieniami, a dla dźwigni także drugi plik ze sztywnymi częściami.",
+             self._zapisz_do_druku),
+            ("Projekt Bambu Studio (X2D)…", "Plik 3MF z ustawieniami obrysów, wypełnienia, szwu i materiału dla Bambu Lab X2D. Wymaga "
+             "zainstalowanego Bambu Studio z dodaną drukarką X2D.", self._zapisz_bambu),
+            ("3MF bez ustawień…", "Sam kształt, dla dowolnego programu tnącego.", lambda: self._zapisz_ksztalt("3mf")),
+            ("Profile druku…", "Profil procesu i filamentu do importu w Bambu Studio i OrcaSlicer oraz konfiguracja PrusaSlicera.",
+             self._zapisz_profile),
+            ("STEP…", "Dokładna bryła do innych programów CAD.", lambda: self._zapisz_ksztalt("step")),
+            ("STL…", "Siatka trójkątów, odchyłka 0,01 mm.", lambda: self._zapisz_ksztalt("stl")),
+            ("Pokaż ustawienia druku", "Lista ustawień do ręcznego przepisania.", self._pokaz_ustawienia))
+
     def _sekcja_eksportu(self):
-        s = self.sekcje["eksport"]
-        for tekst, opis, dzialanie in (
-                ("Projekt Bambu Studio (X2D)…", "Plik 3MF z ustawieniami obrysów, wypełnienia, szwu i materiału dla Bambu Lab X2D. Wymaga "
-                 "zainstalowanego Bambu Studio z dodaną drukarką X2D.", self._zapisz_bambu),
-                ("3MF bez ustawień…", "Sam kształt, dla dowolnego programu tnącego.", lambda: self._zapisz_ksztalt("3mf")),
-                ("Profile druku…", "Profil procesu i filamentu do importu w Bambu Studio i OrcaSlicer oraz konfiguracja PrusaSlicera.",
-                 self._zapisz_profile),
-                ("STEP…", "Dokładna bryła do innych programów CAD.", lambda: self._zapisz_ksztalt("step")),
-                ("STL…", "Siatka trójkątów, odchyłka 0,01 mm.", lambda: self._zapisz_ksztalt("stl")),
-                ("Pokaż ustawienia druku", "Lista ustawień do ręcznego przepisania.", self._pokaz_ustawienia)):
-            s.dodaj_szeroko(przycisk(tekst, opis, dzialanie))
+        # Zapis do druku jest stale widoczny na dole panelu, więc tu go nie powtarzamy.
+        for polecenie in self._polecenia_eksportu()[1:]:
+            self.sekcje["eksport"].dodaj_szeroko(przycisk(*polecenie))
 
     def _sekcja_dokumentacji(self):
         s = self.sekcje["dokumentacja"]
@@ -70,6 +76,23 @@ class DzialaniaPlikow:
     def _zapisz_ksztalt(self, rozszerzenie):
         opisy = {"3mf": "Model 3MF", "step": "Bryła STEP", "stl": "Siatka STL"}
         self._zapisz(f"Zapisz {rozszerzenie.upper()}", rozszerzenie, opisy[rozszerzenie], wydruk.zapisz_ksztalt)
+
+    def _zapisz_do_druku(self):
+        """Działa też przed utworzeniem bryły, bo w trybie prostym liczy się plik, a nie obiekt w drzewie."""
+        if not self.stan.obiekt_istnieje():
+            self._utworz()
+        if not self.stan.obiekt_istnieje():
+            return
+
+        def calosc():
+            obj = self._obiekt_do_zapisu()
+            sciezka = self._spytaj_o_plik("Zapisz do druku", "3mf", "Pliki 3MF")
+            if sciezka:
+                pliki, z_ustawieniami = wydruk.zapisz_do_druku(obj, sciezka)
+                uwaga = "" if z_ustawieniami else "\n▲ Nie znalazłem profili Bambu Studio dla X2D, więc plik zawiera sam kształt. Nastawy pokaże " \
+                    "polecenie „Pokaż ustawienia druku”."
+                self.pokaz_komunikat("● Zapisano: " + ", ".join(os.path.basename(p) for p in pliki) + uwaga, "ok" if z_ustawieniami else "")
+        self._wykonaj(calosc)
 
     def _zapisz_bambu(self):
         self._zapisz("Projekt Bambu Studio", "3mf", "Projekt Bambu Studio", wydruk.zapisz_projekt_bambu)

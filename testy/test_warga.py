@@ -144,7 +144,7 @@ class TestPolozenieDoDruku(unittest.TestCase):
     def test_tasma_dostaje_obrzeze_a_pierscien_nie(self):
         przekroj_wargi = Projekt("wargowy_osiowy").przekroj_na_stole(False)
         self.assertNotIn("brim_width", T.ustawienia_procesu(T.Druk(), przekroj_wargi))
-        self.assertEqual(T.ustawienia_procesu(T.Druk(), przekroj_wargi, tasma=True)["brim_width"], "3")
+        self.assertEqual(T.ustawienia_procesu(T.Druk(), przekroj_wargi, obrzeze=True)["brim_width"], "3")
         tasma = Projekt("krawedziowy", {"ksztalt_drogi": "odcinek prosty"})
         self.assertIn("z obrzeżem", " ".join(u.tresc for u in tasma.uwagi()))
 

@@ -17,7 +17,7 @@ sys.path.insert(0, KATALOG)
 
 import FreeCAD as App  # noqa: E402
 import Part  # noqa: E402
-from uszczelki import WERSJA, dobor, kontury, obiekty, plaskie_opis, probki, wydruk, zalezne  # noqa: E402
+from uszczelki import WERSJA, bryly_przyssawek, dobor, eksport, kontury, obiekty, plaskie_opis, plik_3mf, probki, przyssawki, wydruk, zalezne  # noqa: E402
 from uszczelki import obliczenia as obl  # noqa: E402
 from uszczelki import technologia as tech  # noqa: E402
 from uszczelki.projekt import DO_DRUKU, DO_WYWINIECIA, W_ZABUDOWIE  # noqa: E402
@@ -148,6 +148,22 @@ def krawedz_blachy(dok):
     obiekty.utworz_specjalna(dok, d.kod, d.parametry).Placement.Base = V(0, -25, 0)
 
 
+def przyssawki_i_dzwignia(dok):
+    """Sześć zakończeń obok siebie; zestaw z dźwignią ma też części sztywne."""
+    x = 0.0
+    for nazwa, pomiary in (("Ucho", {"zakonczenie": przyssawki.UCHO}), ("Uchwyt na przewód hamulcowy", {"zakonczenie": przyssawki.UCHWYT}),
+                           ("Dźwignia", {"zakonczenie": przyssawki.DZWIGNIA}), ("Przyłącze podciśnienia", {"zakonczenie": przyssawki.PRZYLACZE}),
+                           ("Mieszkowa z przyłączem", {"zakonczenie": przyssawki.PRZYLACZE, "powierzchnia": dobor.SKOKOWA}),
+                           ("Grzybek", {"zakonczenie": przyssawki.GRZYBEK})):
+        d = dobor.dobierz("przyssawka", pomiary)
+        obj = obiekty.utworz_specjalna(dok, d.kod, d.parametry, f"Przyssawka – {nazwa}")
+        obj.Placement.Base = V(x, 0, 0)
+        dok.recompute()
+        if pomiary["zakonczenie"] == przyssawki.DZWIGNIA:
+            zalezne.utworz_dzwignie(obj)
+        x += 72.0
+
+
 PRZYKLADY = (
     ("01_O-ring_pokrywy_anteny", o_ring_pokrywy_anteny),
     ("02_Profil_D_drukowany_na_plasko", d_drukowana_na_plasko),
@@ -161,7 +177,27 @@ PRZYKLADY = (
     ("10_Probki_technologiczne", probki_technologiczne),
     ("11_Oslona_anteny_warga", oslona_anteny),
     ("12_Krawedz_blachy_i_przepust", krawedz_blachy),
+    ("13_Przyssawki", przyssawki_i_dzwignia),
 )
+
+
+def pliki_przyssawek(katalog):
+    """Próba do wydrukowania: trzy części z TPU na jednym stole i dwie sztywne na drugim. Bez ustawień drukarki."""
+    dok = App.newDocument("Proba", hidden=True)
+    modele = []
+    for etykieta, pomiary in (("Ucho 50 mm", {"zakonczenie": przyssawki.UCHO}),
+                              ("Uchwyt 4,75 mm", {"zakonczenie": przyssawki.UCHWYT, "srednica_przyssawki": 40.0}),
+                              ("Tarcza dźwigni 50 mm", {"zakonczenie": przyssawki.DZWIGNIA})):
+        d = dobor.dobierz("przyssawka", pomiary)
+        obj = obiekty.utworz_specjalna(dok, d.kod, d.parametry, etykieta)
+        dok.recompute()
+        modele.append(wydruk.obiekt_druku(obj))
+    eksport.zapisz_3mf(os.path.join(katalog, f"13_Przyssawki_TPU-{WERSJA}.3mf"), modele)
+    w = obiekty.wartosci_specjalnej(obj)
+    sztywne = [plik_3mf.ObiektDruku(eksport.czesc(nazwa.capitalize(), bryly_przyssawek.do_druku(nazwa, w)))
+               for nazwa in (bryly_przyssawek.OBUDOWA, bryly_przyssawek.DZWIGNIA)]
+    eksport.zapisz_3mf(os.path.join(katalog, f"13_Przyssawki_czesci_sztywne-{WERSJA}.3mf"), sztywne)
+    App.closeDocument(dok.Name)
 
 
 def zbuduj(nazwa, funkcja, katalog):
@@ -191,6 +227,8 @@ def zbuduj_wszystkie(katalog=os.path.join(KATALOG, "przyklady")):
     for nazwa, funkcja in PRZYKLADY:
         if not wybrane or nazwa[:2] in wybrane:
             zbuduj(nazwa, funkcja, katalog)
+    if not wybrane or "13" in wybrane:
+        pliki_przyssawek(katalog)
 
 
 # --- Pliki do druku -------------------------------------------------------------

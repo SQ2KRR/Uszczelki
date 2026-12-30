@@ -5,13 +5,14 @@ Reguły są osobno od panelu, żeby dało się je sprawdzić bez okna.
 
 from . import obliczenia as obl
 from . import plaskie_opis as plaskie
+from . import przyssawki
 from . import technologia as tech
 from .uklad import ODCINEK, OKRAG, Z_MODELU
 
 
 def ukryte(d, ma_komory=False):
     """Zbiór nazw parametrów do schowania; `d` to słownik wartości."""
-    return _ksztalt(d) | _zabudowa(d) | _druk(d) | _plaska(d) | (set() if ma_komory else {"liczba_odpowietrzen", "srednica_odpowietrzen"})
+    return _ksztalt(d) | _zabudowa(d) | _druk(d) | _plaska(d) | przyssawki.ukryte(d) | (set() if ma_komory else {"liczba_odpowietrzen", "srednica_odpowietrzen"})
 
 
 def _ksztalt(d):

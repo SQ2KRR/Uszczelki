@@ -4,7 +4,7 @@ import os
 
 import FreeCAD as App
 
-from . import bambu, eksport, materialy, obiekty, plik_3mf, probki
+from . import bambu, bryly_przyssawek, eksport, materialy, obiekty, plik_3mf, probki, zalezne
 from . import technologia as tech
 from .projekt import Projekt
 from .sciezki import nazwa_pliku
@@ -13,8 +13,19 @@ from .sciezki import nazwa_pliku
 def ustawienia(obj):
     """(druk, materiał, ustawienia procesu) dla obiektu dodatku."""
     druk, material = obiekty.druk_obiektu(obj), materialy.znajdz(obj.Material)
-    tasma = obiekty.rodzina(obj) == "profilowa" and obiekty.projekt_obiektu(obj).tasma
-    return druk, material, tech.ustawienia_procesu(druk, obiekty.przekroj_obiektu(obj), material, tasma)
+    proces = tech.ustawienia_procesu(druk, obiekty.przekroj_obiektu(obj), material, _latwo_sie_przewroci(obj))
+    if getattr(obj, "Kod", "") == "przyssawka":
+        # Wyrównany szew ustawiłby początki wszystkich pętli w jednej linii od brzegu do środka: gotową drogę dla powietrza.
+        proces["seam_position"] = "random"
+    return druk, material, proces
+
+
+def _latwo_sie_przewroci(obj):
+    if obiekty.rodzina(obj) == "profilowa":
+        return obiekty.projekt_obiektu(obj).tasma
+    b = obj.Shape.BoundBox
+    # Kapturek na cienką rurkę jest jak słupek: dwa razy wyższy niż szeroki.
+    return obiekty.rodzina(obj) == "specjalna" and b.ZLength > 1.5 * min(b.XLength, b.YLength)
 
 
 def obiekt_druku(obj):
@@ -40,6 +51,26 @@ def zapisz_ksztalt(obj, sciezka):
 def zapisz_projekt_bambu(obj, sciezka):
     druk, material, proces = ustawienia(obj)
     return eksport.zapisz_projekt_bambu(sciezka, [obiekt_druku(obj)], druk, material, proces)
+
+
+def zapisz_do_druku(obj, sciezka):
+    """Komplet plików jednym poleceniem: ([ścieżka], czy TPU ma ustawienia druku).
+
+    Część z TPU dostaje ustawienia Bambu Studio, jeżeli program jest
+    zainstalowany. Sztywne części dźwigni idą do osobnego pliku, bo
+    drukuje się je z innego materiału.
+    """
+    try:
+        pliki, z_ustawieniami = [zapisz_projekt_bambu(obj, sciezka)], True
+    except bambu.BrakProfili:
+        pliki, z_ustawieniami = [zapisz_ksztalt(obj, sciezka)], False
+    sztywne = [o for o in zalezne.czesci_dzwigni(obj) if o.Czesc != bryly_przyssawek.SWORZEN]
+    if sztywne:
+        w = obiekty.wartosci_specjalnej(obj)
+        modele = [plik_3mf.ObiektDruku(eksport.czesc(o.Label, bryly_przyssawek.do_druku(o.Czesc, w))) for o in sztywne]
+        podstawa, rozszerzenie = os.path.splitext(sciezka)
+        pliki.append(eksport.zapisz_3mf(f"{podstawa} - czesci sztywne{rozszerzenie}", modele))
+    return pliki, z_ustawieniami
 
 
 def zapisz_profile(obj, katalog):

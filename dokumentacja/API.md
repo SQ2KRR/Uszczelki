@@ -24,7 +24,7 @@ oslona = uszczelki_api.utworz(dokument, dobor["kod"], dobor["parametry"], "Uszcz
 do_druku = uszczelki_api.bryla(dobor["kod"], dobor["parametry"], uszczelki_api.DO_DRUKU)
 ```
 
-Przypadki: `czapka`, `otwor`, `pokrywa`, `blacha`, `przewod`. Nazwy, zakresy i opisy pomiarów zwraca `przypadki_doboru()`.
+Przypadki: `czapka`, `otwor`, `pokrywa`, `pokrywa_prostokatna`, `podkladka`, `blacha`, `przewod`, `rurka`, `walek_obrotowy`, `przyssawka`. Nazwy, zakresy i opisy pomiarów zwraca `przypadki_doboru()`.
 
 ## Uszczelka z rowkiem na pokrywie
 

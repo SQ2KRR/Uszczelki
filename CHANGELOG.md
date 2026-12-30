@@ -1,5 +1,33 @@
 # Historia zmian
 
+## 3.0 — 30.12.2026
+
+Pełny numer w górę, bo zmienia się obsługa panelu i dochodzi nowa rodzina wyrobów.
+
+### Dodano
+- **Przyssawki**: płaska, dzwonowa i mieszkowa z pięcioma zakończeniami. Ucho do ciągnięcia, uchwyt na wężyk lub rurkę, dźwignia, przyłącze podciśnienia i grzybek w otwór. Wspólny szereg wymiarów, wszystko bez podpór.
+- Zestaw z dźwignią: obudowa i dźwignia ze sztywnego materiału oraz miejsce na śrubę. Części zmieniają się razem z przyssawką.
+- Typowe średnice rurek i wężyków, w tym przewód hamulcowy 4,75 mm.
+- Kapturek na rurkę, korek do rury i V-ring na wałek.
+- Dobór z pomiarów: prostokątny rowek w pokrywie, podkładka, koniec rurki, obracający się wałek i przyssawka. Razem dziesięć przypadków.
+- Panel mówi, czy potrzebne są podpory, i podpowiada, jak ich uniknąć. **Drukuj na płasko** przestawia uszczelkę, gdy to wystarczy.
+- **Zapisz do druku…** na dole panelu, także przed utworzeniem bryły.
+- Filament Professional LAB TPU 95A z danymi producenta. Program pamięta ostatnio wybrany filament.
+
+### Zmieniono
+- Panel działa jak w Generatorze Pudełek i Modelarstwie: tryby **Prosty** i **Zaawansowany**, szukanie ustawień, przełącznik podpowiedzi **?**, **Wygląd** i **Menu**. Instrukcja jest teraz w menu.
+- W trybie prostym uszczelka dobiera się sama po zmianie pomiaru.
+- Obiekt pamięta pomiary, z których powstał.
+- Liczba spoza zakresu staje się najbliższą dozwoloną, z wyjaśnieniem.
+- Membrana leży na spodzie obrzeża i nie potrzebuje podpór. Membrany z dawnych projektów się nie zmieniają.
+- Rysunek przepustów, zaślepek i osłon pokazuje cały przekrój, a nie połowę.
+
+### Poprawiono
+- Zmiana rodzaju przepustu, zaślepki, membrany albo mieszka w istniejącym obiekcie zmienia jego kształt. Dotąd zostawała stara bryła.
+- Wąski i wysoki kapturek dostaje w ustawieniach druku obrzeże.
+- Konfiguracja PrusaSlicera ustawia wysokość pierwszej warstwy. Dotąd wychodziło 0,35 mm i niskie pierścienie były za wysokie.
+- Test przykładów w wersji 2.1 odrzucał pliki 2.0, choć były poprawne.
+
 ## 2.1 — 30.12.2026
 
 - Dodatek można zainstalować i aktualizować z menedżera dodatków FreeCAD. Adres repozytorium podajesz raz w ustawieniach menedżera.

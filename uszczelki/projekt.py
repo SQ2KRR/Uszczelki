@@ -18,7 +18,7 @@ from .parametry import LICZBA, PROCENT, Parametr, tak_nie, wartosci, wybor
 from .przekroje import poczatkowe
 from .przekroje import rodzaj as rodzaj_przekroju
 from .uklad import DO_SRODKA, KIERUNKI, KSZTALTY_DROGI, NA_ZEWNATRZ, ODCINEK, OKRAG, PIONOWE, W_GORE, ustaw_przekroj
-from .uwagi import informacja, liczba, ostrzezenie
+from .uwagi import informacja, liczba, ostrzezenie, posortowane
 
 WEWNETRZNA, ZEWNETRZNA, PODZIALOWA = "średnica wewnętrzna", "średnica zewnętrzna", "średnica podziałowa"
 ROBOCZA, W_ZABUDOWIE, DO_DRUKU, DO_WYWINIECIA = "robocza (luzem)", "w zabudowie", "do druku", "do wywinięcia"
@@ -287,7 +287,7 @@ class Projekt:
         if wywijany and self.wywiniecie:
             uwagi += self.wywiniecie.uwagi
         uwagi += self._uwagi_komory() + self._uwagi_dlugosci()
-        return sorted(uwagi, key=lambda u: ("błąd", "ostrzeżenie", "informacja").index(u.poziom))
+        return posortowane(uwagi)
 
     def _uwagi_komory(self):
         if self.przekroj.komory and not self.w.liczba_odpowietrzen:

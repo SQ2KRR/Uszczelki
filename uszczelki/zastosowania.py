@@ -29,7 +29,7 @@ def _z_doboru(nazwa, opis, przypadek, pomiary=None):
 
 ZASTOSOWANIA = (
     _z_doboru("Osłona anteny – miękka warga", "Pierścień w rowku szyjki Ø61,3 pod nasuwaną osłonę Ø62. Swoje wymiary wpisz w sekcji "
-              "„Dobór z pomiarów”.", "czapka"),
+              "„Co uszczelniasz”.", "czapka"),
     Zastosowanie("Pokrywa anteny – O-ring", "o_ring", "O-ring w rowku płaskiej pokrywy. Zmień średnicę na wymiar swojej anteny.",
                  {"srednica": 60.0, "srednica_przekroju": 3.0, "splaszczenie": 0.3, "zabudowa": obl.OSIOWA}),
     Zastosowanie("Pokrywa obudowy elektroniki", "profil_d", "Profil D po obwodzie prostokątnej pokrywy, z rowkiem.",

@@ -9,6 +9,7 @@ from uszczelki import obliczenia as O
 from uszczelki import warga_osiowa as W
 from uszczelki.kontur import BladGeometrii
 from uszczelki.projekt import DO_DRUKU, Projekt
+from uszczelki.przekroje import PRZEKROJE as _RODZAJE
 
 if JEST_FREECAD:
     import uszczelki_api
@@ -16,6 +17,7 @@ if JEST_FREECAD:
     from uszczelki.parametry import wartosci
     from uszczelki.projekt import W_ZABUDOWIE
 
+PRZEKROJE = {r.kod for r in _RODZAJE}
 CZAPKA = {"dno_rowka": 58.4, "srednica_szyjki": 61.3, "srednica_czapki": 62.0, "szerokosc_rowka": 2.3}
 
 
@@ -78,11 +80,11 @@ class TestPozostale(unittest.TestCase):
                         try:
                             d = D.dobierz(kod, {p.nazwa: opcja})
                         except BladGeometrii as blad:
-                            # Rowek 2,3 mm jest za wąski na więcej warg i dobór ma to powiedzieć.
-                            self.assertIn("potrzebuje rowka", str(blad))
+                            # Rowek 2,3 mm jest za wąski na więcej warg, a przewód hamulcowy na korek; dobór ma to powiedzieć.
+                            self.assertRegex(str(blad), "potrzebuje rowka|wybierz kapturek")
                             continue
                         self.assertTrue(d.opis)
-                        if kod != "przewod":
+                        if d.kod in PRZEKROJE:
                             self.assertEqual(bledy(d), [])
 
     def test_losowe_pomiary(self):

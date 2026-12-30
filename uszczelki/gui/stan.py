@@ -4,9 +4,11 @@ Oddzielony od okna, więc panel można przebudować po zmianie rodzaju bez
 utraty wartości, wskazanych powierzchni ani samego obiektu.
 """
 
+import json
+
 import FreeCAD as App
 
-from .. import materialy, obiekty, plaskie, specjalne
+from .. import dobor, materialy, obiekty, plaskie, specjalne
 from .. import dopasowanie as dop
 from .. import obliczenia as obl
 from ..kontur import BladGeometrii
@@ -16,7 +18,7 @@ from ..uwagi import liczba
 
 # Błędy, które panel pokazuje w pasku uwag zamiast w konsoli.
 BLEDY = (BladGeometrii, materialy.BladProfilu, RuntimeError, ValueError, ZeroDivisionError)
-GRUPA_PLASKIE, GRUPA_SPECJALNE, GRUPA_WLASNE = "Uszczelki płaskie", "Przepusty, membrany, mieszki", "Własne przekroje"
+GRUPA_PLASKIE, GRUPA_SPECJALNE, GRUPA_WLASNE = "Uszczelki płaskie", "Przyssawki, przepusty, zaślepki, osłony", "Własne przekroje"
 
 
 def grupy():
@@ -43,6 +45,7 @@ class Stan:
     def __init__(self):
         self.kod, self.obiekt, self.postac = "o_ring", None, ROBOCZA
         self.dane, self.zrodlo, self.szkic, self.zapisany = {}, None, None, ""
+        self.dobor = None   # (przypadek, pomiary), z których powstała uszczelka
         self.uzupelnij()
 
     # --- Parametry ---
@@ -96,7 +99,7 @@ class Stan:
     def _domyslna(self, p):
         return _startowe(self.kod).get(p.nazwa, p.domyslna)
 
-    def przyjmij_dobor(self, d):
+    def przyjmij_dobor(self, d, przypadek="", pomiary=None):
         """Wynik doboru zmienia bieżącą uszczelkę. Materiał, zmierzony skurcz
         i struktura zostają, bo nie zależą od uszczelnianej części."""
         if self.rodzina != rodzina_kodu(d.kod):
@@ -105,7 +108,28 @@ class Stan:
         self.kod, self.postac = d.kod, ROBOCZA
         druk = {p.nazwa: self.dane[p.nazwa] for p in PARAMETRY_DRUKU}
         self.dane = {**_startowe(d.kod), **druk, **d.parametry}
+        self.dobor = (przypadek, dict(pomiary or {})) if przypadek else None
         self.uzupelnij()
+
+    def reczne_zmiany(self):
+        """Czym uszczelka różni się od doboru z pomiarów; pusty napis, gdy niczym.
+
+        Tryb prosty musi to powiedzieć, bo inaczej pokazywałby pomiary,
+        z których ta uszczelka wcale nie wynika.
+        """
+        if not self.dobor:
+            return "Tę uszczelkę ustawiono w trybie zaawansowanym. Zmiana pomiaru poniżej dobierze ją od nowa."
+        try:
+            d = dobor.dobierz(*self.dobor, float(self.dane["dysza"].replace(",", ".")))
+        except BladGeometrii:
+            return ""
+        if d.kod != self.kod:
+            return "W trybie zaawansowanym zmieniono rodzaj uszczelki. Zmiana pomiaru poniżej przywróci dobór."
+        inne = [p.etykieta.lower() for p in self.wszystkie() if p.nazwa in d.parametry and p.przytnij(d.parametry[p.nazwa]) != self.dane[p.nazwa]]
+        if not inne:
+            return ""
+        lista = ", ".join(inne[:3]) + (f" i {len(inne) - 3} więcej" if len(inne) > 3 else "")
+        return f"W trybie zaawansowanym zmieniono: {lista}. Zmiana pomiaru poniżej przywróci dobór."
 
     def zastosowanie(self, z):
         self.__init__()
@@ -123,6 +147,7 @@ class Stan:
         self.postac = getattr(obj, "Postac", ROBOCZA)
         self.zrodlo = obj.Zrodlo if getattr(obj, "Zrodlo", None) and obj.Zrodlo[0] else None
         self.szkic, self.zapisany = getattr(obj, "SzkicPrzekroju", None), getattr(obj, "ZapisanyPrzekroj", "")
+        self.dobor = _czytaj_dobor(obj)
 
     @staticmethod
     def _kod_obiektu(obj):
@@ -163,7 +188,10 @@ class Stan:
             if obj.Postac != self.postac:
                 obj.Postac = self.postac
             obj.SzkicPrzekroju, obj.ZapisanyPrzekroj = self.szkic, self.zapisany
+        if self.rodzina == "specjalna" and obj.Kod != self.kod:
+            obj.Proxy.zmien_rodzaj(obj, self.kod)
         obiekty.ustaw(obj, self.wszystkie(), self.dane)
+        obj.PomiaryDoboru = json.dumps(self.dobor, ensure_ascii=False) if self.dobor else ""
         if "Zrodlo" in obj.PropertiesList and (self.zrodlo or obj.Zrodlo):
             obj.Zrodlo = self.zrodlo
 
@@ -187,7 +215,6 @@ class Stan:
     def _wlasny_przekroj(self):
         if self.kod != KOD_WLASNEGO:
             return None
-        import json
         from .. import wlasne_profile
         if self.szkic:
             return wlasne_profile.z_ksztaltu(self.szkic.Shape, self.szkic.Placement)
@@ -250,6 +277,15 @@ class Stan:
         szer = max(projekt.zabudowa.szerokosc, projekt.przekroj.szerokosc())
         self.dane["odsuniecie_konturu"] = dop.zaproponuj_odsuniecie(obrys, szer)
         self.dane["promien_konturu"] = max(self.dane["promien_konturu"], round(szer / 2 + 1, 1))
+
+
+def _czytaj_dobor(obj):
+    """Zapis z nowszej wersji może znać przypadek, którego tu nie ma; wtedy go pomijamy."""
+    try:
+        przypadek, pomiary = json.loads(getattr(obj, "PomiaryDoboru", "") or "null")
+    except (TypeError, ValueError):
+        return None
+    return (przypadek, pomiary) if przypadek in dobor.PRZYPADKI else None
 
 
 def dokument():

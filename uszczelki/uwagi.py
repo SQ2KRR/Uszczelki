@@ -15,6 +15,11 @@ class Uwaga:
         return f"{ZNAKI[self.poziom]} {self.tresc}"
 
 
+def posortowane(uwagi):
+    """Najważniejsze najpierw."""
+    return sorted(uwagi, key=lambda u: list(ZNAKI).index(u.poziom))
+
+
 def blad(tresc):
     return Uwaga(BLAD, tresc)
 

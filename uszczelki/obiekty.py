@@ -21,9 +21,10 @@ from .projekt import (DO_DRUKU, DO_WYWINIECIA, PARAMETRY_DROGI, PARAMETRY_DRUKU,
 from .przekroje import KOD_WLASNEGO, PRZEKROJE, poczatkowe, rodzaj
 from .technologia import HYBRYDOWA, kontrola_druku, odwroc_do_druku
 from .uklad import W_GORE, ustaw_przekroj
-from .uwagi import liczba, ostrzezenie
+from .uwagi import liczba, ostrzezenie, posortowane
 
 Z_MODELU = kontury.Z_MODELU
+RODZINY_USZCZELEK = ("profilowa", "płaska", "specjalna")
 NAZWA_WLASNEGO = "Przekrój własny"
 _KODY = {r.nazwa: r.kod for r in PRZEKROJE} | {NAZWA_WLASNEGO: KOD_WLASNEGO}
 _NAZWY = {kod: nazwa for nazwa, kod in _KODY.items()}
@@ -116,6 +117,10 @@ class Podstawa:
             if nazwa not in obj.PropertiesList:
                 obj.addProperty(typ, nazwa, G_WYNIKI, opis)
                 obj.setEditorMode(nazwa, 1)
+
+        if self.rodzina in RODZINY_USZCZELEK and "PomiaryDoboru" not in obj.PropertiesList:
+            obj.addProperty("App::PropertyString", "PomiaryDoboru", G_WYNIKI, "Pomiary, z których program dobrał tę uszczelkę.")
+            obj.setEditorMode("PomiaryDoboru", 2)
 
     def _stala(self, obj, nazwa, wartosc):
         if nazwa not in obj.PropertiesList:
@@ -451,13 +456,36 @@ class UszczelnienieSpecjalne(Podstawa):
         dodaj_wlasciwosci(obj, PARAMETRY_DRUKU, G_DRUK)
         self._zrodlo(obj)
 
+    def zmien_rodzaj(self, obj, kod):
+        """Zamienia np. przyssawkę w kapturek w tym samym obiekcie, tak jak zmienia się przekrój uszczelki.
+
+        Wymiary poprzedniego rodzaju zostają ukryte i wrócą razem z nim.
+        """
+        stare, automatyczna = specjalne.RODZAJE[obj.Kod], obj.Label.rstrip("0123456789") == specjalne.RODZAJE[obj.Kod].nazwa
+        obj.Kod = kod
+        nowe = specjalne.RODZAJE[kod]
+        dodaj_wlasciwosci(obj, nowe.parametry, G_USZCZELKA)
+        _pokaz(obj, stare.parametry, False)
+        _pokaz(obj, nowe.parametry, True)
+        if automatyczna:
+            obj.Label = nowe.nazwa
+
+    def onDocumentRestored(self, obj):
+        # Membrana zapisana przed wersją 3.0 była w środku obrzeża i taka ma zostać.
+        dawna_membrana = obj.Kod == "membrana" and "PolozenieMembrany" not in obj.PropertiesList
+        super().onDocumentRestored(obj)
+        if dawna_membrana:
+            obj.PolozenieMembrany = specjalne.W_SRODKU
+
     def execute(self, obj):
         r = specjalne.RODZAJE[obj.Kod]
         w = wartosci_specjalnej(obj)
         obj.Shape = specjalne.zbuduj(r, w)
         _ustaw_polozenie(obj)
         material = znajdz(obj.Material)
-        obj.Wyniki = [f"Objętość bryły: {liczba(obj.Shape.Volume, 1)} mm³", f"Masa: {opis_masy(obj.Shape, material, obj.Struktura)}"]
+        wlasne = [f"{n}: {liczba(x, 1)} {j}" for _, n, x, j in (r.wyniki(w) if r.wyniki else ())]
+        obj.Wyniki = wlasne + [f"Objętość bryły: {liczba(obj.Shape.Volume, 1)} mm³",
+                               f"Masa: {opis_masy(obj.Shape, material, obj.Struktura)}"]
         obj.Uwagi = [str(u) for u in uwagi_specjalnej(obj)]
 
 
@@ -488,8 +516,14 @@ def druk_obiektu(obj):
 
 
 def uwagi_specjalnej(obj):
-    przekroj = specjalne.RODZAJE[obj.Kod].przekroj(wartosci_specjalnej(obj))
-    return [u for u in kontrola_druku(przekroj, druk_obiektu(obj), znajdz(obj.Material)) if "odwrócony" not in u.tresc]
+    return uwagi_rodzaju(obj.Kod, wartosci_specjalnej(obj), druk_obiektu(obj), znajdz(obj.Material))
+
+
+def uwagi_rodzaju(kod, w, druk, material):
+    """Kontrola druku i uwagi własne uszczelnienia specjalnego; panel pokazuje te same, zanim powstanie obiekt."""
+    r = specjalne.RODZAJE[kod]
+    wynik = [u for u in kontrola_druku(r.przekroj(w), druk, material) if "odwrócony" not in u.tresc]
+    return posortowane(wynik + (r.uwagi(w) if r.uwagi else []))
 
 
 # --- Tworzenie -------------------------------------------------------------------------
@@ -528,7 +562,7 @@ def utworz_specjalna(dokument, kod, dane=None, etykieta=None):
 
 
 def jest_uszczelka(obj):
-    return getattr(getattr(obj, "Proxy", None), "rodzina", "") in ("profilowa", "płaska", "specjalna")
+    return rodzina(obj) in RODZINY_USZCZELEK
 
 
 def rodzina(obj):

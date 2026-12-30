@@ -1,4 +1,4 @@
-# Biblioteka przekrojów – Uszczelki 2.1
+# Biblioteka przekrojów – Uszczelki 3.0
 
 Plik powstaje z kodu poleceniem `python3 narzedzia/zbuduj_dokumentacje.py`. Rysunki pokazują wymiary domyślne.
 
@@ -462,3 +462,78 @@ Kod: `labiryntowy`. Bezstykowe zęby przeciw pyłowi i zachlapaniu. Nie zatrzyma
 | Kołki ustalające | `liczba_kolkow` | 0 szt. | 0–40 | Kołki wchodzące w otwory pokrywy; trzymają uszczelkę podczas składania. |
 | Średnica kołka | `srednica_kolka` | 2,5 mm | 0,5–20 | Średnica kołka ustalającego. |
 | Wysokość kołka | `wysokosc_kolka` | 2 mm | 0,2–30 | Wysokość kołka ponad uszczelkę. |
+
+## Przyssawka
+
+Kod: `przyssawka`. Czasza i szyjka wspólne dla pięciu zakończeń. Opis i dobór: [Przyssawki](PRZYSSAWKI.md).
+
+![Przyssawka](obrazy/osiowy_przyssawka.svg)
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Czasza | `ksztalt_czaszy` | płaska | płaska; dzwonowa; mieszkowa | Płaska: szkło, płytki, gładka blacha. Dzwonowa: powierzchnie wypukłe i nierówne. Mieszkowa: jak dzwonowa, a do tego nadrabia różnicę wysokości. |
+| Zakończenie | `zakonczenie` | ucho do ciągnięcia | ucho do ciągnięcia; uchwyt na wężyk lub rurkę; dźwignia; przyłącze podciśnienia; grzybek w otwór | Co wyrasta z szyjki. Czasza i szyjka są w każdym wariancie takie same. |
+| Średnica przyssawki | `srednica_przyssawki` | 50 mm | 15–220 | Średnica zewnętrzna czaszy. Siła rośnie z kwadratem średnicy. |
+| Grubość brzegu | `grubosc_brzegu` | 1 mm | 0,4–6 | Cienki brzeg lepiej układa się na powierzchni. Poniżej czterech warstw łatwo przecieka. |
+| Grubość przy szyjce | `grubosc_srodka` | 2,4 mm | 0,8–15 | Grubość płaskiej tarczy przy szyjce. Grubsza trudniej się unosi. |
+| Ścianka czaszy | `grubosc_czaszy` | 1,2 mm | 0,6–8 | Grubość ścianki dzwonu i mieszka. |
+| Szerokość wargi | `szerokosc_wargi` | 3 mm | 0–25 | Płaski, miękki pierścień wokół dzwonu. To on uszczelnia. |
+| Liczba fałd | `liczba_fald_czaszy` | 1 szt. | 1–6 | Każda fałda dodaje skok i miękkość. |
+| Głębokość fałdy | `glebokosc_faldy` | 4 mm | 1,5–25 | Wysięg fałdy. Wysokość jest dwa razy większa, żeby druk nie potrzebował podpór. |
+| Średnica szyjki | `srednica_szyjki` | 14 mm | 6–60 | Wspólna dla wszystkich zakończeń. Program ją powiększa, gdy zakończenie jest większe. |
+| Języczek do odklejania | `jezyczek` | tak | tak/nie | Pociągnij za niego, żeby wpuścić powietrze i zdjąć przyssawkę. |
+| Otwór ucha | `otwor_ucha` | 20 mm | 4–60 | Na palec, linkę albo karabińczyk. Ma spiczasty dach, żeby wydrukował się bez podpór. |
+| Grubość ucha | `grubosc_ucha` | 6 mm | 2–25 | Ucho pracuje w poprzek warstw, więc nie rób go cienkiego. |
+| Średnica rurki lub wężyka | `srednica_rurki` | 4,75 mm | 2–40 | Średnica zewnętrzna. Przewód hamulcowy ma zwykle 4,75 mm. |
+| Długość uchwytu | `dlugosc_uchwytu` | 12 mm | 6–60 | Na jakiej długości uchwyt albo gniazdo obejmuje rurkę. |
+| Średnica sworznia | `srednica_sworznia` | 4 mm | 2,5–8 | Oś dźwigni: śruba M4 albo stalowy pręt. |
+| Skok dźwigni | `skok` | 2,5 mm | 1–5 | O ile dźwignia unosi środek tarczy. |
+| Długość dźwigni | `dlugosc_dzwigni` | 50 mm | 30–150 | Od sworznia do końca rączki. |
+| Otwór w uchu obudowy | `otwor_zaczepu` | 6,5 mm | 0–20 | Ucho z boku obudowy na hak, linkę albo śrubę M6. Zero je usuwa. |
+| Otwór w mocowanej części | `otwor_grzybka` | 8 mm | 4–30 | Otwór, w który wciskasz grzybek. |
+| Grubość mocowanej części | `grubosc_plytki` | 3 mm | 0,8–20 | Grubość ścianki z tym otworem. |
+| Zakładane podciśnienie | `podcisnienie` | 30 kPa | 5–95 | Do obliczenia siły. Prawdziwą wartość pokaże próba; 100 kPa to próżnia. |
+
+## Kapturek na rurkę
+
+Kod: `kapturek`. Zakrywa koniec rurki, śruby albo wałka.
+
+![Kapturek na rurkę](obrazy/osiowy_kapturek.svg)
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Średnica rurki | `srednica_rurki` | 4,75 mm | 1,5–200 | Średnica zewnętrzna rurki, śruby albo wałka. Przewód hamulcowy ma zwykle 4,75 mm. |
+| Zacisk | `zacisk` | 5 % | 0–25 | O ile procent wnętrze jest mniejsze od rurki. |
+| Długość | `dlugosc` | 14 mm | 3–200 | Głębokość nasunięcia na rurkę. |
+| Grubość ścianki | `grubosc_scianki` | 1,3 mm | 0,4–15 | Trzy ścieżki dyszy 0,4 to 1,26 mm. |
+| Grubość dna | `grubosc_dna` | 1,6 mm | 0,4–30 | Zamknięty koniec, który leży na stole. |
+
+## Korek do rury
+
+Kod: `korek`. Miękkie żebra uszczelniają rurę od środka.
+
+![Korek do rury](obrazy/osiowy_korek.svg)
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Średnica wewnętrzna rury | `srednica_wewnetrzna` | 16 mm | 3–300 | Wnętrze rury albo otworu. |
+| Wcisk żeber | `wcisk` | 0,4 mm | 0–3 | O ile żebro jest większe od otworu na promieniu. Żebra się uginają, a rdzeń wchodzi luźno. |
+| Długość | `dlugosc` | 12 mm | 3–200 | Część wchodząca do rury. |
+| Liczba żeber | `liczba_zeber` | 3 szt. | 1–12 | Każde żebro to osobna linia uszczelnienia. |
+| Średnica kołnierza | `srednica_kolnierza` | 20 mm | 4–350 | Kołnierz opiera się na czole rury. |
+| Grubość kołnierza | `grubosc_kolnierza` | 2 mm | 0,4–20 | Kołnierz leży na stole. |
+
+## V-ring na wałek
+
+Kod: `v_ring`. Obraca się z wałkiem, a warga opiera się o ściankę.
+
+![V-ring na wałek](obrazy/osiowy_v_ring.svg)
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Średnica wałka | `srednica_walka` | 12 mm | 3–500 | Wałek, na który naciągasz pierścień. Obraca się razem z nim. |
+| Naciąg | `naciag_v` | 5 % | 0–20 | O ile procent otwór jest mniejszy od wałka. Naciąg trzyma pierścień na miejscu. |
+| Szerokość korpusu | `szerokosc_korpusu` | 3 mm | 1,2–40 | Wymiar od wałka na zewnątrz. |
+| Wysokość korpusu | `wysokosc_korpusu` | 4 mm | 1,5–40 | Wymiar wzdłuż wałka, bez wargi. |
+| Wysięg wargi | `wysieg_wargi` | 3 mm | 1–40 | O ile warga wystaje poza korpus. Biegnie pod 45°. |
+| Grubość wargi | `grubosc_wargi` | 0,9 mm | 0,4–8 | Dwie ścieżki dyszy 0,4 to 0,84 mm. |

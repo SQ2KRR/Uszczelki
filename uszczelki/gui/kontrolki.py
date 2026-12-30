@@ -3,6 +3,7 @@
 from PySide import QtCore, QtGui, QtSvg, QtWidgets
 
 from ..parametry import KAT, LICZBA, TAK_NIE, TEKST, WYBOR
+from ..uwagi import liczba
 
 
 class _BezKolka:
@@ -13,7 +14,34 @@ class _BezKolka:
         zdarzenie.ignore()
 
 
-class PoleLiczby(_BezKolka, QtWidgets.QDoubleSpinBox):
+class _PoprawiaZakres(_BezKolka):
+    """Liczbę spoza zakresu da się wpisać; pole zamienia ją na najbliższą
+    dozwoloną i mówi o tym, zamiast po cichu nie przyjmować klawiszy."""
+
+    def validate(self, tekst, pozycja):
+        """Kropka z klawiatury numerycznej działa tak samo jak przecinek."""
+        wynik = super().validate(tekst.replace(".", ","), pozycja)
+        if wynik[0] == QtGui.QValidator.State.Invalid and self._liczba(tekst) is not None:
+            return (QtGui.QValidator.State.Intermediate, *wynik[1:])
+        return wynik
+
+    def fixup(self, tekst):
+        wartosc = self._liczba(tekst)
+        if wartosc is None or self.minimum() <= wartosc <= self.maximum():
+            return super().fixup(tekst)
+        dobra = min(max(wartosc, self.minimum()), self.maximum())
+        opis = f"<p>Dozwolone od {self.textFromValue(self.minimum())} do {self.textFromValue(self.maximum())}{self.suffix()}. Wpisano najbliższą wartość.</p>"
+        QtWidgets.QToolTip.showText(self.mapToGlobal(QtCore.QPoint(0, self.height())), opis, self, QtCore.QRect(), 5000)
+        return self.textFromValue(dobra) + self.suffix()
+
+    def _liczba(self, tekst):
+        try:
+            return type(self.minimum())(float(tekst.replace(self.suffix(), "").replace(" ", "").replace(",", ".")))
+        except ValueError:
+            return None
+
+
+class PoleLiczby(_PoprawiaZakres, QtWidgets.QDoubleSpinBox):
     def __init__(self, parametr):
         super().__init__()
         self.setLocale(QtCore.QLocale(QtCore.QLocale.Language.Polish))
@@ -28,12 +56,12 @@ class PoleLiczby(_BezKolka, QtWidgets.QDoubleSpinBox):
     def valueFromText(self, tekst):
         return super().valueFromText(tekst.replace(".", ","))
 
-    def validate(self, tekst, pozycja):
-        """Kropka z klawiatury numerycznej działa tak samo jak przecinek."""
-        return super().validate(tekst.replace(".", ","), pozycja)
+    def textFromValue(self, wartosc):
+        """Bez zbędnych zer: 2,4 zamiast 2,40, jak w pozostałych dodatkach."""
+        return liczba(wartosc, self.decimals())
 
 
-class PoleCalkowite(_BezKolka, QtWidgets.QSpinBox):
+class PoleCalkowite(_PoprawiaZakres, QtWidgets.QSpinBox):
     def __init__(self, parametr):
         super().__init__()
         self.setRange(int(parametr.minimum), int(parametr.maksimum))
@@ -104,7 +132,7 @@ class Pole:
 def _podpowiedz(p):
     zakres = ""
     if p.jednostka in ("mm", "%", KAT, LICZBA):
-        zakres = f" Zakres: {p.minimum:g}–{p.maksimum:g} {p.jednostka}.".replace(".", ",", 0)
+        zakres = f" Zakres: {liczba(p.minimum)}–{liczba(p.maksimum)} {p.jednostka}."
     return f"<p>{p.podpowiedz}{zakres}</p>"
 
 
@@ -139,6 +167,13 @@ class Sekcja(QtWidgets.QWidget):
         self.tresc.setVisible(otwarta)
         self.naglowek.setArrowType(QtCore.Qt.ArrowType.DownArrow if otwarta else QtCore.Qt.ArrowType.RightArrow)
 
+    def ponumeruj(self, numer=0):
+        """Numer prowadzi przez kolejne kroki trybu prostego."""
+        self.naglowek.setText(f"{numer}  {self.tytul}" if numer else self.tytul)
+
+    def otworz(self):
+        self.naglowek.setChecked(True)
+
     def dodaj_pole(self, pole):
         wiersz = self.siatka.rowCount()
         self.siatka.addWidget(pole.etykieta, wiersz, 0)
@@ -161,7 +196,7 @@ class Podglad(QtWidgets.QWidget):
     def __init__(self):
         super().__init__()
         self._rysownik = QtSvg.QSvgRenderer(self)
-        self.setMinimumHeight(190)
+        self.setMinimumHeight(170)
         self.setSizePolicy(QtWidgets.QSizePolicy.Policy.Expanding, QtWidgets.QSizePolicy.Policy.Fixed)
 
     def pokaz(self, svg):
@@ -169,7 +204,7 @@ class Podglad(QtWidgets.QWidget):
         self.update()
 
     def sizeHint(self):
-        return QtCore.QSize(380, 205)
+        return QtCore.QSize(380, 185)
 
     def paintEvent(self, _zdarzenie):
         malarz = QtGui.QPainter(self)
@@ -177,6 +212,47 @@ class Podglad(QtWidgets.QWidget):
         x, y = (self.width() - rozmiar.width()) / 2, (self.height() - rozmiar.height()) / 2
         self._rysownik.render(malarz, QtCore.QRectF(QtCore.QPointF(x, y), rozmiar))
         malarz.end()
+
+
+class Wybor(QtWidgets.QWidget):
+    """Przyciski obok siebie, z których wybrany jest dokładnie jeden."""
+
+    def __init__(self, opcje, po_wyborze):
+        """`opcje`: [(klucz, napis, podpowiedź)]"""
+        super().__init__()
+        self._po_wyborze, self.przyciski = po_wyborze, {}
+        uklad = QtWidgets.QHBoxLayout(self)
+        uklad.setContentsMargins(0, 0, 0, 0)
+        uklad.setSpacing(4)
+        for klucz, napis, podpowiedz in opcje:
+            p = przycisk(napis, podpowiedz, lambda k=klucz: self._klik(k))
+            p.setCheckable(True)
+            p.setSizePolicy(QtWidgets.QSizePolicy.Policy.Expanding, QtWidgets.QSizePolicy.Policy.Fixed)
+            self.przyciski[klucz] = p
+            uklad.addWidget(p)
+
+    def _klik(self, klucz):
+        self.ustaw(klucz)
+        self._po_wyborze(klucz)
+
+    def ustaw(self, klucz):
+        for k, p in self.przyciski.items():
+            p.setChecked(k == klucz)
+
+
+def wskaz(obszar, element, czas=1800):
+    """Przewija panel do kontrolki i na chwilę ją obrysowuje, żeby oko nie musiało jej szukać."""
+    obszar.ensureWidgetVisible(element, 0, 60)
+    strona = obszar.widget()
+    ramka = QtWidgets.QFrame(strona)
+    ramka.setAttribute(QtCore.Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+    ramka.setProperty("rola", "wskazanie")
+    ramka.setGeometry(QtCore.QRect(element.mapTo(strona, QtCore.QPoint(-4, -3)), element.size() + QtCore.QSize(8, 6)))
+    ramka.show()
+    # Zegar należy do ramki, więc znika razem z nią po zamknięciu panelu.
+    zegar = QtCore.QTimer(ramka, singleShot=True, interval=czas)
+    zegar.timeout.connect(ramka.deleteLater)
+    zegar.start()
 
 
 def etykieta(tekst, rola="opis"):

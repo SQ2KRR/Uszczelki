@@ -28,8 +28,21 @@ def ciemny_motyw():
     return QtWidgets.QApplication.palette().color(QtGui.QPalette.ColorRole.Window).lightness() < 128
 
 
+PREFERENCJE = "User parameter:BaseApp/Preferences/Mod/Uszczelki"
+
+
 def kolory():
-    return CIEMNY if ciemny_motyw() else JASNY
+    """Wygląd wybrany w panelu, a bez wyboru ten co w FreeCAD."""
+    import FreeCAD as App
+    wybrany = App.ParamGet(PREFERENCJE).GetString("Motyw", "")
+    return {"ciemny": CIEMNY, "jasny": JASNY}.get(wybrany) or (CIEMNY if ciemny_motyw() else JASNY)
+
+
+def przelacz_motyw():
+    """Zapamiętuje przeciwny wygląd i zwraca jego kolory."""
+    import FreeCAD as App
+    App.ParamGet(PREFERENCJE).SetString("Motyw", "jasny" if kolory() is CIEMNY else "ciemny")
+    return kolory()
 
 
 def arkusz(k):
@@ -37,6 +50,8 @@ def arkusz(k):
 QWidget#UszczelkiPanel, QWidget#UszczelkiTresc, QDialog#UszczelkiOkno {{ background: {k['tlo']}; color: {k['tekst']}; }}
 QLabel {{ color: {k['tekst']}; background: transparent; }}
 QLabel[rola="tytul"] {{ font-size: 15px; font-weight: 600; }}
+QLabel[rola="podtytul"] {{ color: {k['tekst_drugi']}; font-size: 11px; }}
+QLabel[rola="karta"] {{ background: {k['podniesienie']}; color: {k['tekst']}; border-left: 3px solid {k['uwaga']}; padding: 6px 8px; }}
 QLabel[rola="opis"] {{ color: {k['tekst_drugi']}; font-size: 11px; }}
 QLabel[rola="uwaga"] {{ background: {k['powierzchnia']}; border: 1px solid {k['linia']}; border-radius: 4px; padding: 6px; }}
 QToolButton[rola="sekcja"] {{ background: {k['podniesienie']}; color: {k['tekst']}; border: none; border-top: 1px solid {k['linia']};
@@ -54,7 +69,16 @@ QPushButton {{ background: {k['podniesienie']}; color: {k['tekst']}; border: 1px
   padding: 5px 10px; }}
 QPushButton:hover {{ border-color: {k['akcent']}; }}
 QPushButton:disabled {{ color: {k['linia_pola']}; border-color: {k['linia']}; }}
-QPushButton[rola="maly"] {{ min-width: 18px; max-width: 26px; padding: 4px 2px; }}
+QPushButton:checked {{ background: {k['akcent']}; color: {k['na_akcencie']}; border-color: {k['akcent']}; }}
+QPushButton[rola="maly"] {{ min-width: 0; padding: 4px 8px; }}
+QPushButton::menu-indicator {{ width: 0; image: none; }}
+QMenu {{ background: {k['powierzchnia']}; color: {k['tekst']}; border: 1px solid {k['linia_pola']}; padding: 4px; }}
+QMenu::item {{ padding: 5px 18px; }}
+QMenu::item:selected {{ background: {k['akcent']}; color: {k['na_akcencie']}; }}
+QListWidget#Wyniki {{ background: {k['powierzchnia']}; border: 1px solid {k['linia_pola']}; border-radius: 4px; }}
+QListWidget#Wyniki::item {{ padding: 4px 6px; border-bottom: 1px solid {k['linia']}; }}
+QListWidget#Wyniki::item:hover, QListWidget#Wyniki::item:selected {{ background: {k['podniesienie']}; color: {k['akcent']}; }}
+QFrame[rola="wskazanie"] {{ background: transparent; border: 2px solid {k['akcent']}; border-radius: 5px; }}
 QPushButton[rola="glowny"] {{ background: {k['akcent']}; color: {k['na_akcencie']}; border: 1px solid {k['akcent']}; font-weight: 600; }}
 QPushButton[rola="glowny"]:disabled {{ background: {k['zaglebienie']}; color: {k['linia_pola']}; border-color: {k['linia']}; }}
 QScrollArea {{ border: none; background: {k['tlo']}; }}

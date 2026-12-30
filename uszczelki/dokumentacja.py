@@ -8,7 +8,7 @@ from xml.sax.saxutils import escape
 
 import FreeCAD as App
 
-from . import WERSJA, obiekty, plaskie, rysunek, specjalne, wydruk
+from . import WERSJA, bryly_przyssawek, obiekty, plaskie, przyssawki, rysunek, specjalne, wydruk
 from . import obliczenia as obl
 from .eksport import opis_masy
 from .kontur import BladGeometrii
@@ -65,8 +65,7 @@ def _karta_prosta(obj, rodzina):
     parametry = plaskie.PARAMETRY if rodzina == "płaska" else specjalne.RODZAJE[obj.Kod].parametry
     k.wyniki = _opis_parametrow(obj, parametry) + k.wyniki
     if rodzina == "specjalna":
-        przekroj = specjalne.RODZAJE[obj.Kod].przekroj(obiekty.wartosci_specjalnej(obj))
-        k.rysunki = [("Połowa przekroju; oś obrotu po lewej", rysunek.przekroj(przekroj, bezstykowy=True))]
+        k.rysunki = [("Przekrój", przekroj_specjalnej(obj.Kod, obiekty.wartosci_specjalnej(obj)))]
     else:
         k.rysunki = [("Widok z góry", obrys_z_gory(obj.Shape, otwory=obiekty.otwory_zrodla(obj)))]
     k.wzory = [(w.nazwa, w.wzor, w.zrodlo, w.zakres) for w in (obl.WZORY["masa"],)]
@@ -101,6 +100,32 @@ def obrys_z_gory(bryla, kolory=rysunek.JASNY, otwory=()):
         r.napis((x, y), str(nr), kolory["akcent"])
     r.podpis(f"Gabaryt {obiekty.liczba(b.XLength, 1)} × {obiekty.liczba(b.YLength, 1)} × {obiekty.liczba(b.ZLength, 1)} mm")
     return r.svg()
+
+
+def przekroj_specjalnej(kod, w, kolory=rysunek.JASNY):
+    """Uszczelnienie rozcięte w płaszczyźnie osi. Bryłę, a nie sam profil, bo ucho
+    i uchwyt przyssawki nie są obrotowe i na profilu by ich nie było."""
+    r = rysunek.Plotno(460, 300, kolory, (24, 20, 56, 48))
+    bryla = specjalne.zbuduj(specjalne.RODZAJE[kod], w)
+    podpis = "Przekrój przez oś"
+    if kod == "przyssawka" and w.zakonczenie == przyssawki.DZWIGNIA:
+        y = przyssawki.mechanizm(w).szerokosc / 2 - 1
+        r.ksztalt(_ciecie(bryly_przyssawek.czesc_dzwigni(bryly_przyssawek.DZWIGNIA, w), y), kolory["czesc"], kolory["linia_czesci"], 1.2)
+        r.ksztalt(_ciecie(bryly_przyssawek.czesc_dzwigni(bryly_przyssawek.OBUDOWA, w)), kolory["czesc"], kolory["linia_czesci"], 1.2)
+        podpis = "Szare części wydrukuj ze sztywnego materiału"
+    r.ksztalt(_ciecie(bryla), kolory["material"], kolory["linia"], 1.6)
+    r.odcinek((bryla.BoundBox.XMin - 4, 0), (bryla.BoundBox.XMax + 4, 0), kolory["linia_czesci"], 2.5)
+    b = bryla.BoundBox
+    r.wymiar(rysunek.Wymiar((b.XMax, b.ZMin), (b.XMax, b.ZMax), "", "pionowy", 1), obiekty.liczba(b.ZLength, 1))
+    if kod == "przyssawka":
+        polowa = w.srednica_przyssawki / 2
+        r.wymiar(rysunek.Wymiar((-polowa, 0), (polowa, 0), "", "poziomy", -1), f"D {obiekty.liczba(w.srednica_przyssawki, 1)}")
+    r.podpis(podpis)
+    return r.svg()
+
+
+def _ciecie(bryla, y=0.0):
+    return [[(p.x, p.z) for p in drut.discretize(Deflection=0.05)] for drut in bryla.slice(App.Vector(0, 1, 0), y)]
 
 
 def _pary(teksty):

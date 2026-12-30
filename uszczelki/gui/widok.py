@@ -5,8 +5,8 @@ import FreeCADGui as Gui
 from ..obiekty import jest_uszczelka
 from ..sciezki import ikona
 
-_IKONY = {"rowek": "rowek", "pokaz": "rowek", "płaska": "plaska", "specjalna": "przepust"}
-_BARWY = {"rowek": (0.95, 0.66, 0.0), "pokaz": (0.72, 0.75, 0.78), "kopia": (0.04, 0.43, 0.56), "tuleje": (0.72, 0.75, 0.78), "płaska": (0.16, 0.2, 0.24), "specjalna": (0.16, 0.2, 0.24)}
+_IKONY = {"rowek": "rowek", "pokaz": "rowek", "płaska": "plaska", "specjalna": "przepust", "dźwignia": "przyssawka"}
+_BARWY = {"rowek": (0.95, 0.66, 0.0), "pokaz": (0.72, 0.75, 0.78), "kopia": (0.04, 0.43, 0.56), "tuleje": (0.72, 0.75, 0.78), "dźwignia": (0.85, 0.55, 0.2), "płaska": (0.16, 0.2, 0.24), "specjalna": (0.16, 0.2, 0.24)}
 
 
 class Widok:
@@ -18,6 +18,8 @@ class Widok:
         vobj.Deviation = 0.1
 
     def getIcon(self):
+        if getattr(getattr(self, "Object", None), "Kod", "") == "przyssawka":
+            return ikona("przyssawka")
         return ikona(_IKONY.get(getattr(self, "rodzina", ""), "uszczelka"))
 
     def attach(self, vobj):

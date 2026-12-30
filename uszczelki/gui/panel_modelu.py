@@ -67,6 +67,7 @@ class DzialaniaModelu:
                 raise BladGeometrii(tresc)
             return obj
         if self._wykonaj(dzialanie):
+            self._dodaj_dzwignie_do_nowej()
             self.odswiez()
             _pokaz_nowy_model(self.stan.obiekt)
 

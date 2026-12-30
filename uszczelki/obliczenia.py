@@ -55,6 +55,11 @@ WZORY = {
                                 "Warga pod czapkę, włókna skrajne. Nie obejmuje spiętrzenia w narożu szczeliny."),
     "docisk_obwodu": Wzor("Docisk na całym obwodzie", "F = (F/L)·π·D", "N", "suma po obwodzie", "Pierścień na wałku albo w otworze, D – średnica "
                           "styku. Siła nasuwania to ta wartość razy współczynnik tarcia, którego program nie zna."),
+    "sila_przyssawki": Wzor("Siła teoretyczna przyssawki", "F = p·π·R²", "N", "definicja ciśnienia; Schmalz, dobór przyssawek", "R – promień wewnątrz "
+                            "wargi, p – założone podciśnienie. Prawdziwego podciśnienia program nie zna: zależy od powierzchni i szczelności "
+                            "wydruku."),
+    "obciazenie_przyssawki": Wzor("Obciążenie do prób", "F / 2", "N", "Schmalz: współczynnik bezpieczeństwa co najmniej 2",
+                                  "Siła prostopadła do powierzchni. Na pionowej szybie przyssawka się ześlizguje i trzyma dużo mniej."),
     "skurcz": Wzor("Kompensacja skurczu", "d_mod = d / (1 − S/100)", "mm", "definicja skurczu liniowego",
                    "S z własnego pomiaru próbki kalibracyjnej. Osobno dla płaszczyzny stołu i wysokości."),
     "predkosc": Wzor("Prędkość obwodowa", "v = π·d·n / 60000", "m/s", "kinematyka", "Wałek o średnicy d w mm, n w obr/min."),

@@ -12,6 +12,9 @@ uszczelki/
   warga_osiowa.py       warga pod czapkę: kształt, ugięcie, docisk
   nakladki.py           nakładki na krawędź blachy
   dobor.py              od pomiarów do rodzaju i parametrów uszczelki
+  przyssawki.py         przyssawki: czasze, zakończenia, krzywka dźwigni, siła
+  osiowe.py             kapturek, korek, V-ring
+  podpory.py            czy potrzebne są podpory i co zmienić
   uklad.py              kierunki przekroju i kształty linii
   obliczenia.py         zgniot, rowek, siła, masa; słownik WZORY ze źródłami
   wywijanie.py          model geometryczny wywijania
@@ -19,7 +22,7 @@ uszczelki/
   materialy.py          biblioteka materiałów
   projekt.py            łączy wszystko: jedne liczby dla obiektu, panelu i API
   bryly.py kontury.py   bryły Open CASCADE i kontury
-  plaskie_opis.py plaskie.py specjalne.py rowki.py
+  plaskie_opis.py plaskie.py specjalne.py bryly_przyssawek.py rowki.py
   dopasowanie.py        odczyt ścian, krawędzi, wałków i rowków z modelu
   wlasne_profile.py     szkic, DXF, SVG, biblioteka użytkownika
   obiekty.py zalezne.py obiekty FreeCAD
@@ -46,15 +49,41 @@ Zgodność objętości z regułą Pappusa–Guldina: różnica poniżej 10⁻⁷
 |---|---|
 | `UszczelkaProfilowa` | przekrój, linia, zabudowa, druk, model źródłowy |
 | `UszczelkaPlaska` | obrys, otwory, linie wypukłe |
-| `UszczelnienieSpecjalne` | przepust, przepust do przycięcia, zaślepka, membrana, mieszek |
+| `UszczelnienieSpecjalne` | przepust, przepust do przycięcia, zaślepka, przyssawka, kapturek, korek, V-ring, membrana, mieszek |
 | `Rowek` | narzędzie rowka albo gniazdo przepustu |
 | `CzescWspolpracujaca` | wycinek części do obejrzenia złożenia |
 | `KopiaPostaci` | ta sama uszczelka przed wywinięciem albo po nim |
 | `Tuleje` | tuleje dystansowe w otworach śrub |
+| `CzescDzwigni` | obudowa, dźwignia albo sworzeń przyssawki |
 
 Wymiary są we właściwościach FreeCAD, więc działają wyrażenia i arkusze. Klasy nie trzymają własnego stanu. `onDocumentRestored` dodaje właściwości, których nie znała starsza wersja. Dokument otwarty bez dodatku zachowa bryły, ale nie przeliczy ich.
 
 Wycięcie rowka to `Part::Cut`. Oryginał pozostaje w dokumencie.
+
+## Standard panelu
+
+Panel ma ten sam układ i zachowanie co Generator Pudełek i Modelarstwo. Nowy element panelu musi go zachować.
+
+1. **Nagłówek:** znak, nazwa i wersja, a po prawej **?**, **Wygląd** i **Menu**.
+2. **Dwa tryby:** Prosty jest domyślny i ma ponumerowane kroki. Zaawansowany pokazuje wszystko. Wybór jest zapamiętany.
+3. **Ręczne zmiany:** tryb prosty mówi, co zmieniono w zaawansowanym, i nie nadpisuje tego bez zmiany pomiaru.
+4. **Szukanie** otwiera właściwą sekcję i obrysowuje pole. Spis powstaje z istniejących kontrolek, więc nie trzeba go uzupełniać.
+5. **Podpowiedź** na każdej kontrolce. Przycisk **?** wyłącza je tylko w tym panelu.
+6. **Główny przycisk** i zapis do druku są zawsze widoczne na dole, nad nimi wynik kontroli.
+7. **Kółko myszy** nie zmienia wartości, przecinek i kropka działają tak samo, a liczba spoza zakresu staje się najbliższą dozwoloną.
+8. **Stan** poznaje się po znaku, a nie tylko po kolorze: ● gotowe, ▲ ostrzeżenie, ■ błąd, ○ informacja.
+
+Punkty 1–7 sprawdza `testy/test_panel.py`.
+
+## Przyssawki i dźwignia
+
+Czasza jest obrotowa i powstaje z przekroju, a ucho, uchwyt i języczek dokleja `bryly_przyssawek.py`. Każda ścianka ma najwyżej 45° od pionu. Test `zwisajace` w `testy/pomoc.py` sprawdza to na siatce gotowej bryły, a nie na parametrach.
+
+Dźwignia jest mimośrodem. Odległość od sworznia do obudowy po obrocie o kąt `α` od pionu:
+
+`h(α) = (h₁ − r)·cos α + (h₂ − r)·sin α + r`
+
+`h₁` to położenie otwarte, `h₂ = h₁ + skok` zamknięte, a promień `r` dobrano tak, żeby największa wartość była o 0,3 mm większa od `h₂`. Dlatego dźwignia przeskakuje i nie otwiera się sama. Test obraca ją co 10° i sprawdza kolizje z obudową i trzpieniem.
 
 ## Warga pod czapkę
 

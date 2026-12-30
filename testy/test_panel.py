@@ -34,11 +34,14 @@ class TestPanel(unittest.TestCase):
         Gui.activateWorkbench("UszczelkiWorkbench")
         self.dok = App.newDocument("Panel")
         self.p = modul_panelu.pokaz_panel()
+        self.p.ustaw_tryb(True)
+        self.p.zegar_doboru.stop()
         self.p.stan.__init__()
         self.p.odswiez_wszystko()
 
     def tearDown(self):
         self.p.zegar.stop()
+        self.p.zegar_doboru.stop()
         self.p._nowa()
         Gui.Selection.clearSelection()
         App.closeDocument(self.dok.Name)
@@ -123,6 +126,166 @@ class TestPanel(unittest.TestCase):
         self._dobierz("blacha")
         self.assertAlmostEqual(self.p.stan.dane["grubosc_krawedzi_panelu"], 1.3)
 
+    # --- Wspólny standard paneli ---
+
+    def _prosty(self):
+        self.p.ustaw_tryb(False)
+        self.p._nowa()
+
+    def _przelicz_dobor(self):
+        """Zamiast czekać na zegar, tak samo jak przy zmianie z klawiatury."""
+        self.assertTrue(self.p.zegar_doboru.isActive())
+        self.p._dobierz()
+
+    def test_tryb_prosty_pokazuje_dwa_kroki(self):
+        self._prosty()
+        widoczne = [k for k, s in self.p.sekcje.items() if not s.isHidden()]
+        self.assertEqual(widoczne, ["dobor", "material"])
+        self.assertEqual(self.p.sekcje["material"].naglowek.text(), "2  Materiał i dysza")
+        self.p.ustaw_tryb(True)
+        self.assertGreater(len([s for s in self.p.sekcje.values() if not s.isHidden()]), 8)
+        self.assertEqual(self.p.sekcje["material"].naglowek.text(), "Materiał i dysza")
+
+    def test_prosty_dobiera_sam_a_zaawansowany_czeka(self):
+        self._prosty()
+        self.p.lista_doboru.setCurrentIndex(self.p.lista_doboru.findData("przyssawka"))
+        self._przelicz_dobor()
+        self.assertEqual(self.p.stan.kod, "przyssawka")
+        self.p.ustaw_tryb(True)
+        self.p.lista_doboru.setCurrentIndex(self.p.lista_doboru.findData("pokrywa"))
+        self.assertFalse(self.p.zegar_doboru.isActive())
+        self.assertEqual(self.p.stan.kod, "przyssawka")
+
+    def test_prosty_mowi_o_recznych_zmianach(self):
+        self._dobierz("pokrywa")
+        self._prosty()
+        self.assertTrue(self.p.reczne_zmiany.isHidden())
+        self.p.ustaw_tryb(True)
+        self._wpisz("wysokosc", 3.6)
+        self.p.ustaw_tryb(False)
+        self.assertIn("wysokość przekroju", self.p.reczne_zmiany.text())
+        self.p.ustaw_tryb(True)
+        self.p._ustaw_rodzaj("x_ring")
+        self.p.ustaw_tryb(False)
+        self.assertIn("zmieniono rodzaj", self.p.reczne_zmiany.text())
+
+    def test_pomiary_wracaja_z_dokumentu(self):
+        self._dobierz("przewod", srednica_kabla=6.3)
+        self.p._utworz()
+        obj = self.p.stan.obiekt
+        self._dobierz("blacha")
+        self.p._nowa()
+        self.p.wczytaj_obiekt(obj)
+        self.assertEqual(self.p.lista_doboru.currentData(), "przewod")
+        self.assertAlmostEqual(self.p.pomiary["przewod"]["srednica_kabla"], 6.3)
+        obj.PomiaryDoboru = '["przypadek z przyszłości", {}]'
+        self.p.wczytaj_obiekt(obj)
+        self.assertIsNone(self.p.stan.dobor)
+
+    def test_szukanie_otwiera_ustawienie_rodzaj_i_przypadek(self):
+        s = self.p.wyszukiwarka
+        s.pole.setText("glebokosc rowka")
+        self.assertTrue(any("Luz głębokości" in t.nazwa for t in s.trafienia), [t.nazwa for t in s.trafienia])
+        s.pole.setText("mieszek")
+        s.otworz(0)
+        self.assertEqual(self.p.stan.kod, "mieszek")
+        self.p.ustaw_tryb(False)
+        s.pole.setText("przyssawka")
+        s.otworz(0)
+        self.assertEqual(self.p.lista_doboru.currentData(), "przyssawka")
+        s.pole.setText("qwerty")
+        self.assertEqual(s.trafienia, [])
+        self.assertIn("Nic nie pasuje", s.wyniki.item(0).text())
+        s.pole.clear()
+
+    def test_przelacznik_podpowiedzi(self):
+        zdarzenie = QtGui.QHelpEvent(QtCore.QEvent.Type.ToolTip, QtCore.QPoint(2, 2), QtCore.QPoint(2, 2))
+        self.p.dymki.setChecked(True)
+        self.assertFalse(self.p.eventFilter(self.p.lista_doboru, zdarzenie))
+        self.p.dymki.setChecked(False)
+        self.assertTrue(self.p.eventFilter(self.p.lista_doboru, zdarzenie))
+        self.assertFalse(self.p.eventFilter(self.p.dymki, zdarzenie))
+        self.assertFalse(self.p.eventFilter(Gui.getMainWindow(), zdarzenie))
+        self.p.dymki.setChecked(True)
+
+    def test_wyglad_przelacza_sie_i_wraca(self):
+        przed = self.p.barwy
+        self.p._zmien_wyglad()
+        self.assertIsNot(self.p.barwy, przed)
+        self.p._zmien_wyglad()
+        self.assertIs(self.p.barwy, przed)
+
+    def test_wartosc_spoza_zakresu_jest_poprawiana(self):
+        k = self.p.pola["srednica"].kontrolka
+        k.lineEdit().setText("99999")
+        k.interpretText()
+        self.assertEqual(k.value(), k.maximum())
+
+    def test_podpory_i_druk_na_plasko(self):
+        self.p._ustaw_rodzaj("profil_d")
+        self._wpisz("srednica_walka", 150.0)
+        self._wpisz("srednica_otworu", 150.4)
+        self._wpisz("zabudowa", obl.W_WALKU)
+        self.assertIn("Potrzebne podpory", self.p.stan_podpor.text())
+        self.assertFalse(self.p.przycisk_podpor.isHidden())
+        self.p.przycisk_podpor.click()
+        self.assertIn("bez podpór", self.p.stan_podpor.text())
+        self.assertTrue(self.p.przycisk_podpor.isHidden())
+
+    def test_dzwignia_powstaje_razem_z_przyssawka(self):
+        self._dobierz("przyssawka", zakonczenie="dźwignia")
+        self.p._utworz()
+        czesci = [o for o in self.dok.Objects if obiekty.rodzina(o) == "dźwignia"]
+        self.assertEqual(len(czesci), 3, self.p.komunikat.text())
+        self.assertTrue(all(o.isValid() for o in czesci))
+        self.p._przestaw_raczke()
+        self.assertTrue(all(o.Zamknieta for o in czesci))
+        self.assertEqual(self.p.przycisk_raczki.text(), "Podnieś dźwignię")
+
+    def test_zmiana_przypadku_zmienia_istniejacy_obiekt(self):
+        """Przyssawka i kapturek to ta sama klasa obiektu; dawniej zostawał stary kształt pod nową nazwą."""
+        self._dobierz("przyssawka", zakonczenie="dźwignia")
+        self.p._utworz()
+        obj = self.p.stan.obiekt
+        self._dobierz("rurka")
+        self.p.zegar.stop()
+        self.p._zastosuj()
+        self.assertEqual((obj.Kod, obj.Label), ("kapturek", "Kapturek na rurkę"))
+        self.assertLess(obj.Shape.BoundBox.XLength, 10)
+        self.assertTrue(obj.isValid())
+        self.assertIn("Hidden", obj.getEditorMode("SrednicaPrzyssawki"))
+        # Części dźwigni już nie pasują: panel sam proponuje ich usunięcie.
+        self.assertFalse(self.p.przycisk_bez_dzwigni.isHidden())
+        self.p.przycisk_bez_dzwigni.click()
+        self.assertEqual([o for o in self.dok.Objects if not o.isValid() or obiekty.rodzina(o) == "dźwignia"], [])
+        self._dobierz("przyssawka", zakonczenie="ucho do ciągnięcia")
+        self.p.zegar.stop()
+        self.p._zastosuj()
+        self.assertEqual(obj.Kod, "przyssawka")
+        self.assertGreater(obj.Shape.BoundBox.XLength, 49)
+
+    def test_zapis_do_druku_sam_tworzy_uszczelke(self):
+        self._dobierz("rurka")
+        plik = os.path.join(tempfile.mkdtemp(), "kapturek.3mf")
+        pytanie = QtWidgets.QFileDialog.getSaveFileName
+        QtWidgets.QFileDialog.getSaveFileName = staticmethod(lambda *_: (plik, ""))
+        try:
+            self.p._zapisz_do_druku()
+        finally:
+            QtWidgets.QFileDialog.getSaveFileName = pytanie
+        self.assertTrue(os.path.getsize(plik) > 1000)
+        self.assertIn("Zapisano: kapturek.3mf", self.p.komunikat.text())
+
+    def test_ostatni_filament_jest_pamietany(self):
+        self.p._zmien_material("Professional LAB TPU 95A")
+        nowy = modul_panelu.PanelUszczelek(Gui.getMainWindow())
+        try:
+            self.assertEqual(nowy.stan.dane["material"], "Professional LAB TPU 95A")
+        finally:
+            QtWidgets.QApplication.instance().removeEventFilter(nowy)
+            nowy.deleteLater()
+            self.p._zmien_material("Bambu TPU 95A HF")
+
     def test_kropka_i_przecinek(self):
         k = self.p.pola["srednica"].kontrolka
         for tekst in ("41.5", "41,5"):
@@ -181,7 +344,7 @@ class TestPanel(unittest.TestCase):
         self._wpisz("srednica_przekroju", 4)
         self._wpisz("struktura", "wzmocniona")
         self._wpisz("obrysy", 5)
-        self.p.zaawansowany.toggle()
+        self.p.ustaw_tryb(False)
         self.p._ustaw_rodzaj("profil_d")
         self.p.zegar.stop()
         self.p._zastosuj()
@@ -189,7 +352,6 @@ class TestPanel(unittest.TestCase):
         self.assertEqual((obj.Zrodlo[0].Name, tuple(obj.Zrodlo[1])), ("Pokrywa", ("Face6",)))
         self.assertTrue(obj.isValid(), obj.getStatusString())
         self.assertAlmostEqual(obj.Placement.Base.z, 8)
-        self.p.zaawansowany.toggle()
 
     def test_nieudane_dopasowanie_nie_zmienia_wymiarow(self):
         k = self.dok.addObject("Part::Sphere", "Kula")
@@ -254,7 +416,7 @@ class TestPanel(unittest.TestCase):
         self.assertTrue(self.p.przycisk_glowny.isEnabled())
 
     def test_kazda_kontrolka_ma_podpowiedz(self):
-        rodzaje = [r.kod for r in PRZEKROJE] + ["przepust", "membrana", "mieszek", "plaska_kolnierzowa", obiekty.KOD_WLASNEGO]
+        rodzaje = [r.kod for r in PRZEKROJE] + ["przepust", "przyssawka", "membrana", "mieszek", "plaska_kolnierzowa", obiekty.KOD_WLASNEGO]
         for kod in rodzaje:
             self.p._ustaw_rodzaj(kod)
             self._sprawdz_podpowiedzi(self.p)
@@ -267,7 +429,7 @@ class TestPanel(unittest.TestCase):
                  QtWidgets.QToolButton)
         for klasa in klasy:
             for k in okno.findChildren(klasa):
-                wewnetrzna = isinstance(k.parent(), (QtWidgets.QAbstractSpinBox, QtWidgets.QComboBox, QtWidgets.QTabBar)) or k.objectName().startswith("qt_")
+                wewnetrzna = isinstance(k.parent(), (QtWidgets.QAbstractSpinBox, QtWidgets.QComboBox, QtWidgets.QTabBar, QtWidgets.QLineEdit)) or k.objectName().startswith("qt_")
                 if not wewnetrzna:
                     tekst = k.text() if hasattr(k, "text") else ""
                     self.assertTrue(k.toolTip(), f"{klasa.__name__}: {tekst} w {type(k.parent()).__name__}")
