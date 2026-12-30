@@ -13,6 +13,7 @@ import Part
 
 from . import przyssawki as ps
 from .bryly import drut, przesunieta, sprawdzona
+from .bryly_raczek import raczka
 from .elementy_przekroju import kropla
 from .jezyk import T
 from .kontur import BladGeometrii, Kontur, Luk, Odcinek
@@ -22,7 +23,8 @@ OBUDOWA, DZWIGNIA, SWORZEN = "obudowa", "dźwignia", "sworzeń"
 CZESCI = (OBUDOWA, DZWIGNIA, SWORZEN)
 LUZ_OTWORU = 0.5       # mm na stronę między trzpieniem i obudową
 LUZ_SWORZNIA = 0.3     # mm na średnicy w sztywnej dźwigni
-GRUBOSC_RACZKI = 5.0
+CIASNO = 0.1           # mm na średnicy pod wciskany pręt; otwory z drukarki i tak wychodzą ciaśniejsze
+WYBIJAK = 1.5          # mm; otworek, przez który wypchniesz pręt
 ZAGLEBIENIE = 1.5      # mm; zakończenie wchodzi w szyjkę, żeby bryły na pewno się zrosły
 
 
@@ -175,15 +177,16 @@ def _jezyczek(w):
 
 # --- Sztywne części dźwigni ---------------------------------------------------------------
 
-def czesc_dzwigni(nazwa, w, zamknieta=False):
-    """Część w położeniu roboczym: rączka stoi (otwarta) albo leży (zamknięta)."""
+def czesc_dzwigni(nazwa, w, zamknieta=False, z_moletem=True):
+    """Część w położeniu roboczym: rączka stoi (otwarta) albo leży (zamknięta).
+    Rysunek w panelu pomija moletowanie, bo go nie widać, a trwa najdłużej."""
     if w.zakonczenie != ps.DZWIGNIA:
         raise BladGeometrii(T("Ta przyssawka nie ma trzpienia pod dźwignię. Zmień zakończenie na „dźwignia”."))
     if nazwa == OBUDOWA:
         return obudowa(w)
     m = ps.mechanizm(w)
     os = V(0, 0, m.os_sworznia + (w.skok if zamknieta else 0))
-    bryla = sworzen(w) if nazwa == SWORZEN else dzwignia(w)
+    bryla = sworzen(w) if nazwa == SWORZEN else dzwignia(w, z_moletem)
     if nazwa == DZWIGNIA and not zamknieta:
         bryla = _obrocona(bryla, -90)
     return przesunieta(bryla, os)
@@ -213,30 +216,38 @@ def _ucho_obudowy(w, m):
     """Ucho leży w płaszczyźnie stropu, więc drukuje się razem z nim na stole."""
     r = w.otwor_zaczepu / 2 + 4.0
     x, z = -(m.promien_obudowy + w.otwor_zaczepu / 2 + 1.0), m.spod_stropu
-    h = ps.STROP_OBUDOWY
+    h = w.srednica_sworznia
     plytka = Part.makeBox(-x - m.promien_obudowy + 2, 2 * r, h, V(x, -r, z)).fuse(Part.makeCylinder(r, h, V(x, 0, z)))
     return plytka.cut(Part.makeCylinder(w.otwor_zaczepu / 2, h + 2, V(x, 0, z - 1)))
 
 
-def dzwignia(w):
+def dzwignia(w, z_moletem=True):
     """Dźwignia w położeniu zamkniętym, z osią sworznia w początku układu."""
-    m, n = ps.mechanizm(w), ps.promien_szyjki(w) + 0.4
+    m, n, grubosc = ps.mechanizm(w), ps.promien_szyjki(w) + 0.4, ps.policzek(w)
     r, h1, h2, gora = m.promien_krzywki, m.otwarta, m.zamknieta, m.pod_raczka
     koniec = max(h2, 8.0)
     luk = Luk((r - h1, r - h2), (r, 0.0), (0.0, r), math.pi, 1.5 * math.pi)
-    policzek = Kontur([luk, *_lamana([luk.punkt(1), (koniec, -h2), (koniec, gora + 0.5), (-h1, gora + 0.5), luk.punkt(0)])])
-    polowa = m.szerokosc / 2
-    policzki = [przesunieta(_plyta(policzek, ps.POLICZEK), V(0, znak * (n + ps.POLICZEK / 2), 0)) for znak in (-1, 1)]
-    dlugosc = max(w.dlugosc_dzwigni, koniec + polowa)
-    raczka = Part.makeBox(h1 + dlugosc - polowa, 2 * polowa, GRUBOSC_RACZKI, V(-h1, -polowa, gora))
-    raczka = raczka.fuse(Part.makeCylinder(polowa, GRUBOSC_RACZKI, V(dlugosc - polowa, 0, gora)))
-    os = Part.makeCylinder((w.srednica_sworznia + LUZ_SWORZNIA) / 2, 2 * polowa + 2, V(0, -polowa - 1, 0), V(0, 1, 0))
-    return sprawdzona(raczka.fuse(policzki).cut(os).removeSplitter())
+    obrys = Kontur([luk, *_lamana([luk.punkt(1), (koniec, -h2), (koniec, gora + 0.5), (-h1, gora + 0.5), luk.punkt(0)])])
+    policzki = [przesunieta(_plyta(obrys, grubosc), V(0, znak * (n + grubosc / 2), 0)) for znak in (-1, 1)]
+    return sprawdzona(raczka(w, z_moletem).fuse(policzki).cut(_otwor_osi(w)).removeSplitter())
+
+
+def _otwor_osi(w):
+    """Pod śrubę na wylot, pod pręt ślepy z otworkiem do wybicia."""
+    polowa, y = ps.mechanizm(w).szerokosc / 2, V(0, 1, 0)
+    if w.rodzaj_osi == ps.SRUBA:
+        return Part.makeCylinder((w.srednica_sworznia + LUZ_SWORZNIA) / 2, 2 * polowa + 2, V(0, -polowa - 1, 0), y)
+    slepy = Part.makeCylinder((w.srednica_sworznia + CIASNO) / 2, 2 * polowa + 1 - ps.ODBOJ_PRETA, V(0, -polowa - 1, 0), y)
+    return slepy.fuse(Part.makeCylinder(WYBIJAK / 2, 2 * polowa + 2, V(0, -polowa - 1, 0), y))
 
 
 def sworzen(w):
-    dlugosc = ps.mechanizm(w).szerokosc
-    return Part.makeCylinder(w.srednica_sworznia / 2, dlugosc, V(0, -dlugosc / 2, 0), V(0, 1, 0))
+    """Metalowa oś: śruba na całą szerokość albo pręt ucięty równo z policzkiem."""
+    szerokosc = ps.mechanizm(w).szerokosc
+    dlugosc = szerokosc if w.rodzaj_osi == ps.SRUBA else ps.dlugosc_preta(w)
+    # Pręt dochodzi do dna ślepego otworu, a nie do środka dźwigni.
+    poczatek = -szerokosc / 2 if w.rodzaj_osi == ps.SRUBA else szerokosc / 2 - ps.ODBOJ_PRETA - dlugosc
+    return Part.makeCylinder(w.srednica_sworznia / 2, dlugosc, V(0, poczatek, 0), V(0, 1, 0))
 
 
 def do_druku(nazwa, w):

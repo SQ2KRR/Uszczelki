@@ -4,7 +4,7 @@ import math
 import unittest
 
 from pomoc import JEST_FREECAD, generator, losowe, wymaga_freecad, zwisajace
-from uszczelki import dobor, osiowe, widocznosc
+from uszczelki import dobor, osiowe, pierscienie, widocznosc
 from uszczelki import przyssawki as ps
 from uszczelki import technologia as tech
 from uszczelki.kontur import BladGeometrii, samoprzeciecie
@@ -75,7 +75,7 @@ class TestPrzekroj(unittest.TestCase):
     def test_zrozumiale_bledy(self):
         for dane, wzor in ((dict(czasza=ps.DZWONOWA, zakonczenie=ps.DZWIGNIA), "Zmień czaszę na płaską"),
                            (dict(czasza=ps.DZWONOWA, zakonczenie=ps.BOCZNE), "Zmień czaszę na płaską"),
-                           (dict(zakonczenie=ps.BOCZNE, srednica=18.0), "co najmniej 2[0-9]"), (dict(zakonczenie=ps.DZWIGNIA, srednica=30.0), "co najmniej"),
+                           (dict(zakonczenie=ps.BOCZNE, srednica=18.0), "co najmniej 2[0-9]"), (dict(zakonczenie=ps.DZWIGNIA, srednica=30.0), "cieńszą oś"),
                            (dict(srednica=16.0, srednica_szyjki=14.0), "co najmniej"), (dict(grubosc_srodka=0.8, grubosc_brzegu=2.0), "cieńsza od brzegu"),
                            (dict(czasza=ps.MIESZKOWA, srednica=16.0), "co najmniej")):
             with self.subTest(dane), self.assertRaisesRegex(BladGeometrii, wzor):
@@ -85,7 +85,8 @@ class TestPrzekroj(unittest.TestCase):
 class TestBoczneGniazdo(unittest.TestCase):
     def test_niska_przyssawka_do_chwytaka(self):
         """Rurka 4 mm z boku: całość ma 6,8 mm, czyli rurkę, dno i 1,2 mm stropu."""
-        d = dobor.dobierz("przyssawka", {"zakonczenie": ps.BOCZNE, "srednica_przyssawki": 30, "typowa_rurka": "wężyk 4 mm"})
+        d = dobor.dobierz("przyssawka", {"zakonczenie": ps.BOCZNE, "srednica_przyssawki": 30, "typowa_rurka": "wężyk 4 mm",
+                                           "mocowanie": pierscienie.BEZ})
         w = wartosci(ps.PARAMETRY, d.parametry)
         g = ps.gniazdo_boczne(w)
         self.assertAlmostEqual(2 * g.promien, 3.8)

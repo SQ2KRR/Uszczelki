@@ -23,7 +23,8 @@ class Trafienie:
 
 
 def _uprosc(tekst):
-    return tekst.lower().translate(OGONKI)
+    """Bez ogonków i łączników, żeby „oring” znalazł O-ring."""
+    return tekst.lower().translate(OGONKI).replace("-", "")
 
 
 def znajdz(spis, fraza):
@@ -46,7 +47,7 @@ class Wyszukiwarka(QtWidgets.QWidget):
         super().__init__()
         self.zrodlo, self.trafienia, self._spis = zrodlo, [], None
         self.pole = QtWidgets.QLineEdit()
-        self.pole.setPlaceholderText(T("Szukaj ustawienia, np. luz"))
+        self.pole.setPlaceholderText(T("Szukaj, np. oring, dźwignia, luz"))
         self.pole.setToolTip(T("<p>Wpisz kawałek nazwy ustawienia, rodzaju uszczelki albo polecenia. Enter otwiera pierwszy wynik.</p>"))
         self.pole.setClearButtonEnabled(True)
         self.pole.textChanged.connect(self._szukaj)

@@ -11,6 +11,7 @@ zmianie dodatku wystarczy uruchomić skrypt jeszcze raz.
 
 import os
 import sys
+from types import SimpleNamespace
 
 KATALOG = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, KATALOG)
@@ -199,13 +200,24 @@ def _proba_wcisku(dok):
     return modele
 
 
+def _sztywne_do_wyboru(w):
+    """Obudowa i po jednej rączce z każdego kształtu, na przemian z obydwoma rodzajami moletowania."""
+    czesci = [("Obudowa", bryly_przyssawek.do_druku(bryly_przyssawek.OBUDOWA, w))]
+    for nr, ksztalt in enumerate(przyssawki.RACZKI):
+        chwyt = (przyssawki.POPRZECZNE, przyssawki.KRZYZOWE)[nr % 2]
+        wariant = SimpleNamespace(**{**vars(w), "ksztalt_raczki": ksztalt, "chwyt_raczki": chwyt})
+        czesci.append((f"Rączka {ksztalt}, {chwyt}", bryly_przyssawek.do_druku(bryly_przyssawek.DZWIGNIA, wariant)))
+    return [plik_3mf.ObiektDruku(eksport.czesc(nazwa, bryla)) for nazwa, bryla in czesci]
+
+
 def pliki_przyssawek(katalog):
-    """Próba do wydrukowania: cztery części z TPU na jednym stole i dwie sztywne na drugim. Bez ustawień drukarki."""
+    """Próba do wydrukowania: części z TPU na jednym stole, a obudowa i wszystkie rączki na drugim. Bez ustawień drukarki."""
     dok = App.newDocument("Proba", hidden=True)
     modele = []
     for etykieta, pomiary in (("Ucho 50 mm", {"zakonczenie": przyssawki.UCHO}),
                               ("Uchwyt 4,75 mm", {"zakonczenie": przyssawki.UCHWYT, "srednica_przyssawki": 40.0}),
-                              ("Niska 30 mm, rurka 4 mm", NISKA),
+                              ("Przyłącze 50 mm, wężyk 6 mm, pierścień E12", {"zakonczenie": przyssawki.PRZYLACZE, "typowa_rurka": "wężyk 6 mm"}),
+                              ("Niska 30 mm, rurka 4 mm, pierścień E5", NISKA),
                               ("Tarcza dźwigni 50 mm", {"zakonczenie": przyssawki.DZWIGNIA})):
         d = dobor.dobierz("przyssawka", pomiary)
         obj = obiekty.utworz_specjalna(dok, d.kod, d.parametry, etykieta)
@@ -213,9 +225,7 @@ def pliki_przyssawek(katalog):
         modele.append(wydruk.obiekt_druku(obj))
     eksport.zapisz_3mf(os.path.join(katalog, f"13_Przyssawki_TPU-{WERSJA}.3mf"), modele)
     w = obiekty.wartosci_specjalnej(obj)
-    sztywne = [plik_3mf.ObiektDruku(eksport.czesc(nazwa.capitalize(), bryly_przyssawek.do_druku(nazwa, w)))
-               for nazwa in (bryly_przyssawek.OBUDOWA, bryly_przyssawek.DZWIGNIA)]
-    eksport.zapisz_3mf(os.path.join(katalog, f"13_Przyssawki_czesci_sztywne-{WERSJA}.3mf"), sztywne)
+    eksport.zapisz_3mf(os.path.join(katalog, f"13_Przyssawki_czesci_sztywne-{WERSJA}.3mf"), _sztywne_do_wyboru(w))
     eksport.zapisz_3mf(os.path.join(katalog, f"13_Przyssawki_niskie_rurka_4_mm-{WERSJA}.3mf"), _proba_wcisku(dok))
     App.closeDocument(dok.Name)
 

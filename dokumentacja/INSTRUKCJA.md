@@ -1,4 +1,4 @@
-# Uszczelki 3.1 – instrukcja
+# Uszczelki 3.2 – instrukcja
 
 Dodatek do FreeCAD 1.1 i nowszych. Projektuje uszczelki i przyssawki drukowane z TPU i TPE, rowki dla nich oraz próbki technologiczne. Działa bez internetu.
 
@@ -37,7 +37,7 @@ Góra panelu działa tak samo jak w Generatorze Pudełek i Modelarstwie:
 | **?** | włącza i wyłącza podpowiedzi po najechaniu myszą |
 | **Wygląd** | przełącza panel między jasnym i ciemnym |
 | **Menu** | nowa uszczelka, gotowe zastosowania, próbki, materiały, instrukcja |
-| **Szukaj ustawienia** | znajduje pole, rodzaj uszczelki albo polecenie i od razu je otwiera |
+| **Szukaj** | znajduje pole, rodzaj uszczelki albo polecenie i od razu je otwiera; wielkość liter, ogonki i łączniki nie mają znaczenia |
 
 Do wcześniejszej uszczelki wrócisz podwójnym kliknięciem w drzewie; wrócą też pomiary, z których powstała. **Nowa** zaczyna kolejną, a poprzednia zostaje w dokumencie. Kółko myszy przewija panel i nigdy nie zmienia wartości. Liczbę spoza zakresu program zamienia na najbliższą dozwoloną i mówi o tym.
 
@@ -54,6 +54,7 @@ Cztery widoki pod rysunkiem zmieniają też położenie bryły w modelu:
 
 | Przypadek | Pomiary |
 |---|---|
+| O-ring – zwykły okrągły pierścień | średnica i grubość sznura, na przykład 40 × 3; zużyty zmierz z zewnątrz |
 | Czapka lub osłona na szyjce z rowkiem | dno rowka, szyjka obok rowka, wnętrze czapki, szerokość rowka |
 | Wałek lub rura w otworze z rowkiem | wałek, otwór, dno rowka w otworze, szerokość rowka |
 | Okrągły rowek w płaskiej pokrywie | obie średnice rowka, głębokość, szczelina między częściami |
@@ -63,7 +64,7 @@ Cztery widoki pod rysunkiem zmieniają też położenie bryły w modelu:
 | Przewód przez ściankę | otwór, grubość ścianki, przewód |
 | Koniec rurki: kapturek lub korek | średnica zewnętrzna, a do korka także grubość ścianki |
 | Obracający się wałek przy ściance | średnica wałka |
-| Przyssawka | średnica, rodzaj powierzchni, sposób wykończenia spodu i ewentualnie średnica rurki; więcej w opisie [Przyssawki](PRZYSSAWKI.md) |
+| Przyssawka | średnica, rodzaj powierzchni, sposób wykończenia spodu, a zależnie od zakończenia rurka, płytka albo rączka i oś dźwigni; więcej w opisie [Przyssawki](PRZYSSAWKI.md) |
 
 ### Które kształty warto drukować
 
@@ -79,7 +80,9 @@ Dobór w trybie prostym używa tylko kształtów, które drukują się bez podp�
 | Przewód przez ściankę | przepust, a przy nieznanej średnicy stożek do przycięcia | jeden stożek pasuje do kilku przewodów |
 | Koło lub silnik na wałku | V-ring | osłania łożysko i nie wymaga rowka |
 
-O-ring lepiej kupić, jeśli rowek pasuje do sznura ze sklepu. Drukowany z TPU 95A jest dużo twardszy od gumowego i stoi na stole tylko wąskim paskiem. Program podpowiada pasujący rozmiar.
+O-ring lepiej kupić, jeśli rowek pasuje do sznura ze sklepu. Drukowany z TPU 95A jest dużo twardszy od gumowego. Program podpowiada pasujący rozmiar.
+
+Jeśli mimo to go drukujesz, zostaw spód „lekko ścięty”. Pełny okrąg dotyka stołu tylko linią i lubi się odkleić.
 
 ### Gdy potrzebne są podpory
 

@@ -1,5 +1,16 @@
 # Historia zmian
 
+## 3.2 — 30.12.2026
+
+- **O-ring** jest pierwszy na liście. Podajesz wymiary z opakowania, na przykład 40 × 3, albo średnicę zewnętrzną zużytego pierścienia. Program podaje też rowek, który do niego pasuje. Szukanie znajduje go także po wpisaniu „oring”.
+- O-ring w płaskim rowku ma lekko ścięty spód, więc mocniej trzyma się stołu. Zgniot liczony jest od wysokości po ścięciu.
+- **Dźwignia przyssawki**: pięć kształtów rączki (prosta, łopatka, z noskiem, z kółkiem na palec, z poprzeczką), gładka albo z moletowaniem w poprzek lub krzyżowym.
+- Oś dźwigni 3, 4 albo 5 mm: śruba z nakrętką albo wciskany pręt lub gwóźdź. Program podaje długość śruby i cięcia pręta.
+- Oś, skok i rączka rosną ze średnicą przyssawki. Dźwignia pasuje teraz już do przyssawki 30 mm.
+- **Przyssawki na rurkę** mają nad płytką daszek i rowek na pierścień E (DIN 6799) albo seger (DIN 471). Program podaje średnicę otworu w płytce i rozmiar pierścienia.
+- Rysunek w panelu pokazuje rączkę z boku i z przodu, a przy mocowaniu także płytkę i pierścień.
+- Projekty z wersji 3.1 otwierają się bez zmian. Wyjątek: dźwignia z osią inną niż 4 mm dostaje policzki i obudowę dobrane do osi, więc wydrukuj wszystkie jej części od nowa.
+
 ## 3.1 — 30.12.2026
 
 - Interfejs po angielsku i rosyjsku: panel, okna, komunikaty, rysunki i karta techniczna. Dodatek bierze język z FreeCAD, a w menu **Uszczelki → Język / Language** możesz wybrać inny. Projekty z wcześniejszych wersji otwierają się bez zmian w każdym języku.

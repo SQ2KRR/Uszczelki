@@ -13,7 +13,7 @@ Wszystkie przyssawki mają tę samą czaszę i tę samą szyjkę. Zmienia się t
 | podnieść szybkę, pokrywę albo płytkę | ucho do ciągnięcia | płaska |
 | przymocować wężyk albo przewód hamulcowy do szyby | uchwyt na wężyk lub rurkę | płaska |
 | zostawić ją na dłużej bez pompki | dźwignia | płaska |
-| wysysać powietrze pompką albo strzykawką | przyłącze podciśnienia | płaska, a na wypukłym dzwonowa |
+| wysysać powietrze pompką albo strzykawką, także w płytce chwytaka | przyłącze podciśnienia | płaska, a na wypukłym dzwonowa |
 | złapać część chwytakiem w ciasnym miejscu | niskie, rurka z boku | płaska |
 | wcisnąć nóżkę albo przyssawkę we własną część | grzybek w otwór | płaska |
 
@@ -43,13 +43,13 @@ Szyjka rośnie sama, jeśli rurka albo ucho są od niej większe.
 Lista zawiera typowe średnice zewnętrzne, w tym przewód hamulcowy 4,75 mm (3/16 cala). Zmierz swoją rurkę i w razie różnicy wybierz „inna”.
 
 - **Uchwyt** obejmuje rurkę od góry. Wlot ma 78% jej średnicy, więc rurka wskakuje i nie wypada.
-- **Przyłącze** to gniazdo, w które wsuwasz rurkę albo wężyk. Trzy zadziory uszczelniają ją z zewnątrz, dlatego pasuje i miękki wężyk, i metalowa rurka. Rowek na szyjce mieści opaskę zaciskową 2,5 mm.
+- **Przyłącze** to gniazdo, w które wsuwasz rurkę albo wężyk. Trzy zadziory uszczelniają ją z zewnątrz, dlatego pasuje i miękki wężyk, i metalowa rurka. Bez mocowania w płytce szyjka ma rowek na opaskę zaciskową 2,5 mm.
 
 Gniazdo jest tylko na podciśnienie. Nie podłączaj do niego sprężonego powietrza, paliwa ani płynu hamulcowego.
 
 ## Niska przyssawka z rurką z boku
 
-Ma być płaska jak chwytak, do którego trafi. Rurkę wciskasz z boku, tuż nad tarczą, więc wysokość to niewiele więcej niż sama rurka.
+Ma być płaska jak chwytak, do którego trafi. Rurkę wciskasz z boku, tuż nad tarczą, więc wysokość to niewiele więcej niż sama rurka. Tabela podaje wysokość do spodu płytki.
 
 | Średnica | Rurka 4 mm | Rurka 6 mm |
 |---|---|---|
@@ -66,19 +66,63 @@ Rurkę trzyma sam ścisk, dlatego otwór jest domyślnie o 0,2 mm węższy od ni
 
 Pomysł sprawdził autor dodatku. Zrobił wcześniej niską przyssawkę z bocznym otworem około 4–4,5 mm do niskoprofilowego chwytaka robota i próby wypadły dobrze. Był to inny model niż ten z dodatku.
 
+## Mocowanie w płytce
+
+Przyłącze i niska przyssawka mają nad kołnierzem szyjkę, która przechodzi przez otwór w płytce chwytaka. Od góry zakładasz pierścień osadczy, a **daszek** nad rowkiem nie pozwala mu się zsunąć.
+
+![Przekrój przyssawek w płytce z pierścieniem E, model CAD](obrazy/mocowanie.png)
+
+| Przyssawka | Rurka | Pierścień E | Otwór w płytce | Seger | Otwór w płytce |
+|---|---|---|---|---|---|
+| niska 30 mm | 4 mm | E5 | 7,4 mm | Z9 | 9,4 mm |
+| niska 40 mm | 4 mm | E9 | 11,4 mm | Z12 | 12,4 mm |
+| niska 50 mm | 4 lub 6 mm | E9 | 11,4 mm | Z12 | 12,4 mm |
+| przyłącze 30 mm | 4 mm | E8 | 10,4 mm | Z10 | 10,4 mm |
+| przyłącze 50 mm | 4,75 lub 6 mm | E12 | 14,4 mm | Z14 | 14,4 mm |
+| przyłącze 80 mm | 8 mm | E15 | 20,4 mm | Z20 | 20,4 mm |
+
+- Wpisz grubość płytki. Od niej zależy wysokość rowka.
+- **Pierścień E** wsuwasz z boku, bez specjalnych szczypiec. Rowek ma co najmniej 1 mm głębokości.
+- **Seger** zakładasz od góry szczypcami. Daszek jest nad nim szerszy od otworu, więc najpierw przeciśnij go przez płytkę i seger, a potem włóż rurkę.
+- Nad niską przyssawką szyjka wystaje ponad płytkę o około 4,5 mm. Jeśli nie ma na to miejsca, wybierz „bez rowka”.
+- Pierścień potrzebuje miejsca wokół szyjki. Średnicę tego kręgu podają uwagi w panelu.
+
+Pasowanie sprawdzono tylko na modelu. Nie wiadomo jeszcze, przy jakiej sile pierścień wyrwie się z miękkiego TPU.
+
 ## Przyssawka z dźwignią
 
-Zestaw to tarcza z TPU, obudowa i dźwignia ze sztywnego materiału oraz śruba M4 z nakrętką samohamowną. Długość śruby podaje panel; dla średnicy 50 mm jest to M4 × 30.
+Zestaw to tarcza z TPU, obudowa i dźwignia ze sztywnego materiału, na przykład PETG, oraz metalowa oś.
+
+![Rączki dźwigni, model CAD](obrazy/dzwignie.png)
+
+**Rączka.** Do wyboru są: prosta, łopatka, z noskiem, z kółkiem na palec i z poprzeczką. Wszystkie pasują do tej samej obudowy. Chwyt może być gładki, z rowkami w poprzek albo z moletowaniem krzyżowym, zawsze po obu stronach.
+
+**Oś.** Program dobiera ją do przyssawki, ale możesz wymusić 3, 4 albo 5 mm. Razem z nią zmienia się grubość policzków, rączki i obudowy.
+
+| Przyssawka | Oś | Śruba | Pręt lub gwóźdź uciąć na | Skok | Długość rączki |
+|---|---|---|---|---|---|
+| 30 mm | 3 mm | M3 × 25 | 16,5 mm | 1,5 mm | 34 mm |
+| 40 mm | 3 mm | M3 × 30 | 20,5 mm | 2 mm | 41 mm |
+| 50 mm | 4 mm | M4 × 30 | 22,5 mm | 2,5 mm | 50 mm |
+| 60 mm | 4 mm | M4 × 30 | 22,5 mm | 3 mm | 59 mm |
+| 80 mm | 4 mm | M4 × 35 | 28,5 mm | 4 mm | 77 mm |
+| 100 mm | 5 mm | M5 × 40 | 30 mm | 4 mm | 95 mm |
+
+- Śruba przechodzi na wylot i ma nakrętkę samohamowną.
+- Pręt albo gwóźdź wciskasz z jednej strony. Drugi policzek ma dno, więc pręt nie wypadnie, i otworek 1,5 mm do wybicia. Jeśli po wydruku wchodzi luźno, wklej go kroplą kleju po stronie policzka; trzpień ma się obracać.
+- Oś 4 mm mieści się od średnicy 33 mm, a 5 mm od 39 mm.
+
+Złożenie:
 
 1. Połóż tarczę na stole i nałóż obudowę na trzpień.
 2. Nasuń dźwignię tak, żeby rączka stała pionowo, a trzpień był między policzkami.
-3. Włóż śrubę przez dźwignię i trzpień. Dokręć ją lekko: dźwignia ma się swobodnie obracać.
+3. Włóż oś przez dźwignię i trzpień. Śrubę dokręć lekko: dźwignia ma się swobodnie obracać.
 4. Zwilż tarczę, dociśnij do szyby i opuść rączkę. Pod koniec lekko przeskoczy i zostanie.
 5. Żeby zdjąć, podnieś rączkę i pociągnij za języczek.
 
 Linkę, hak albo śrubę M6 zaczep o ucho z boku obudowy, a nie o rączkę.
 
-Zestaw sprawdzono tylko w programie: obrót rączki co 10° bez kolizji, śruba przechodzi przez trzpień i policzki. **Nikt go jeszcze nie złożył.** Dlatego najpierw wydrukuj obudowę i dźwignię, bo są szybkie, i przymierz do nich śrubę.
+Zestaw sprawdzono tylko w programie: wszystkie rączki obracają się bez kolizji, a oś przechodzi przez trzpień i policzki. **Nikt go jeszcze nie złożył.** Dlatego najpierw wydrukuj obudowę i jedną rączkę i przymierz do nich oś.
 
 ## Szlifowanie spodu
 
@@ -109,7 +153,7 @@ Miększe TPU 85A powinno trzymać lepiej niż 95A, bo łatwiej układa się na n
 
 ## Pierwsza próba
 
-Gotowe pliki są w folderze `przyklady`: `13_Przyssawki_TPU` (ucho 50 mm, uchwyt na rurkę 4,75 mm, niska 30 mm z rurką z boku i tarcza dźwigni), `13_Przyssawki_niskie_rurka_4_mm` (trzy otwory do porównania) oraz `13_Przyssawki_czesci_sztywne` (obudowa i dźwignia). Nie zawierają ustawień drukarki, więc nastaw je według tabeli wyżej.
+Gotowe pliki są w folderze `przyklady`: `13_Przyssawki_TPU` (ucho 50 mm, uchwyt na rurkę 4,75 mm, przyłącze 50 mm z rowkiem na E12, niska 30 mm z rowkiem na E5 i tarcza dźwigni), `13_Przyssawki_niskie_rurka_4_mm` (trzy otwory do porównania) oraz `13_Przyssawki_czesci_sztywne` (obudowa 50 mm i pięć rączek na śrubę M4; niepotrzebne usuń przed krojeniem). Nie zawierają ustawień drukarki, więc nastaw je według tabeli wyżej.
 
 1. Wydrukuj przyssawkę z uchem 50 mm.
 2. Obejrzyj spód pod światło. Szpary między ścieżkami oznaczają za mały przepływ albo za wysoko ustawioną dyszę. Potem go wyszlifuj.

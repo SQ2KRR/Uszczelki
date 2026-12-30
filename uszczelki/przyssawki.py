@@ -12,6 +12,7 @@ import math
 from dataclasses import dataclass
 from itertools import groupby
 
+from . import pierscienie
 from .jezyk import T
 from .kontur import BladGeometrii, Przekroj, Wymiar, zaokraglona_lamana
 from .parametry import LICZBA, Parametr, tak_nie, wartosci, wybor
@@ -30,11 +31,17 @@ PRZEJSCIE = 2.0          # mm; stożek między czaszą i szyjką rozkłada sił�
 RYGIEL = 0.3             # mm; o tyle dźwignia przechodzi przez najwyższy punkt i dlatego sama się nie otwiera
 BRZEG_POZA_OBUDOWA = 3.0  # mm tarczy, które wystają spod obudowy i uszczelniają
 WOLNY_BRZEG = 3.0        # mm; tyle tarczy zostaje giętkie za bocznym gniazdem
-SCIANKA_OBUDOWY, STROP_OBUDOWY, POLICZEK = 3.0, 4.0, 4.5
-NAD_SWORZNIEM, SCIECIE_TRZPIENIA = 6.5, 3.0
+SCIANKA_OBUDOWY, SCIECIE_TRZPIENIA = 3.0, 3.0
 NAD_RURKA, OBOK_RURKI = 1.2, 1.6   # mm materiału nad bocznym gniazdem i po jego bokach
 NAJGRUBSZA_Z_BOKU = 6.0  # mm; strop szerszego okrągłego otworu zapadłby się bez podpór
 WSPOLCZYNNIK = 2.0       # Schmalz zaleca co najmniej 2 między siłą teoretyczną i obciążeniem
+PROSTA, LOPATKA, NOSEK, NA_PALEC, POPRZECZKA = "prosta", "łopatka", "z noskiem", "z kółkiem na palec", "z poprzeczką"
+RACZKI = (PROSTA, LOPATKA, NOSEK, NA_PALEC, POPRZECZKA)
+GLADKI, POPRZECZNE, KRZYZOWE = "gładki", "rowki w poprzek", "krzyżowe"
+CHWYTY = (GLADKI, POPRZECZNE, KRZYZOWE)
+SRUBA, PRET = "śruba z nakrętką", "pręt lub gwóźdź"
+ODBOJ_PRETA = 1.2        # mm; tyle zostaje na końcu otworu, żeby pręt nie wypadł z drugiej strony
+KOLNIERZ, LUZ_PLYTKI, LUZ_PIERSCIENIA, DASZEK = 1.5, 0.2, 0.25, 2.0   # mm; oparcie, luzy i to, co trzyma pierścień od góry
 DLUGOSCI_SRUB = (16, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80)
 
 PARAMETRY = (
@@ -64,7 +71,14 @@ PARAMETRY = (
     Parametr("dlugosc_uchwytu", "Długość uchwytu", 12.0, "Na jakiej długości uchwyt albo gniazdo obejmuje rurkę.", 6, 60, zaawansowany=True),
     Parametr("wcisk_rurki", "Wcisk rurki", 0.2, "O tyle boczny otwór jest węższy od rurki. Rurka ma wchodzić ciasno, bo sam ścisk ją trzyma "
              "i uszczelnia. Poziome otwory z TPU często wychodzą mniejsze, więc zacznij od próbki.", -0.5, 1, zaawansowany=True),
-    Parametr("srednica_sworznia", "Średnica sworznia", 4.0, "Oś dźwigni: śruba M4 albo stalowy pręt.", 2.5, 8, zaawansowany=True),
+    wybor("mocowanie", "Mocowanie w płytce", pierscienie.MOCOWANIA, "Szyjka przechodzi przez otwór w płytce chwytaka, a pierścień blokuje ją od "
+          "góry. Nad rowkiem zostaje daszek, o który pierścień się opiera."),
+    wybor("ksztalt_raczki", "Kształt rączki", RACZKI, "Łopatka jest szeroka na końcu. Nosek i kółko dają oparcie palcowi przy podnoszeniu. Za "
+          "poprzeczkę ciągniesz dwoma palcami."),
+    wybor("chwyt_raczki", "Chwyt rączki", CHWYTY, "Moletowanie po obu stronach rączki. Rowki mają ścianki pod 45°, więc drukują się bez podpór."),
+    wybor("rodzaj_osi", "Oś dźwigni", (SRUBA, PRET), "Śruba przechodzi na wylot. Pręt albo gwóźdź wciskasz z jednej strony; z drugiej otwór jest "
+          "ślepy, z małym otworkiem do wybicia."),
+    Parametr("srednica_sworznia", "Średnica osi", 4.0, "Typowe są 3, 4 i 5 mm. Od osi zależy grubość policzków, rączki i obudowy.", 2.5, 8),
     Parametr("skok", "Skok dźwigni", 2.5, "O ile dźwignia unosi środek tarczy.", 1, 5),
     Parametr("dlugosc_dzwigni", "Długość dźwigni", 50.0, "Od sworznia do końca rączki.", 30, 150),
     Parametr("otwor_zaczepu", "Otwór w uchu obudowy", 6.5, "Ucho z boku obudowy na hak, linkę albo śrubę M6. Zero je usuwa.", 0, 20),
@@ -78,8 +92,9 @@ _WSPOLNE = {"ksztalt_czaszy", "zakonczenie", "srednica_przyssawki", "grubosc_brz
 _CZASZY = {PLASKA: {"grubosc_srodka", "jezyczek"}, DZWONOWA: {"grubosc_czaszy", "szerokosc_wargi", "jezyczek"},
            MIESZKOWA: {"grubosc_czaszy", "szerokosc_wargi", "liczba_fald_czaszy", "glebokosc_faldy", "jezyczek"}}
 _ZAKONCZENIA = {UCHO: {"otwor_ucha", "grubosc_ucha"}, UCHWYT: {"srednica_rurki", "dlugosc_uchwytu"},
-                PRZYLACZE: {"srednica_rurki", "dlugosc_uchwytu"}, DZWIGNIA: {"srednica_sworznia", "skok", "dlugosc_dzwigni", "otwor_zaczepu"},
-                BOCZNE: {"srednica_rurki", "dlugosc_uchwytu", "wcisk_rurki"}, GRZYBEK: {"otwor_grzybka", "grubosc_plytki"}}
+                PRZYLACZE: {"srednica_rurki", "dlugosc_uchwytu", "mocowanie"}, DZWIGNIA: {"srednica_sworznia", "skok", "dlugosc_dzwigni", "otwor_zaczepu", "ksztalt_raczki", "chwyt_raczki",
+                                                                                     "rodzaj_osi"},
+                BOCZNE: {"srednica_rurki", "dlugosc_uchwytu", "wcisk_rurki", "mocowanie"}, GRZYBEK: {"otwor_grzybka", "grubosc_plytki"}}
 
 
 def ukryte(d):
@@ -87,6 +102,8 @@ def ukryte(d):
     if d.get("zakonczenie") not in _ZAKONCZENIA or d.get("ksztalt_czaszy") not in _CZASZY:
         return set()
     potrzebne = _WSPOLNE | _CZASZY[d["ksztalt_czaszy"]] | _ZAKONCZENIA[d["zakonczenie"]]
+    if "mocowanie" in potrzebne and d.get("mocowanie", pierscienie.BEZ) != pierscienie.BEZ:
+        potrzebne |= {"grubosc_plytki"}
     if d["zakonczenie"] == BOCZNE:
         potrzebne -= {"jezyczek"}   # Chwytak puszcza po wyłączeniu podciśnienia, a języczek zawadzałby pod rurką.
     return {p.nazwa for p in PARAMETRY} - potrzebne
@@ -99,6 +116,14 @@ def proporcje(srednica):
             "grubosc_czaszy": round(min(max(1.0, 0.024 * srednica), 2.4), 1),
             "szerokosc_wargi": round(min(max(2.0, 0.06 * srednica), 8), 1),
             "srednica_szyjki": 10.0 if srednica < 35 else 14.0 if srednica < 80 else 20.0}
+
+
+def proporcje_dzwigni(srednica):
+    """Oś, skok i rączka rosną razem z przyssawką."""
+    return {"srednica_sworznia": 3.0 if srednica < 45 else 4.0 if srednica < 90 else 5.0,
+            "skok": round(min(max(1.5, 0.05 * srednica), 4), 1),
+            "dlugosc_dzwigni": float(round(min(max(34, 0.9 * srednica + 5), 120))),
+            "otwor_zaczepu": 4.5 if srednica < 45 else 6.5}
 
 
 # --- Czasza ---------------------------------------------------------------------
@@ -201,7 +226,7 @@ def promien_szyjki(w):
     """Szyjka z parametru albo większa, jeżeli zakończenie by z niej wystawało."""
     n = w.srednica_szyjki / 2
     if w.zakonczenie == PRZYLACZE:
-        return max(n, w.srednica_rurki / 2 + 2.3)
+        return max(n, w.srednica_rurki / 2 + 2.3) if not pierscien(w) else pierscien(w).szyjka / 2 + KOLNIERZ
     if w.zakonczenie == GRZYBEK:
         return max(n, w.otwor_grzybka / 2 + 2.5)
     if w.zakonczenie == UCHO:
@@ -210,8 +235,48 @@ def promien_szyjki(w):
         return max(n, math.hypot(w.dlugosc_uchwytu / 2, 3.0))
     if w.zakonczenie == BOCZNE:
         g = gniazdo_boczne(w)
-        return max(n, math.hypot(g.poczatek, g.polowa))
+        return max(n, math.hypot(g.poczatek, g.polowa), pierscien(w).szyjka / 2 + KOLNIERZ if pierscien(w) else 0)
     return max(n, w.srednica_sworznia / 2 + 3.0)
+
+
+def pierscien(w):
+    """Pierścień osadczy albo None. Boczna rurka nie idzie przez szyjkę, więc szyjka może być cieńsza."""
+    if w.zakonczenie not in (PRZYLACZE, BOCZNE) or w.mocowanie == pierscienie.BEZ:
+        return None
+    if w.zakonczenie == BOCZNE:
+        return pierscienie.dobierz(w.mocowanie, w.srednica_szyjki - 2 * KOLNIERZ)
+    return pierscienie.dobierz(w.mocowanie, w.srednica_szyjki, w.srednica_rurki + 0.2)
+
+
+def _mocowanie(w, z):
+    """Zarys szyjki od oparcia dla płytki na wysokości `z` do daszka nad pierścieniem.
+
+    Dno daszka jest ścięte pod 45°, bo płaskie wisiałoby w druku. Pierścień
+    opiera się o jego nasadę, czyli tam, gdzie materiału jest najwięcej.
+    """
+    p = pierscien(w)
+    r, g, daszek = p.szyjka / 2, p.rowek / 2, p.daszek / 2
+    dol = z + w.grubosc_plytki + LUZ_PLYTKI
+    gora = dol + p.grubosc + LUZ_PIERSCIENIA
+    return [(r, z), (r, dol), (g, dol), (g, gora), (daszek, gora + p.oparcie), (daszek, gora + p.oparcie + DASZEK)]
+
+
+def oparcie_plytki(w):
+    """Wysokość kołnierza, na którym leży płytka."""
+    return gniazdo_boczne(w).szczyt if w.zakonczenie == BOCZNE else podstawa_zakonczenia(w)
+
+
+def otwor_w_plytce(w):
+    """Średnica otworu, w który szyjka wchodzi swobodnie."""
+    return pierscien(w).szyjka + 0.4
+
+
+def nad_plytka(w):
+    """Ile szyjki wystaje nad płytkę."""
+    wierzch = max(z for _, z in _mocowanie(w, oparcie_plytki(w)))
+    if w.zakonczenie == PRZYLACZE:
+        wierzch = max(wierzch, oparcie_plytki(w) + w.dlugosc_uchwytu)
+    return wierzch - oparcie_plytki(w) - w.grubosc_plytki
 
 
 def promien_otworu(w):
@@ -242,7 +307,8 @@ def _szczyt(w, z):
         return _gniazdo_rurki(w, n, z)
     if w.zakonczenie == BOCZNE:
         g, otwor = gniazdo_boczne(w), promien_otworu(w)
-        return [(n, g.szczyt), (0.0, g.szczyt), (0.0, g.os + otwor - 0.3), (otwor, g.os - 0.3)]
+        wierzch = [(n, g.szczyt), *(_mocowanie(w, g.szczyt) if pierscien(w) else [])]
+        return [*_ze_scieta_krawedzia(wierzch), (0.0, wierzch[-1][1]), (0.0, g.os + otwor - 0.3), (otwor, g.os - 0.3)]
     if w.zakonczenie == GRZYBEK:
         return _grzybek(w, n, z)
     if w.zakonczenie == DZWIGNIA:
@@ -251,14 +317,28 @@ def _szczyt(w, z):
     return [(n, z), (0.0, z)]
 
 
+def _ze_scieta_krawedzia(zarys, sciecie=0.8):
+    """Ścięty daszek łatwiej wchodzi w otwór; bez mocowania zarys ma jeden punkt i zostaje, jaki był."""
+    if len(zarys) < 2:
+        return zarys
+    r, z = zarys[-1]
+    return [*zarys[:-1], (r, z - sciecie), (r - sciecie, z)]
+
+
 def _gniazdo_rurki(w, n, z):
     """Gniazdo na średnicę zewnętrzną, więc pasuje i miękki wężyk, i metalowa rurka.
 
     Trzy zadziory uszczelniają rurkę, a rowek na zewnątrz trzyma opaskę 2,5 mm.
     """
     r, h = w.srednica_rurki / 2 + 0.1, z + w.dlugosc_uchwytu
-    zewnatrz, wnetrze = [], [(r + 0.6, h), (r, h - 0.6)]
-    if w.dlugosc_uchwytu >= 9:
+    zewnatrz = []
+    if pierscien(w):
+        zewnatrz = [(n, z), *_mocowanie(w, z)]
+        h = max(h, zewnatrz[-1][1])
+        zewnatrz[-1] = (zewnatrz[-1][0], h)
+        zewnatrz, n = _ze_scieta_krawedzia(zewnatrz, 0.5)[:-1], zewnatrz[-1][0] - 0.5
+    wnetrze = [(r + 0.6, h), (r, h - 0.6)]
+    if w.dlugosc_uchwytu >= 9 and not pierscien(w):
         s = z + w.dlugosc_uchwytu / 2
         zewnatrz = [(n, s - 2.3), (n - 0.8, s - 1.5), (n - 0.8, s + 1.5), (n, s + 2.3)]
     odstep = (w.dlugosc_uchwytu - 2.0) / 3
@@ -340,22 +420,28 @@ def mechanizm(w):
     """Krzywka to naroże zaokrąglone tak, żeby najwyższy punkt był o `RYGIEL`
     dalej niż położenie zamknięte: dźwignia przeskakuje i sama zostaje."""
     n, s = promien_szyjki(w), w.skok
-    zamknieta = 5.0 + 1.6 * s
+    d = w.srednica_sworznia
+    zamknieta, nad_osia = d + 1.0 + 1.6 * s, d + 2.5
     x = s + RYGIEL + math.sqrt(2 * s * RYGIEL + 2 * RYGIEL ** 2)
     strop = w.naddatek_szlifowania + w.grubosc_srodka + s + PRZEJSCIE
-    szczyt = strop + STROP_OBUDOWY
+    szczyt = strop + d
     os = szczyt + zamknieta - s
     # Trzpień przechodzi pod rączką także w połowie obrotu, więc liczy się jego przekątna.
-    przekatna = max(math.hypot(n, NAD_SWORZNIEM - SCIECIE_TRZPIENIA), math.hypot(n - SCIECIE_TRZPIENIA, NAD_SWORZNIEM))
+    przekatna = max(math.hypot(n, nad_osia - SCIECIE_TRZPIENIA), math.hypot(n - SCIECIE_TRZPIENIA, nad_osia))
     return Mechanizm(w.srednica_przyssawki / 2 - BRZEG_POZA_OBUDOWA, strop, szczyt, zamknieta - s, zamknieta, zamknieta - x, os,
-                     os + NAD_SWORZNIEM, przekatna + 0.5, 2 * (n + 0.4 + POLICZEK))
+                     os + nad_osia, przekatna + 0.5, 2 * (n + 0.4 + policzek(w)))
+
+
+def policzek(w):
+    """Grubość ścianki dźwigni po każdej stronie trzpienia; tym większa, im grubsza oś."""
+    return 0.9 * (w.srednica_sworznia + 1)
 
 
 def _sprawdz_obudowe(w):
     m = mechanizm(w)
     potrzebny = math.hypot(m.szerokosc / 2, m.zamknieta + 1)
     if m.promien_obudowy < potrzebny:
-        raise BladGeometrii(T("Dźwignia nie mieści się na obudowie. Średnica przyssawki musi mieć co najmniej {0} mm.").format(
+        raise BladGeometrii(T("Dźwignia nie mieści się na obudowie. Wybierz cieńszą oś albo przyssawkę od {0} mm.").format(
             liczba(math.ceil(2 * (potrzebny + BRZEG_POZA_OBUDOWA)), 0)))
 
 
@@ -366,9 +452,20 @@ def wierzch_tarczy(w, r):
 
 
 def sruba(w):
-    """(gwint, długość) śruby zamiast sworznia, z miejscem na nakrętkę samohamowną."""
+    """(gwint, długość) śruby z miejscem na nakrętkę samohamowną."""
     potrzebna = mechanizm(w).szerokosc + 1.3 * w.srednica_sworznia
     return f"M{liczba(w.srednica_sworznia, 1)}", next((d for d in DLUGOSCI_SRUB if d >= potrzebna), math.ceil(potrzebna))
+
+
+def dlugosc_preta(w):
+    """Pręt ucięty równo z policzkiem, w dół do pół milimetra, żeby nie wystawał."""
+    return math.floor(2 * (mechanizm(w).szerokosc - ODBOJ_PRETA)) / 2
+
+
+def opis_osi(w):
+    if w.rodzaj_osi == PRET:
+        return T("pręt lub gwóźdź {0} mm ucięty na {1} mm").format(liczba(w.srednica_sworznia, 1), liczba(dlugosc_preta(w), 1))
+    return T("śruba {0} × {1} z nakrętką samohamowną").format(*sruba(w))
 
 
 # --- Wyniki i uwagi --------------------------------------------------------------------
@@ -395,6 +492,16 @@ def _przygotowanie_spodu(w):
     return T("{0} Bez szlifowania potrzebna jest gładka płyta, bo faktura PEI przepuszcza powietrze.").format(druk)
 
 
+def _uwagi_mocowania(w):
+    p = pierscien(w)
+    wynik = [informacja(T("W płytce grubości {0} mm zrób otwór {1} mm i załóż od góry pierścień {2}. Zostaw na niego nad płytką krąg o średnicy "
+                          "{3} mm.").format(liczba(w.grubosc_plytki), liczba(otwor_w_plytce(w), 1), p.nazwa, liczba(p.wolne, 1)))]
+    if w.mocowanie == pierscienie.SEGER:
+        wynik.append(informacja(T("Daszek nad segerem ma {0} mm i jest szerszy od otworu. Przeciśnij go przez płytkę i seger, zanim włożysz rurkę.").format(
+            liczba(p.daszek, 1))))
+    return wynik
+
+
 def uwagi(w):
     wynik = [informacja(_przygotowanie_spodu(w)),
              informacja(T("Wydruk powoli przepuszcza powietrze. Zanim coś zawiesisz, zostaw próbny ciężar na dobę. Nie wieszaj nad ludźmi."))]
@@ -402,11 +509,12 @@ def uwagi(w):
         wynik.append(ostrzezenie(T("Głęboka czasza dobrze trzyma tylko z pompką. Dociskana ręką zostawia w środku dużo powietrza; do szkła i "
                                    "płytek wybierz płaską.")))
     if w.zakonczenie == DZWIGNIA:
-        gwint, dlugosc = sruba(w)
-        wynik.append(informacja(T("Do złożenia: obudowa i dźwignia ze sztywnego materiału oraz śruba {0} × {1} z nakrętką samohamowną. Obie części "
-                                  "dodaje przycisk „Dodaj obudowę i dźwignię”.").format(gwint, dlugosc)))
+        wynik.append(informacja(T("Do złożenia: obudowa i dźwignia ze sztywnego materiału oraz {0}. Obie części dodaje przycisk „Dodaj obudowę i "
+                                  "dźwignię”.").format(opis_osi(w))))
     if w.zakonczenie == BOCZNE:
         wynik.append(informacja(T("Wsuń rurkę do oporu. Trzyma ją sam ścisk, więc po wydruku sprawdź, czy nie obraca się luźno.")))
+    if pierscien(w):
+        wynik += _uwagi_mocowania(w)
     if w.zakonczenie in (PRZYLACZE, BOCZNE):
         wynik.append(informacja(T("Gniazdo jest tylko na podciśnienie. Nie podłączaj do niego sprężonego powietrza, paliwa ani płynu hamulcowego.")))
     return wynik

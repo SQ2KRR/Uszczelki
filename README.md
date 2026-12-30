@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Uszczelki.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Uszczelki"></p>
 
-# Uszczelki 3.1
+# Uszczelki 3.2
 
 **Polski** · [English](README.en.md) · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Wpisujesz wymiary z suwmiarki, a dodatek dobiera uszczelkę, rowek i ustawienia 
 
 | Wersja | Stan | Wymagania | Licencja |
 |:---:|:---:|:---:|:---:|
-| 3.1 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 3.2 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Pobierz wersję 3.1](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-3.1.zip)
+### [⬇ Pobierz wersję 3.2](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-3.2.zip)
 
 <table>
 <tr>
@@ -25,9 +25,10 @@ Wpisujesz wymiary z suwmiarki, a dodatek dobiera uszczelkę, rowek i ustawienia 
 
 ## Możliwości
 
-- Dobór z pomiarów: czapki, pokrywy, wałki, przewody, krawędzie blachy, rurki i przyssawki
+- Dobór z pomiarów: O-ringi, czapki, pokrywy, wałki, przewody, krawędzie blachy, rurki i przyssawki
 - 26 przekrojów, uszczelki płaskie, przepusty, zaślepki, kapturki, korki, V-ringi, membrany i mieszki
-- Przyssawki z uchem, dźwignią, uchwytem na wężyk lub rurkę i przyłączem podciśnienia, także niskie z rurką z boku do chwytaka
+- Przyssawki z uchem, uchwytem na wężyk lub przyłączem podciśnienia; do chwytaka mocujesz je pierścieniem E albo segerem
+- Dźwignie do przyssawek: pięć rączek, moletowany chwyt i oś ze śruby, pręta albo gwoździa 3, 4 lub 5 mm
 - Panel mówi, czy wydruk obejdzie się bez podpór; rowki i obliczenia zgniotu, wypełnienia oraz rozciągnięcia
 - Eksport 3MF, STL i STEP oraz profile dla Bambu Studio, OrcaSlicera i PrusaSlicera
 

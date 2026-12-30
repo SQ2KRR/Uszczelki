@@ -71,6 +71,45 @@ class TestCzapka(unittest.TestCase):
         self.assertIn("58 × 2 mm", opis)
 
 
+class TestORing(unittest.TestCase):
+    """Zwykły O-ring ma być pierwszy na liście i przyjmować wymiary z opakowania."""
+
+    def test_jest_pierwszy_i_nazywa_sie_o_ring(self):
+        pierwszy = next(iter(D.PRZYPADKI.values()))
+        self.assertEqual(pierwszy.kod, "o_ring")
+        self.assertTrue(pierwszy.nazwa.startswith("O-ring"))
+
+    def test_wymiary_ze_sklepu(self):
+        p = projekt(D.dobierz("o_ring", {"srednica_oringu": 40, "grubosc_sznura": 3}))
+        d1, d2, _ = p.srednice()
+        self.assertAlmostEqual(d1, 40)
+        self.assertAlmostEqual(d2, 46)
+        self.assertAlmostEqual(p.przekroj.wysokosc(), 2.7)
+        self.assertAlmostEqual(p.przekroj.szerokosc(), 3)
+
+    def test_pomiar_z_zewnatrz_daje_ten_sam_pierscien(self):
+        self.assertEqual(D.dobierz("o_ring", {"srednica_oringu": 46, "mierzona_srednica": D.NA_ZEWNATRZ}).parametry, D.dobierz("o_ring").parametry)
+        with self.assertRaisesRegex(BladGeometrii, "za gruby"):
+            D.dobierz("o_ring", {"srednica_oringu": 6, "mierzona_srednica": D.NA_ZEWNATRZ})
+
+    def test_podany_rowek_naprawde_pasuje(self):
+        for sznur in (1.5, 3, 6):
+            p = projekt(D.dobierz("o_ring", {"grubosc_sznura": sznur}))
+            z = O.dobierz_zabudowe(O.OSIOWA, p.przekroj, 18, 80, 0, 0)
+            self.assertAlmostEqual(z.zgniot, 18)
+            self.assertIn(f"głęboki na {z.glebokosc:.1f} mm".replace(".", ","), " ".join(D.dobierz("o_ring", {"grubosc_sznura": sznur}).opis))
+
+    def test_sciety_spod_trzyma_sie_stolu(self):
+        """Pełny okrąg dawał ostrzeżenie o wąskiej pierwszej warstwie już przy domyślnych wymiarach."""
+        def ostrzezenia(kod, **pomiary):
+            return [str(u) for u in projekt(D.dobierz(kod, pomiary)).uwagi(DO_DRUKU) if "Pierwsza warstwa" in str(u)]
+        for kod, pomiary in (("o_ring", {}), ("o_ring", {"grubosc_sznura": 2}), ("pokrywa", {"rodzaj_czolowej": D.O_RING}),
+                             ("pokrywa_prostokatna", {"rodzaj_czolowej": D.O_RING})):
+            with self.subTest(kod, **pomiary):
+                self.assertEqual(ostrzezenia(kod, **pomiary), [])
+        self.assertTrue(ostrzezenia("o_ring", spod_oringu=D.OKRAGLY))
+
+
 class TestPozostale(unittest.TestCase):
     def test_domyslne_pomiary_nie_daja_bledow(self):
         for kod, przypadek in D.PRZYPADKI.items():

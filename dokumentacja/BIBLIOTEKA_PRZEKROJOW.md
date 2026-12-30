@@ -1,10 +1,10 @@
-# Biblioteka przekrojów – Uszczelki 3.1
+# Biblioteka przekrojów – Uszczelki 3.2
 
 Plik powstaje z kodu poleceniem `python3 narzedzia/zbuduj_dokumentacje.py`. Rysunki pokazują wymiary domyślne.
 
 ## O-ring
 
-Kod: `o_ring`. Przekrój kołowy. Uniwersalny, do rowka; na stole opiera się tylko linią.
+Kod: `o_ring`. Zwykły okrągły pierścień do rowka. Lekko ścięty spód pewniej trzyma się stołu.
 
 ![O-ring](obrazy/przekroj_o_ring.svg)
 
@@ -488,7 +488,11 @@ Kod: `przyssawka`. Czasza i szyjka wspólne dla sześciu zakończeń. Opis i dob
 | Średnica rurki lub wężyka | `srednica_rurki` | 4,75 mm | 2–40 | Średnica zewnętrzna. Przewód hamulcowy ma zwykle 4,75 mm. |
 | Długość uchwytu | `dlugosc_uchwytu` | 12 mm | 6–60 | Na jakiej długości uchwyt albo gniazdo obejmuje rurkę. |
 | Wcisk rurki | `wcisk_rurki` | 0,2 mm | -0,5–1 | O tyle boczny otwór jest węższy od rurki. Rurka ma wchodzić ciasno, bo sam ścisk ją trzyma i uszczelnia. Poziome otwory z TPU często wychodzą mniejsze, więc zacznij od próbki. |
-| Średnica sworznia | `srednica_sworznia` | 4 mm | 2,5–8 | Oś dźwigni: śruba M4 albo stalowy pręt. |
+| Mocowanie w płytce | `mocowanie` | bez rowka | bez rowka; pierścień E; seger | Szyjka przechodzi przez otwór w płytce chwytaka, a pierścień blokuje ją od góry. Nad rowkiem zostaje daszek, o który pierścień się opiera. |
+| Kształt rączki | `ksztalt_raczki` | prosta | prosta; łopatka; z noskiem; z kółkiem na palec; z poprzeczką | Łopatka jest szeroka na końcu. Nosek i kółko dają oparcie palcowi przy podnoszeniu. Za poprzeczkę ciągniesz dwoma palcami. |
+| Chwyt rączki | `chwyt_raczki` | gładki | gładki; rowki w poprzek; krzyżowe | Moletowanie po obu stronach rączki. Rowki mają ścianki pod 45°, więc drukują się bez podpór. |
+| Oś dźwigni | `rodzaj_osi` | śruba z nakrętką | śruba z nakrętką; pręt lub gwóźdź | Śruba przechodzi na wylot. Pręt albo gwóźdź wciskasz z jednej strony; z drugiej otwór jest ślepy, z małym otworkiem do wybicia. |
+| Średnica osi | `srednica_sworznia` | 4 mm | 2,5–8 | Typowe są 3, 4 i 5 mm. Od osi zależy grubość policzków, rączki i obudowy. |
 | Skok dźwigni | `skok` | 2,5 mm | 1–5 | O ile dźwignia unosi środek tarczy. |
 | Długość dźwigni | `dlugosc_dzwigni` | 50 mm | 30–150 | Od sworznia do końca rączki. |
 | Otwór w uchu obudowy | `otwor_zaczepu` | 6,5 mm | 0–20 | Ucho z boku obudowy na hak, linkę albo śrubę M6. Zero je usuwa. |

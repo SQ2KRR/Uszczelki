@@ -186,6 +186,9 @@ class TestPanel(unittest.TestCase):
         s = self.p.wyszukiwarka
         s.pole.setText("glebokosc rowka")
         self.assertTrue(any("Luz głębokości" in t.nazwa for t in s.trafienia), [t.nazwa for t in s.trafienia])
+        for fraza in ("oring", "o-ring", "O ring"):
+            s.pole.setText(fraza)
+            self.assertTrue(s.trafienia[0].nazwa.startswith("O-ring"), fraza)
         s.pole.setText("mieszek")
         s.otworz(0)
         self.assertEqual(self.p.stan.kod, "mieszek")

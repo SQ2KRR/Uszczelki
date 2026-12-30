@@ -1,4 +1,4 @@
-# Stan projektu – Uszczelki 3.1
+# Stan projektu – Uszczelki 3.2
 
 Stan na 2026-12-30.
 
@@ -8,12 +8,13 @@ Stan na 2026-12-30.
 
 | Funkcja | Test | Okno | Próba |
 |---|---|---|---|
-| Dobór z pomiarów (10 przypadków) | tak | tak | pasowanie |
+| Dobór z pomiarów (11 przypadków, O-ring pierwszy) | tak | tak | pasowanie |
 | Panel: Prosty i Zaawansowany, szukanie, podpowiedzi, wygląd, menu | tak | tak | – |
 | Interfejs po polsku, angielsku i rosyjsku | tak | tak | czytanie przez osoby, dla których to język ojczysty |
 | Porada o podporach i druk na płasko | tak | tak | – |
 | Przyssawki: trzy czasze, sześć zakończeń | tak | tak | **tak** – czy i ile trzymają |
-| Dźwignia: obrót bez kolizji, przeskok, śruba przez trzpień | tak | tak | **tak** – nikt nie złożył zestawu |
+| Dźwignia: pięć rączek, moletowanie, śruba albo pręt 3–5 mm, obrót bez kolizji, przeskok | tak | tak | **tak** – nikt nie złożył zestawu |
+| Mocowanie szyjki w płytce: rowek na pierścień E albo seger, daszek | tak | tak | **tak** – pasowanie i siła wyrwania z TPU |
 | Kapturek, korek, V-ring | tak | tak | **tak** – pasowanie i trwałość |
 | Warga pod czapkę: kształt, ugięcie, docisk | tak | tak | **tak** – siła nasuwania i szczelność |
 | Nakładki na krawędź blachy, taśma prosta | tak | tak | trzymanie na blasze |
@@ -39,29 +40,32 @@ Stan na 2026-12-30.
 | Własne przekroje: szkic, DXF, SVG, biblioteka | tak | tak | – |
 | API | tak | – | – |
 
-## Wyniki testów wersji 3.1
+## Wyniki testów wersji 3.2
 
 Testy uruchomiono z paczki zainstalowanej w czystym profilu FreeCAD.
 
 | Środowisko | Uruchomione | Wynik | Pominięte |
 |---|---|---|---|
-| FreeCAD 1.1.3 z oknem (Linux) | 245 | wszystkie poprawne | 1 |
-| FreeCAD 26.3 z oknem (Linux) | 245 | wszystkie poprawne | 1 |
-| Python bez FreeCAD | 245 | wszystkie poprawne | 128 (bryły, dokumenty, panel, kod Bambu Studio) |
+| FreeCAD 1.1.3 z oknem (Linux) | 272 | wszystkie poprawne | 1 |
+| FreeCAD 26.3 z oknem (Linux) | 272 | wszystkie poprawne | 1 |
+| Python bez FreeCAD | 272 | wszystkie poprawne | 137 (bryły, dokumenty, panel, kod Bambu Studio) |
 
 Test pominięty w dwóch pierwszych wierszach porównuje nazwy ustawień z kodem źródłowym Bambu Studio. Przeszedł przy wersji 1.0, a nazwy się od tego czasu nie zmieniły.
 
-Przykłady z poprzednich wersji otwarto i przeliczono z interfejsem rosyjskim w FreeCAD 1.1.3: żaden ze 107 obiektów nie zmienił objętości.
+Przykłady z poprzednich wersji, także przyssawki z 3.1, otwarto i przeliczono z interfejsem rosyjskim w FreeCAD 1.1.3: żaden ze 117 obiektów nie zmienił objętości.
 
-Krojenie w PrusaSlicerze 2.7.2 z konfiguracją z dodatku i wyłączonymi podporami: osiem przyssawek, kapturek, korek, V-ring i membrana, a do tego obudowa i dźwignia z ogólnymi ustawieniami. Program tnący nie zgłosił potrzeby podpór. Pierwsze warstwy przyssawek, korka i V-ringu obejrzano na ścieżkach.
+Krojenie w PrusaSlicerze 2.7.2 z wyłączonymi podporami, wersja 3.2: pięć części z TPU, trzy niskie przyssawki z szyjką oraz obudowa z pięcioma rączkami. Program tnący nie zgłosił potrzeby podpór.
+
+Wcześniej, z konfiguracją z dodatku: osiem przyssawek, kapturek, korek, V-ring i membrana, a do tego obudowa i dźwignia z ogólnymi ustawieniami. Program tnący nie zgłosił potrzeby podpór. Pierwsze warstwy przyssawek, korka i V-ringu obejrzano na ścieżkach.
 
 ## Czego nie sprawdzono
 
-- Wydruku przyssawek, kapturka, korka i V-ringu z tego dodatku. Siła przyssawki wynika z samego ciśnienia i pola. Autor drukował wcześniej inne modele: przyssawki 3 cm po wyszlifowaniu podnosiły kawałek blachy 2,4 mm, a niska z bocznym otworem 4–4,5 mm do chwytaka też wypadła dobrze.
+- Wydruku O-ringu, przyssawek, rączek, kapturka, korka i V-ringu z tego dodatku. Siła przyssawki wynika z samego ciśnienia i pola. Autor drukował wcześniej inne modele: przyssawki 3 cm po wyszlifowaniu podnosiły kawałek blachy 2,4 mm, a niska z bocznym otworem 4–4,5 mm do chwytaka też wypadła dobrze.
+- Pierścienia E i segera w szyjce z TPU. Wymiary rowka pochodzą z tabel norm, ale miękki materiał ugina się inaczej niż stal. Nie wiadomo, przy jakiej sile pierścień się wyrwie i czy daszek pod seger łatwo przejdzie przez otwór.
 - Tłumaczeń przez osobę, dla której angielski albo rosyjski to język ojczysty. Testy sprawdzają komplet zdań, liczby i pola, a nie styl.
 - Szczelności, siły, trwałości i odporności na temperaturę.
 - Windows, Flatpaka i AppImage. Kod używa ścieżek podanych przez FreeCAD, ale nie był tam uruchomiony.
-- Okna Bambu Studio i OrcaSlicera oraz wysłania zadania do drukarki. Nowych kształtów z wersji 2.0 i 3.0 nie krojono silnikiem Bambu Studio.
+- Okna Bambu Studio i OrcaSlicera oraz wysłania zadania do drukarki. Nowych kształtów od wersji 2.0 nie krojono silnikiem Bambu Studio.
 - Pliku `przyklady/11_Oslona_anteny_warga-2.0.3mf` w Bambu Studio. Ustawienia drukarki i filamentu ma z przykładu 02, który tam krojono; zmienione są warstwa i liczba obrysów.
 - Bambu Handy. Nie wiadomo, czy zachowa ustawienia z projektu 3MF.
 
@@ -78,8 +82,8 @@ Krojenie w PrusaSlicerze 2.7.2 z konfiguracją z dodatku i wyłączonymi podpora
 
 ## Co dalej
 
-1. Wydrukować trzy niskie przyssawki z rurką 4 mm i wybrać wcisk.
-2. Wydrukować przyssawkę z uchem 50 mm i zmierzyć siłę wagą haczykową. Potem złożyć zestaw z dźwignią.
+1. Wydrukować trzy niskie przyssawki z rurką 4 mm, wybrać wcisk i sprawdzić, jak trzyma pierścień E5.
+2. Wydrukować przyssawkę z uchem 50 mm i zmierzyć siłę wagą haczykową. Potem złożyć zestaw z dźwignią i wybrać najwygodniejszą rączkę.
 3. Wydrukować trzy pierścienie osłony anteny (przykład 11) i zapisać, który docisk pasuje.
 4. Wydrukować kalibrację wymiarów i jeden zestaw warg, wpisać wyniki do profilu materiału.
 5. Na podstawie wyników poprawić ugięcie wargi w `dobor.py` i progi kontroli drukowalności.

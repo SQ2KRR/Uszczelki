@@ -6,9 +6,9 @@ parametrów. Dalej obiekt zachowuje się jak każdy inny i można go poprawić.
 """
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
-from . import nakladki, przyssawki
+from . import nakladki, pierscienie, przyssawki
 from . import obliczenia as obl
 from . import technologia as tech
 from . import warga_osiowa as warga
@@ -16,7 +16,7 @@ from .jezyk import T
 from .kontur import BladGeometrii
 from .parametry import Parametr, wartosci, wybor
 from .przekroje import rodzaj
-from .uklad import ODCINEK, OKRAG, PROSTOKAT
+from .uklad import ODCINEK, OKRAG, PROSTOKAT, W_GORE
 from .uwagi import liczba
 
 LEKKI, NORMALNY, MOCNY = "lekki", "normalny", "mocny"
@@ -160,16 +160,37 @@ def _obrysy_podstawy(miejsce, druk):
                           "albo wybierz O-ring.").format(liczba(druk.dysza), liczba(druk.sciezka + 0.3 - miejsce)))
 
 
-def _wymiary_o_ringu(m, w, _druk):
-    zgniot = _ZGNIOT[w.docisk]
+def _splaszczony(sznur):
+    """O tyle ścięty spód daje pierwszą warstwę szerokości 0,6 sznura, a O-ring zostaje okrągły tam, gdzie uszczelnia."""
+    return round(0.1 * sznur, 2)
+
+
+def _o_ring(w, _druk):
+    """Zwykły O-ring podany tak, jak w sklepie: średnica × grubość sznura."""
+    d, sznur = w.srednica_oringu, w.grubosc_sznura
+    wewnetrzna = d if w.mierzona_srednica == WEWNATRZ else d - 2 * sznur
+    if wewnetrzna < sznur / 2:
+        raise BladGeometrii(T("Sznur jest za gruby na tak mały pierścień. Zmniejsz grubość albo zwiększ średnicę."))
+    parametry = {"srednica_przekroju": sznur, "splaszczenie": _splaszczony(sznur) if w.spod_oringu == SCIETY else 0.0}
+    rowek = obl.dobierz_zabudowe(obl.OSIOWA, rodzaj("o_ring").buduj(parametry), _ZGNIOT[NORMALNY], 80, 0, 0)
+    return Dobor("o_ring", {**parametry, "zabudowa": obl.SWOBODNA, "kierunek_swobodny": W_GORE, "ksztalt_drogi": OKRAG,
+                            "wymiar_nadrzedny": "średnica wewnętrzna", "srednica": wewnetrzna}, [
+        T("O-ring {0} × {1} mm, na zewnątrz {2} mm.").format(liczba(wewnetrzna), liczba(sznur), liczba(wewnetrzna + 2 * sznur)),
+        T("Pasuje do niego rowek głęboki na {0} mm i szeroki na {1} mm.").format(liczba(rowek.glebokosc, 1), liczba(rowek.szerokosc, 1)),
+        T("TPU jest dużo twardsze niż guma. Jeśli części schodzą się za ciężko, wybierz niżej przypadek ze swoim rowkiem i miękką uszczelkę.")])
+
+
+def _wymiary_o_ringu(m, w, _druk, sciety=False):
+    """`sciety`: spód leży na dnie rowka i na stole, więc można go spłaszczyć. Zgniot liczymy od wysokości, która zostaje."""
+    zgniot, zostaje = _ZGNIOT[w.docisk], 0.9 if sciety else 1.0
     # Producenci każą zostawić w rowku co najmniej 15% wolnego miejsca.
     najwiekszy = min(math.sqrt(4 / math.pi * 0.84 * m.wolne * m.szerokosc), m.szerokosc - 0.1)
-    sznur = round(min(m.wolne / (1 - zgniot / 100), najwiekszy), 2)
-    faktyczny = (1 - m.wolne / sznur) * 100
+    sznur = round(min(m.wolne / (1 - zgniot / 100) / zostaje, najwiekszy), 2)
+    faktyczny = (1 - m.wolne / (sznur * zostaje)) * 100
     if faktyczny < 8:
-        raise BladGeometrii(T("Rowek {0} × {1} mm jest za wąski na O-ring: zgniot wyszedłby {2}%. Wybierz wargę.").format(
+        raise BladGeometrii(T("Rowek {0} × {1} mm jest za wąski na O-ring: zgniot wyszedłby {2}%. Wybierz inny rodzaj.").format(
             liczba(m.szerokosc), liczba(m.wolne), liczba(max(0, faktyczny), 0)))
-    return "o_ring", {"srednica_przekroju": sznur, "splaszczenie": 0.0}, [
+    return "o_ring", {"srednica_przekroju": sznur, "splaszczenie": _splaszczony(sznur) if sciety else 0.0}, [
         T("Sznur {0} mm, zgniot {1}%. Lity pierścień z TPU jest dużo twardszy niż gumowy. Jeśli części schodzą się za ciężko, wybierz rodzaj miękki.").format(
             liczba(sznur), liczba(faktyczny, 0))]
 
@@ -185,11 +206,15 @@ def _kupny_o_ring(m, srednica):
 
 # --- Rowek w płaskiej powierzchni ------------------------------------------------
 
+def _sciety_o_ring(m, w, druk):
+    return _wymiary_o_ringu(m, w, druk, sciety=True)
+
+
 def _czolowa(w, druk):
     if w.srednica_zewn_rowka - w.srednica_wewn_rowka < 1:
         raise BladGeometrii(T("Zewnętrzna średnica rowka musi być co najmniej o 1 mm większa od wewnętrznej."))
     m = _Miejsce(w.glebokosc_rowka_pokrywy, (w.srednica_zewn_rowka - w.srednica_wewn_rowka) / 2, w.szczelina_pokrywy)
-    kod, wymiary, opis = {O_RING: _wymiary_o_ringu, PROFIL_D: _wymiary_d, KOMOROWY: _wymiary_komorowego}[w.rodzaj_czolowej](m, w, druk)
+    kod, wymiary, opis = {O_RING: _sciety_o_ring, PROFIL_D: _wymiary_d, KOMOROWY: _wymiary_komorowego}[w.rodzaj_czolowej](m, w, druk)
     return Dobor(kod, {"zabudowa": obl.OSIOWA, "ksztalt_drogi": "okrąg", "wymiar_nadrzedny": "średnica podziałowa",
                        "srednica": (w.srednica_wewn_rowka + w.srednica_zewn_rowka) / 2, "glebokosc_rowka": m.glebokosc,
                        "szerokosc_rowka": m.szerokosc, "szczelina": m.szczelina, "bez_rowka": False, **wymiary}, opis)
@@ -199,7 +224,7 @@ def _obwodowa(w, druk):
     """Rowek dookoła prostokątnej pokrywy. Uszczelka biegnie jego środkiem."""
     m = _Miejsce(w.glebokosc_rowka_pokrywy, w.szerokosc_rowka, w.szczelina_pokrywy)
     dlugosc, szerokosc = w.dlugosc_rowka - m.szerokosc, w.szerokosc_pokrywy - m.szerokosc
-    kod, wymiary, opis = {PROFIL_D: _wymiary_d, O_RING: _wymiary_o_ringu, KOMOROWY: _wymiary_komorowego}[w.rodzaj_czolowej](m, w, druk)
+    kod, wymiary, opis = {PROFIL_D: _wymiary_d, O_RING: _sciety_o_ring, KOMOROWY: _wymiary_komorowego}[w.rodzaj_czolowej](m, w, druk)
     promien = w.promien_rowka - m.szerokosc / 2
     if promien < m.szerokosc / 2 + 0.1:
         raise BladGeometrii(T("Naroże rowka jest za ostre. Jego zewnętrzny promień musi mieć co najmniej {0} mm.").format(
@@ -297,6 +322,8 @@ KAPTUREK, KOREK = "kapturek na zewnątrz", "korek do środka"
 SZLIFOWANY, Z_PLYTY = "szlifowany papierem", "prosto z gładkiej płyty"
 NADDATEK = 0.2          # mm; jedna warstwa wystarcza, żeby zetrzeć fakturę płyty
 GLADKA, WYPUKLA, SKOKOWA = "gładka i płaska", "lekko wypukła lub nierówna", "różna wysokość"
+DO_SREDNICY, OSIE = "dobrana do przyssawki", {"3 mm": 3.0, "4 mm": 4.0, "5 mm": 5.0}
+_W_PLYTCE = (przyssawki.PRZYLACZE, przyssawki.BOCZNE)
 _NA_RURKE = (przyssawki.UCHWYT, przyssawki.PRZYLACZE, przyssawki.BOCZNE)
 _CZASZE = {GLADKA: przyssawki.PLASKA, WYPUKLA: przyssawki.DZWONOWA, SKOKOWA: przyssawki.MIESZKOWA}
 
@@ -336,22 +363,43 @@ def _przyssawka(w, _druk):
         parametry["srednica_rurki"] = srednica_rurki(w)
     if w.zakonczenie == przyssawki.BOCZNE:
         parametry["dlugosc_uchwytu"] = przyssawki.dlugosc_gniazda(w.srednica_przyssawki, parametry["srednica_rurki"])
+    if w.zakonczenie == przyssawki.DZWIGNIA:
+        parametry.update(_dzwignia(w))
+    if w.zakonczenie in _W_PLYTCE:
+        parametry["mocowanie"] = w.mocowanie
+    if w.zakonczenie == przyssawki.GRZYBEK or w.zakonczenie in _W_PLYTCE and w.mocowanie != pierscienie.BEZ:
+        parametry["grubosc_plytki"] = w.grubosc_plytki
     if w.zakonczenie in przyssawki.TYLKO_PLASKA:
         parametry["ksztalt_czaszy"] = przyssawki.PLASKA
     d = wartosci(przyssawki.PARAMETRY, parametry)
     opis = [T("Czasza {0}, brzeg {1} mm. Przy podciśnieniu {2} kPa teoretycznie {3} N; na próbę wieszaj najwyżej połowę.").format(
         T(d.ksztalt_czaszy), liczba(d.grubosc_brzegu), liczba(d.podcisnienie, 0), liczba(przyssawki.sila_teoretyczna(d), 0))]
     if w.zakonczenie == przyssawki.BOCZNE:
-        opis.append(T("Cała przyssawka ma {0} mm wysokości. Rurka wchodzi z boku na {1} mm.").format(
+        opis.append(T("Do płytki chwytaka przyssawka zajmuje {0} mm wysokości. Rurka wchodzi z boku na {1} mm.").format(
             liczba(przyssawki.gniazdo_boczne(d).szczyt, 1), liczba(d.dlugosc_uchwytu, 1)))
+    if przyssawki.pierscien(d):
+        opis.append(T("Otwór w płytce {0} mm, pierścień {1}. Szyjka wystaje {2} mm nad płytkę.").format(
+            liczba(przyssawki.otwor_w_plytce(d), 1), przyssawki.pierscien(d).nazwa, liczba(przyssawki.nad_plytka(d), 1)))
+    if w.zakonczenie == przyssawki.DZWIGNIA:
+        opis.append(T("Oś dźwigni: {0}.").format(przyssawki.opis_osi(d)))
     if w.zakonczenie in przyssawki.TYLKO_PLASKA and w.powierzchnia != GLADKA:
         opis.append(T("To zakończenie działa tylko z płaską tarczą, więc powierzchnia też musi być płaska."))
     return Dobor("przyssawka", parametry, opis)
 
 
+def _dzwignia(w):
+    parametry = {**przyssawki.proporcje_dzwigni(w.srednica_przyssawki), "ksztalt_raczki": w.ksztalt_raczki, "chwyt_raczki": w.chwyt_raczki,
+                 "rodzaj_osi": w.rodzaj_osi}
+    if w.srednica_osi != DO_SREDNICY:
+        parametry["srednica_sworznia"] = OSIE[w.srednica_osi]
+    return parametry
+
+
 # --- Pomiary ---------------------------------------------------------------------------
 
 LINIA, BEZ_LINII = "tak", "nie"
+WEWNATRZ, NA_ZEWNATRZ = "wewnętrzna", "zewnętrzna"
+SCIETY, OKRAGLY = "lekko ścięty", "w pełni okrągły"
 _CZOLOWA = wybor("rodzaj_czolowej", "Rodzaj uszczelki", (PROFIL_D, O_RING, KOMOROWY), "Profil D drukuje się najpewniej. Komorowy jest "
                  "najmiększy, ale potrzebuje większego rowka.")
 _GLEBOKOSC = Parametr("glebokosc_rowka_pokrywy", "Głębokość rowka", 2.4, "Od powierzchni do dna rowka.", 0.5, 50)
@@ -367,7 +415,20 @@ _UKLAD = wybor("uklad_warg", "Wargi", (DOBIERZ, *warga.UKLADY), "Program dobiera
                "uszczelniają w obie strony.")
 _SZEROKOSC = Parametr("szerokosc_rowka", "Szerokość rowka", 2.3, "Wymiar rowka wzdłuż osi.", 1.0, 60)
 
+
+def _z_przyssawki(nazwa, **zmiany):
+    """Ten sam parametr co w trybie zaawansowanym, żeby podpowiedź i zakres były zawsze takie same."""
+    return replace(next(p for p in przyssawki.PARAMETRY if p.nazwa == nazwa), zaawansowany=False, **zmiany)
+
+
 PRZYPADKI = {p.kod: p for p in (
+    Przypadek("o_ring", "O-ring – zwykły okrągły pierścień", "Podaj wymiary tak, jak na opakowaniu, na przykład 40 × 3. Jeśli znasz tylko rowek, wybierz "
+              "z listy przypadek z rowkiem.", (
+                  Parametr("srednica_oringu", "Średnica O-ringu", 40.0, "W oznaczeniu 40 × 3 to pierwsza liczba, czyli średnica wewnętrzna.", 2, 2000),
+                  wybor("mierzona_srednica", "Podana średnica", (WEWNATRZ, NA_ZEWNATRZ), "Zużyty O-ring łatwiej zmierzyć suwmiarką z zewnątrz."),
+                  Parametr("grubosc_sznura", "Grubość sznura", 3.0, "W oznaczeniu 40 × 3 to druga liczba.", 0.8, 40),
+                  wybor("spod_oringu", "Spód", (SCIETY, OKRAGLY), "Ścięty o jedną dziesiątą grubości trzyma się stołu. W pełni okrągły dotyka go "
+                        "tylko linią i lubi się odkleić.")), _o_ring),
     Przypadek("czapka", "Czapka lub osłona na szyjce z rowkiem", "Osłona anteny, pokrywka albo rura nasuwana na część, która ma rowek na "
               "zewnątrz.", (
                   Parametr("dno_rowka", "Średnica dna rowka", 58.4, "Średnica szyjki zmierzona w rowku.", 3, 2000),
@@ -419,7 +480,12 @@ PRZYPADKI = {p.kod: p for p in (
         wybor("powierzchnia", "Powierzchnia", tuple(_CZASZE), "Od niej zależy kształt czaszy. Na tynku, drewnie i chropowatym plastiku żadna nie "
               "będzie trzymać."),
         wybor("wykonczenie_spodu", "Spód po druku", (SZLIFOWANY, Z_PLYTY), "Szlifowany dostaje pod spodem 0,2 mm zapasu do starcia. Z gładkiej "
-              "płyty działa od razu."), _TYPOWA, _RURKA), _przyssawka),
+              "płyty działa od razu."), _TYPOWA, _RURKA,
+        _z_przyssawki("mocowanie", domyslna=pierscienie.PIERSCIEN_E), _z_przyssawki("grubosc_plytki"),
+        _z_przyssawki("ksztalt_raczki", domyslna=przyssawki.LOPATKA), _z_przyssawki("chwyt_raczki", domyslna=przyssawki.POPRZECZNE),
+        _z_przyssawki("rodzaj_osi"),
+        wybor("srednica_osi", "Średnica osi", (DO_SREDNICY, *OSIE), "Dobrana ma 3 mm do małych przyssawek, 4 mm do średnich i 5 mm od 90 mm. "
+              "Wybierz inną, jeśli masz pod ręką konkretny gwóźdź albo śrubę.")), _przyssawka),
 )}
 
 
@@ -430,6 +496,8 @@ def ukryte_pomiary(kod, pomiary):
         wynik.add("srednica_rurki")
     if kod == "przyssawka" and pomiary["zakonczenie"] not in _NA_RURKE:
         wynik |= {"typowa_rurka", "srednica_rurki"}
+    if kod == "przyssawka":
+        wynik |= _ukryte_przyssawki(pomiary)
     if kod == "rurka" and pomiary["sposob_zamkniecia"] == KAPTUREK:
         wynik.add("scianka_rurki")
     if kod == "przewod" and pomiary["rodzaj_przepustu"] == ZASLEPKA:
@@ -438,4 +506,15 @@ def ukryte_pomiary(kod, pomiary):
         wynik.add("wielkosc_dodatku")
     if pomiary.get("rodzaj_pierscienia") == O_RING:
         wynik.add("uklad_warg")
+    return wynik
+
+
+def _ukryte_przyssawki(pomiary):
+    zakonczenie, wynik = pomiary["zakonczenie"], set()
+    if zakonczenie != przyssawki.DZWIGNIA:
+        wynik |= {"ksztalt_raczki", "chwyt_raczki", "rodzaj_osi", "srednica_osi"}
+    if zakonczenie not in _W_PLYTCE:
+        wynik.add("mocowanie")
+    if zakonczenie != przyssawki.GRZYBEK and (zakonczenie not in _W_PLYTCE or pomiary["mocowanie"] == pierscienie.BEZ):
+        wynik.add("grubosc_plytki")
     return wynik

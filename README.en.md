@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Uszczelki.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Uszczelki"></p>
 
-# Uszczelki 3.1
+# Uszczelki 3.2
 
 [Polski](README.md) · **English** · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Enter your caliper readings and the add-on selects the seal, groove and print se
 
 | Version | Status | Requires | Licence |
 |:---:|:---:|:---:|:---:|
-| 3.1 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 3.2 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Download version 3.1](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-3.1.zip)
+### [⬇ Download version 3.2](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-3.2.zip)
 
 <table>
 <tr>
@@ -25,9 +25,10 @@ Enter your caliper readings and the add-on selects the seal, groove and print se
 
 ## Features
 
-- Selection from measurements: caps, covers, shafts, cables, sheet edges, tubes and suction cups
+- Selection from measurements: O-rings, caps, covers, shafts, cables, sheet edges, tubes and suction cups
 - 26 cross-sections, flat gaskets, grommets, plugs, tube caps, V-rings, diaphragms and bellows
-- Suction cups with a pull loop, a lever, a hose or tube holder or a vacuum port, including a low one with a side tube for grippers
+- Suction cups with a pull loop, a hose holder or a vacuum port; an E-ring or circlip secures them in a gripper plate
+- Suction cup levers: five handles, a knurled grip and a 3, 4 or 5 mm pin made from a screw, rod or nail
 - The panel tells you whether a print needs supports; grooves and calculations of squeeze, groove fill and stretch
 - 3MF, STL and STEP export, with profiles for Bambu Studio, OrcaSlicer and PrusaSlicer
 

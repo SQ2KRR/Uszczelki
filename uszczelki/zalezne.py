@@ -168,10 +168,9 @@ class CzescDzwigni(Zalezny):
         w = wartosci_przyssawki(u)
         obj.Shape = bryly_przyssawek.czesc_dzwigni(obj.Czesc, w, obj.Zamknieta)
         self._przy_uszczelce(obj)
-        gwint, dlugosc = przyssawki.sruba(w)
-        obj.Wyniki = [T("Skok: {0} mm").format(liczba(w.skok, 1)), T("Śruba zamiast sworznia: {0} × {1}").format(gwint, dlugosc)]
+        obj.Wyniki = [T("Skok: {0} mm").format(liczba(w.skok, 1)), T("Oś: {0}").format(przyssawki.opis_osi(w))]
         obj.Uwagi = [T("○ Drukuj ze sztywnego materiału, np. PETG. Na stole leży wierzchem w dół, bez podpór.")
-                     if obj.Czesc != bryly_przyssawek.SWORZEN else T("○ Tego nie drukujesz: użyj śruby z nakrętką samohamowną albo stalowego pręta.")]
+                     if obj.Czesc != bryly_przyssawek.SWORZEN else T("○ Tego nie drukujesz. Oś to {0}.").format(przyssawki.opis_osi(w))]
 
 
 def wartosci_przyssawki(uszczelka):

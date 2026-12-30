@@ -14,6 +14,7 @@ uszczelki/
   nakladki.py           nakładki na krawędź blachy
   dobor.py              od pomiarów do rodzaju i parametrów uszczelki
   przyssawki.py         przyssawki: czasze, zakończenia, krzywka dźwigni, siła
+  pierscienie.py        pierścienie osadcze DIN 6799 i DIN 471 do szyjki przyssawki
   osiowe.py             kapturek, korek, V-ring
   podpory.py            czy potrzebne są podpory i co zmienić
   uklad.py              kierunki przekroju i kształty linii
@@ -23,7 +24,7 @@ uszczelki/
   materialy.py          biblioteka materiałów
   projekt.py            łączy wszystko: jedne liczby dla obiektu, panelu i API
   bryly.py kontury.py   bryły Open CASCADE i kontury
-  plaskie_opis.py plaskie.py specjalne.py bryly_przyssawek.py rowki.py
+  plaskie_opis.py plaskie.py specjalne.py bryly_przyssawek.py bryly_raczek.py rowki.py
   dopasowanie.py        odczyt ścian, krawędzi, wałków i rowków z modelu
   wlasne_profile.py     szkic, DXF, SVG, biblioteka użytkownika
   obiekty.py zalezne.py obiekty FreeCAD
@@ -91,6 +92,19 @@ Dźwignia jest mimośrodem. Odległość od sworznia do obudowy po obrocie o ką
 `h(α) = (h₁ − r)·cos α + (h₂ − r)·sin α + r`
 
 `h₁` to położenie otwarte, `h₂ = h₁ + skok` zamknięte, a promień `r` dobrano tak, żeby największa wartość była o 0,3 mm większa od `h₂`. Dlatego dźwignia przeskakuje i nie otwiera się sama. Test obraca ją co 10° i sprawdza kolizje z obudową i trzpieniem.
+
+Od średnicy osi `d` zależy reszta: policzek `0,9·(d + 1)`, rączka `d + 1`, strop obudowy `d`, materiał nad osią `d + 2,5`. Dla `d = 4` wychodzą wymiary z wersji 3.1. Oś, skok i długość rączki dla danej średnicy przyssawki podaje `przyssawki.proporcje_dzwigni`.
+
+Kształty rączki buduje `bryly_raczek.py`. Nowy kształt to jedna funkcja, która zwraca bryłę oraz początek i koniec pola chwytu, wpis w `_KSZTALTY` i nazwa w `przyssawki.RACZKI`. Moletowanie to rowki V ze ściankami pod 45°, głębokie na 15% grubości rączki z każdej strony. Rysunek w panelu je pomija, bo wycięcie krzyżowych trwa od jednej do trzech sekund.
+
+### Mocowanie szyjki w płytce
+
+Od dołu: kołnierz szerszy o 1,5 mm na stronę, płytka z luzem 0,2 mm, rowek z luzem 0,25 mm, ścięcie 45° i daszek. Ścięcie zastępuje płaski spód daszka, który wisiałby w druku. Pierścień wybiera `pierscienie.dobierz`:
+
+- pierścień E: najcieńsza szyjka z zakresu normy, przy której rowek ma co najmniej 1 mm głębokości,
+- seger: szyjka równa wałkowi z normy. Rowek ma średnicę wewnętrzną segera bez naprężenia, bo normowe 0,2–0,5 mm głębokości to za mało dla TPU, a daszek wystaje 0,6 mm na stronę ponad szyjkę.
+
+Gdy w szyjce biegnie rurka, pod rowkiem zostaje co najmniej 1,6 mm ścianki.
 
 ## Warga pod czapkę
 

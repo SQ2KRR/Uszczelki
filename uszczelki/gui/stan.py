@@ -22,11 +22,16 @@ BLEDY = (BladGeometrii, materialy.BladProfilu, RuntimeError, ValueError, ZeroDiv
 GRUPA_PLASKIE, GRUPA_SPECJALNE, GRUPA_WLASNE = "Uszczelki płaskie", "Przyssawki, przepusty, zaślepki, osłony", "Własne przekroje"
 
 
+def _w_srodku_zdania(nazwa):
+    """Mała litera na początku, ale „O-ringi” zostają O-ringami."""
+    return nazwa if nazwa[1:2] == "-" else nazwa[:1].lower() + nazwa[1:]
+
+
 def grupy():
     """{grupa: [(kod, nazwa, opis)]} do listy rodzajów."""
     wynik = {}
     for r in PRZEKROJE:
-        wynik.setdefault(T("Przekroje – {0}").format(T(r.grupa).lower()), []).append((r.kod, T(r.nazwa), T(r.opis)))
+        wynik.setdefault(T("Przekroje – {0}").format(_w_srodku_zdania(T(r.grupa))), []).append((r.kod, T(r.nazwa), T(r.opis)))
     wynik[T(GRUPA_PLASKIE)] = [(k, T(n), T(o)) for k, (n, o, _) in plaskie.RODZAJE.items()]
     wynik[T(GRUPA_SPECJALNE)] = [(r.kod, T(r.nazwa), T(r.opis)) for r in specjalne.RODZAJE.values()]
     wynik[T(GRUPA_WLASNE)] = [(KOD_WLASNEGO, T(obiekty.NAZWA_WLASNEGO), T("Zamknięty szkic, plik DXF/SVG albo przekrój z biblioteki."))]

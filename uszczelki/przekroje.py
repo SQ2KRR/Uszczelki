@@ -533,13 +533,13 @@ _STOPKA = Parametr("szerokosc_stopki", "Szerokość stopki", 1.2, "Płaskie dno 
 _SCIANKA_V = Parametr("grubosc_scianki", "Grubość ramion", 1.2, "Stała grubość ramion profilu.", 0.2, 20, symbol="t")
 _PROMIEN_V = Parametr("promien_przejscia", "Promień zgięcia", 0.5, "Wewnętrzny promień w zgięciach.", 0, 20, zaawansowany=True)
 
-PELNE, WARGOWE, KOMOROWE, SZCZEGOLNE = "Pełne", "Wargowe", "Komorowe", "O szczególnym zastosowaniu"
+O_RINGI, PELNE, WARGOWE, KOMOROWE, SZCZEGOLNE = "O-ringi", "Pełne", "Wargowe", "Komorowe", "O szczególnym zastosowaniu"
 
 PRZEKROJE = (
-    RodzajPrzekroju("o_ring", "O-ring", PELNE, "Przekrój kołowy. Uniwersalny, do rowka; na stole opiera się tylko linią.",
+    RodzajPrzekroju("o_ring", "O-ring", O_RINGI, "Zwykły okrągły pierścień do rowka. Lekko ścięty spód pewniej trzyma się stołu.",
                     (Parametr("srednica_przekroju", "Średnica przekroju", 3.0, "Grubość sznura O-ringu.", 0.4, 60, symbol="d₂"),
                      _SPLASZCZENIE), o_ring),
-    RodzajPrzekroju("eliptyczny", "O-ring eliptyczny", PELNE, "Elipsa: przy tej samej szerokości rowka większy zapas zgniotu.",
+    RodzajPrzekroju("eliptyczny", "O-ring eliptyczny", O_RINGI, "Elipsa: przy tej samej szerokości rowka większy zapas zgniotu.",
                     (_szer(3.0), _wys(4.0), _SPLASZCZENIE), eliptyczny),
     RodzajPrzekroju("kwadratowy", "Kwadratowy", PELNE, "Stabilny w rowku, nie skręca się. Wymaga większego docisku niż O-ring.",
                     (Parametr("bok", "Bok przekroju", 3.0, "Bok kwadratu.", 0.4, 60, symbol="a"), _prom(0.3)), kwadratowy),
@@ -553,7 +553,7 @@ PRZEKROJE = (
                     "Wysokość pionowych boków nad łukiem.", 0, 50, symbol="h₀")), profil_d_odwrocony),
     RodzajPrzekroju("polokragly", "Półokrągły", PELNE, "Półkole na płaskiej podstawie; wysokość wynosi połowę szerokości.",
                     (_szer(5.0),), polokragly),
-    RodzajPrzekroju("x_ring", "X-ring (czterowargowy)", PELNE, "Cztery płatki: dwie linie uszczelnienia z każdej strony "
+    RodzajPrzekroju("x_ring", "X-ring (czterowargowy)", O_RINGI, "Cztery płatki: dwie linie uszczelnienia z każdej strony "
                     "i mniejsza skłonność do skręcania niż w O-ringu.",
                     (_szer(4.0), _wys(4.0),
                      Parametr("promien_platka", "Promień płatka", 0.8, "Promień czterech zaokrąglonych naroży.", 0.1, 20, symbol="r"),
