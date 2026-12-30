@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Uszczelki.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Uszczelki"></p>
 
-# Uszczelki 2.0
+# Uszczelki 2.1
 
 **Polski** · [English](README.en.md) · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Wpisujesz wymiary z suwmiarki, a dodatek dobiera uszczelkę, rowek i ustawienia 
 
 | Wersja | Stan | Wymagania | Licencja |
 |:---:|:---:|:---:|:---:|
-| 2.0 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 2.1 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Pobierz wersję 2.0](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-2.0.zip)
+### [⬇ Pobierz wersję 2.1](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-2.1.zip)
 
 <table>
 <tr>
@@ -32,6 +32,10 @@ Wpisujesz wymiary z suwmiarki, a dodatek dobiera uszczelkę, rowek i ustawienia 
 - Eksport 3MF, STL i STEP oraz profile dla Bambu Studio, OrcaSlicera i PrusaSlicera
 
 ## Instalacja
+
+**Z menedżera dodatków FreeCAD.** Usuń z katalogu `Mod` kopię zainstalowaną ręcznie. W ustawieniach menedżera, w tabeli **Custom repositories**, dodaj adres `https://github.com/SQ2KRR/Uszczelki` i gałąź `main`. Potem znajdź dodatek na liście i zainstaluj go.
+
+**Ręcznie z paczki:**
 
 1. W konsoli Pythona FreeCAD wpisz `App.getUserAppDataDir()`, żeby poznać folder danych.
 2. Usuń stary folder `Mod/Uszczelki`, jeśli istnieje, i rozpakuj paczkę do `Mod`.

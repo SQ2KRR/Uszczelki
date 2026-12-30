@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Uszczelki.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Uszczelki"></p>
 
-# Uszczelki 2.0
+# Uszczelki 2.1
 
 [Polski](README.md) · **English** · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Enter your caliper readings and the add-on selects the seal, groove and print se
 
 | Version | Status | Requires | Licence |
 |:---:|:---:|:---:|:---:|
-| 2.0 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 2.1 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Download version 2.0](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-2.0.zip)
+### [⬇ Download version 2.1](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-2.1.zip)
 
 <table>
 <tr>
@@ -32,6 +32,10 @@ Enter your caliper readings and the add-on selects the seal, groove and print se
 - 3MF, STL and STEP export, with profiles for Bambu Studio, OrcaSlicer and PrusaSlicer
 
 ## Installation
+
+**From the FreeCAD Addon Manager.** Remove any copy you installed by hand from the `Mod` folder. In the manager settings, under **Custom repositories**, add `https://github.com/SQ2KRR/Uszczelki` with the branch `main`. Then find the add-on in the list and install it.
+
+**By hand from the package:**
 
 1. Run `App.getUserAppDataDir()` in the FreeCAD Python console to find the data folder.
 2. Remove the old `Mod/Uszczelki` folder if there is one, then extract the package into `Mod`.

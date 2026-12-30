@@ -1,0 +1,6 @@
+# Tego nie pobiera menedżer dodatków FreeCAD ani „Download ZIP”. Program działa bez tych plików.
+/wydania export-ignore
+/grafiki export-ignore
+/testy export-ignore
+/przyklady export-ignore
+/narzedzia export-ignore

@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Uszczelki.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Uszczelki"></p>
 
-# Uszczelki 2.0
+# Uszczelki 2.1
 
 [Polski](README.md) · [English](README.en.md) · **Русский**
 
@@ -11,9 +11,9 @@
 
 | Версия | Состояние | Требования | Лицензия |
 |:---:|:---:|:---:|:---:|
-| 2.0 | для испытаний | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 2.1 | для испытаний | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Скачать версию 2.0](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-2.0.zip)
+### [⬇ Скачать версию 2.1](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-2.1.zip)
 
 <table>
 <tr>
@@ -32,6 +32,10 @@
 - Экспорт в 3MF, STL и STEP, профили для Bambu Studio, OrcaSlicer и PrusaSlicer
 
 ## Установка
+
+**Через менеджер дополнений FreeCAD.** Удалите из папки `Mod` копию, установленную вручную. В настройках менеджера, в таблице **Custom repositories**, добавьте адрес `https://github.com/SQ2KRR/Uszczelki` и ветку `main`. Затем найдите дополнение в списке и установите его.
+
+**Вручную из пакета:**
 
 1. Выполните `App.getUserAppDataDir()` в консоли Python FreeCAD, чтобы узнать папку данных.
 2. Удалите старую папку `Mod/Uszczelki`, если она есть, и распакуйте архив в `Mod`.

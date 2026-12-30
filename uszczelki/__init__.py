@@ -5,7 +5,7 @@ dokumentacja, nazwa paczki) pilnuje test `test_wersja`, bo rozjechane
 numery były w innych dodatkach częstym źródłem pomyłek.
 """
 
-WERSJA = "2.0"
+WERSJA = "2.1"
 # Format zapisywanych profili i właściwości obiektów. Rośnie tylko wtedy,
 # gdy stary zapis wymaga przeliczenia przy otwieraniu.
 WERSJA_FORMATU = 1

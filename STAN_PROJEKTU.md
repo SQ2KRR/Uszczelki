@@ -1,4 +1,4 @@
-# Stan projektu – Uszczelki 2.0
+# Stan projektu – Uszczelki 2.1
 
 Stan na 2026-12-29.
 

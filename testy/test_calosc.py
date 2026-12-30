@@ -28,7 +28,7 @@ def pliki_pythona():
 class TestSpojnosc(unittest.TestCase):
     def test_wersja_jest_wszedzie_taka_sama(self):
         with open(os.path.join(KATALOG, "package.xml"), encoding="utf-8") as plik:
-            self.assertEqual(re.search(r"<version>([^<]+)</version>", plik.read()).group(1), WERSJA)
+            self.assertEqual(re.search(r"<version>([^<]+)</version>", plik.read()).group(1), WERSJA + ".0")
         for nazwa in ("README.md", "CHANGELOG.md", "STAN_PROJEKTU.md", "dokumentacja/INSTRUKCJA.md"):
             with open(os.path.join(KATALOG, nazwa), encoding="utf-8") as plik:
                 self.assertIn(WERSJA, plik.read(), nazwa)

@@ -1,4 +1,4 @@
-# Biblioteka przekrojów – Uszczelki 2.0
+# Biblioteka przekrojów – Uszczelki 2.1
 
 Plik powstaje z kodu poleceniem `python3 narzedzia/zbuduj_dokumentacje.py`. Rysunki pokazują wymiary domyślne.
 

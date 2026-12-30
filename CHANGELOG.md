@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 2.1 — 30.12.2026
+
+- Dodatek można zainstalować i aktualizować z menedżera dodatków FreeCAD. Adres repozytorium podajesz raz w ustawieniach menedżera.
+
 ## Dokumentacja – 30.12.2026
 
 - Nowy opis druku z TPU i rozwiązywania problemów: `dokumentacja/DRUK_TPU.md`.
