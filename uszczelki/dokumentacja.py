@@ -110,9 +110,9 @@ def przekroj_specjalnej(kod, w, kolory=rysunek.JASNY):
     bryla = specjalne.zbuduj(specjalne.RODZAJE[kod], w)
     podpis = T("Przekrój przez oś")
     if kod == "przyssawka" and w.zakonczenie == przyssawki.DZWIGNIA:
-        for ksztalt in _dzwignia_z_dwoch_stron(w):
+        for ksztalt in _mechanizm_z_dwoch_stron(w):
             r.ksztalt(ksztalt, kolory["czesc"], kolory["linia_czesci"], 1.2)
-        podpis = T("Szare części wydrukuj ze sztywnego materiału")
+        podpis = T("Szare części napinają przyssawkę; wydrukuj je ze sztywnego materiału")
     if kod == "przyssawka" and przyssawki.pierscien(w):
         for ksztalt in _plytka_i_pierscien(w):
             r.ksztalt([ksztalt, [(-x, z) for x, z in ksztalt]], kolory["czesc"], kolory["linia_czesci"], 1.2)
@@ -128,14 +128,17 @@ def przekroj_specjalnej(kod, w, kolory=rysunek.JASNY):
     return r.svg()
 
 
-def _dzwignia_z_dwoch_stron(w):
-    """Z boku widać mechanizm, a kształt rączki dopiero z przodu, więc obok stoi drugi rzut."""
+def _mechanizm_z_dwoch_stron(w):
+    """Z boku widać, jak wszystko się łączy, a kształt rączki dopiero z przodu, więc obok stoi drugi rzut."""
     raczka = bryly_przyssawek.czesc_dzwigni(bryly_przyssawek.DZWIGNIA, w, z_moletem=False)
-    obudowa, m = bryly_przyssawek.czesc_dzwigni(bryly_przyssawek.OBUDOWA, w), przyssawki.mechanizm(w)
+    reszta = [bryly_przyssawek.czesc_dzwigni(nazwa, w) for nazwa in bryly_przyssawek.potrzebne_czesci(w)
+              if nazwa not in (bryly_przyssawek.DZWIGNIA, bryly_przyssawek.SWORZEN)]
+    m = przyssawki.mechanizm(w)
     srodek_plyty = -m.pod_raczka - (w.srednica_sworznia + 1) / 2
-    obok = min(obudowa.BoundBox.XMin, -w.srednica_przyssawki / 2) - 8 - raczka.BoundBox.YMax
+    obok = min(-w.srednica_przyssawki / 2, *(b.BoundBox.XMin for b in reszta)) - 8 - raczka.BoundBox.YMax
     z_przodu = [[(p.y + obok, p.z) for p in d.discretize(Deflection=0.05)] for d in raczka.slice(App.Vector(1, 0, 0), srodek_plyty)]
-    return _ciecie(raczka), _ciecie(raczka, m.szerokosc / 2 - 1), _ciecie(obudowa), z_przodu
+    # Cięgno na końcu, bo zasłania podłużnym otworem policzek dźwigni.
+    return [_ciecie(raczka), _ciecie(raczka, m.szerokosc / 2 - 1), z_przodu, *(_ciecie(b) for b in reversed(reszta))]
 
 
 def _plytka_i_pierscien(w):

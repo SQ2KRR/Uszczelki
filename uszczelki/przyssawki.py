@@ -9,7 +9,7 @@ Moduł nie zna FreeCAD. Bryły uch i uchwytów buduje `bryly_przyssawek`.
 """
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import groupby
 
 from . import pierscienie
@@ -39,6 +39,15 @@ PROSTA, LOPATKA, NOSEK, NA_PALEC, POPRZECZKA = "prosta", "łopatka", "z noskiem"
 RACZKI = (PROSTA, LOPATKA, NOSEK, NA_PALEC, POPRZECZKA)
 GLADKI, POPRZECZNE, KRZYZOWE = "gładki", "rowki w poprzek", "krzyżowe"
 CHWYTY = (GLADKI, POPRZECZNE, KRZYZOWE)
+Z_TARCZA, CIEGNO = "z TPU, w jednym kawałku z tarczą", "sztywne cięgno"
+TRZPIENIE = (Z_TARCZA, CIEGNO)
+STALY, POKRETLO = "stały", "pokrętłem"
+REGULACJE = (STALY, POKRETLO)
+GRUPY_SCHODKOW = 3       # jednakowe grupy schodków podpierają pokrętło w trzech punktach
+GRZBIET = 0.6            # mm; tyle trzeba unieść pokrętło, żeby je obrócić
+LUZ_TRZPIENIA, SCIANKA_TULEI, LUZ_PLASZCZA, SCIANKA_PLASZCZA = 0.5, 1.8, 0.4, 2.2   # mm na stronę
+LUZ_GLOWKI, WARGA_CIEGNA, WALEC_GLOWKI = 0.2, 1.0, 1.2   # mm; główka tarczy wsuwa się w cięgno z boku
+NAJWIEKSZA_MIEKKA = 60.0  # mm; większej przyssawce trzpień z TPU oddaje z rozciągania około połowy skoku
 SRUBA, PRET = "śruba z nakrętką", "pręt lub gwóźdź"
 ODBOJ_PRETA = 1.2        # mm; tyle zostaje na końcu otworu, żeby pręt nie wypadł z drugiej strony
 KOLNIERZ, LUZ_PLYTKI, LUZ_PIERSCIENIA, DASZEK = 1.5, 0.2, 0.25, 2.0   # mm; oparcie, luzy i to, co trzyma pierścień od góry
@@ -73,13 +82,17 @@ PARAMETRY = (
              "i uszczelnia. Poziome otwory z TPU często wychodzą mniejsze, więc zacznij od próbki.", -0.5, 1, zaawansowany=True),
     wybor("mocowanie", "Mocowanie w płytce", pierscienie.MOCOWANIA, "Szyjka przechodzi przez otwór w płytce chwytaka, a pierścień blokuje ją od "
           "góry. Nad rowkiem zostaje daszek, o który pierścień się opiera."),
+    wybor("trzpien", "Trzpień", TRZPIENIE, "Za trzpień dźwignia napina tarczę. Sztywne cięgno trzyma ją za główkę i się nie rozciąga. Trzpień z TPU to "
+          "o jedną część mniej, ale oddaje część skoku."),
+    wybor("regulacja", "Regulacja skoku", REGULACJE, "Pokrętło unosisz i obracasz o ząbek, a dźwignia ciągnie mocniej albo słabiej. Większy skok "
+          "pomaga na nierównej powierzchni i daje zapas, gdy powietrze powoli wchodzi. Za duży odrywa brzeg."),
     wybor("ksztalt_raczki", "Kształt rączki", RACZKI, "Łopatka jest szeroka na końcu. Nosek i kółko dają oparcie palcowi przy podnoszeniu. Za "
           "poprzeczkę ciągniesz dwoma palcami."),
     wybor("chwyt_raczki", "Chwyt rączki", CHWYTY, "Moletowanie po obu stronach rączki. Rowki mają ścianki pod 45°, więc drukują się bez podpór."),
     wybor("rodzaj_osi", "Oś dźwigni", (SRUBA, PRET), "Śruba przechodzi na wylot. Pręt albo gwóźdź wciskasz z jednej strony; z drugiej otwór jest "
           "ślepy, z małym otworkiem do wybicia."),
     Parametr("srednica_sworznia", "Średnica osi", 4.0, "Typowe są 3, 4 i 5 mm. Od osi zależy grubość policzków, rączki i obudowy.", 2.5, 8),
-    Parametr("skok", "Skok dźwigni", 2.5, "O ile dźwignia unosi środek tarczy.", 1, 5),
+    Parametr("skok", "Skok dźwigni", 2.5, "O ile dźwignia unosi środek tarczy. Z pokrętłem jest to największa nastawa.", 1, 10),
     Parametr("dlugosc_dzwigni", "Długość dźwigni", 50.0, "Od sworznia do końca rączki.", 30, 150),
     Parametr("otwor_zaczepu", "Otwór w uchu obudowy", 6.5, "Ucho z boku obudowy na hak, linkę albo śrubę M6. Zero je usuwa.", 0, 20),
     Parametr("otwor_grzybka", "Otwór w mocowanej części", 8.0, "Otwór, w który wciskasz grzybek.", 4, 30),
@@ -92,7 +105,7 @@ _WSPOLNE = {"ksztalt_czaszy", "zakonczenie", "srednica_przyssawki", "grubosc_brz
 _CZASZY = {PLASKA: {"grubosc_srodka", "jezyczek"}, DZWONOWA: {"grubosc_czaszy", "szerokosc_wargi", "jezyczek"},
            MIESZKOWA: {"grubosc_czaszy", "szerokosc_wargi", "liczba_fald_czaszy", "glebokosc_faldy", "jezyczek"}}
 _ZAKONCZENIA = {UCHO: {"otwor_ucha", "grubosc_ucha"}, UCHWYT: {"srednica_rurki", "dlugosc_uchwytu"},
-                PRZYLACZE: {"srednica_rurki", "dlugosc_uchwytu", "mocowanie"}, DZWIGNIA: {"srednica_sworznia", "skok", "dlugosc_dzwigni", "otwor_zaczepu", "ksztalt_raczki", "chwyt_raczki",
+                PRZYLACZE: {"srednica_rurki", "dlugosc_uchwytu", "mocowanie"}, DZWIGNIA: {"trzpien", "regulacja", "srednica_sworznia", "skok", "dlugosc_dzwigni", "otwor_zaczepu", "ksztalt_raczki", "chwyt_raczki",
                                                                                      "rodzaj_osi"},
                 BOCZNE: {"srednica_rurki", "dlugosc_uchwytu", "wcisk_rurki", "mocowanie"}, GRZYBEK: {"otwor_grzybka", "grubosc_plytki"}}
 
@@ -104,6 +117,8 @@ def ukryte(d):
     potrzebne = _WSPOLNE | _CZASZY[d["ksztalt_czaszy"]] | _ZAKONCZENIA[d["zakonczenie"]]
     if "mocowanie" in potrzebne and d.get("mocowanie", pierscienie.BEZ) != pierscienie.BEZ:
         potrzebne |= {"grubosc_plytki"}
+    if d.get("trzpien", Z_TARCZA) != CIEGNO:
+        potrzebne -= {"regulacja"}  # W trzpieniu z TPU podłużny otwór na oś zbyt mocno by się rozciągał.
     if d["zakonczenie"] == BOCZNE:
         potrzebne -= {"jezyczek"}   # Chwytak puszcza po wyłączeniu podciśnienia, a języczek zawadzałby pod rurką.
     return {p.nazwa for p in PARAMETRY} - potrzebne
@@ -124,6 +139,17 @@ def proporcje_dzwigni(srednica):
             "skok": round(min(max(1.5, 0.05 * srednica), 4), 1),
             "dlugosc_dzwigni": float(round(min(max(34, 0.9 * srednica + 5), 120))),
             "otwor_zaczepu": 4.5 if srednica < 45 else 6.5}
+
+
+def proporcje_ciegna(srednica):
+    """Szyjka tak cienka, jak pozwala siła: około 1 MPa przy 30 kPa. Cieńsza zostawia miejsce na ściankę cięgna."""
+    return {"srednica_szyjki": round(max(6.0, 0.16 * srednica), 1)}
+
+
+def skok_regulowany(srednica):
+    """Największa nastawa: jedna dziesiąta średnicy, o ile uniesiona tarcza nie dosięgnie pokrętła."""
+    szyjka = proporcje_ciegna(srednica)["srednica_szyjki"] / 2
+    return round(min(max(3.0, 0.1 * srednica), 3.8 + _wystep_glowki(szyjka), 8.0), 1)
 
 
 # --- Czasza ---------------------------------------------------------------------
@@ -236,7 +262,7 @@ def promien_szyjki(w):
     if w.zakonczenie == BOCZNE:
         g = gniazdo_boczne(w)
         return max(n, math.hypot(g.poczatek, g.polowa), pierscien(w).szyjka / 2 + KOLNIERZ if pierscien(w) else 0)
-    return max(n, w.srednica_sworznia / 2 + 3.0)
+    return n if ma_ciegno(w) else max(n, w.srednica_sworznia / 2 + 3.0)
 
 
 def pierscien(w):
@@ -311,6 +337,9 @@ def _szczyt(w, z):
         return [*_ze_scieta_krawedzia(wierzch), (0.0, wierzch[-1][1]), (0.0, g.os + otwor - 0.3), (otwor, g.os - 0.3)]
     if w.zakonczenie == GRZYBEK:
         return _grzybek(w, n, z)
+    if ma_ciegno(w):
+        g = glowka(w)
+        return [(n, g.pod_glowka), (g.promien, g.bok), (g.promien, g.szczyt - 0.5), (g.promien - 0.5, g.szczyt), (0.0, g.szczyt)]
     if w.zakonczenie == DZWIGNIA:
         h = mechanizm(w).szczyt_trzpienia
         return [(n, h - SCIECIE_TRZPIENIA), (n - SCIECIE_TRZPIENIA, h), (0.0, h)]
@@ -393,7 +422,7 @@ def _sprawdz_gniazdo(w):
                               "skrócić uchwyt.").format(liczba(potrzebna, 1)))
 
 
-# --- Dźwignia -------------------------------------------------------------------------
+# --- Mechanizm napinający -------------------------------------------------------------------------
 
 @dataclass(frozen=True)
 class Mechanizm:
@@ -416,13 +445,117 @@ class Mechanizm:
         return max((self.otwarta - r) * math.cos(a) + (self.zamknieta - r) * math.sin(a) + r, 0.0)
 
 
+@dataclass(frozen=True)
+class Glowka:
+    """Główka tarczy z TPU i gniazdo w cięgnie, które łapie ją od spodu.
+
+    Obie powierzchnie są pod 45°: główka i odwrócone cięgno drukują się bez
+    podpór. Wysokości od stołu, w położeniu otwartym.
+    """
+    promien: float
+    pod_glowka: float    # tu kończy się prosta szyjka
+    bok: float
+    szczyt: float
+    wlot: float          # spód cięgna
+    dno_gniazda: float
+    promien_ciegna: float
+
+
+def ma_ciegno(w):
+    return w.zakonczenie == DZWIGNIA and w.trzpien == CIEGNO
+
+
+def _wystep_glowki(szyjka):
+    """O tyle główka jest szersza od szyjki, na stronę. Na tym trzyma się cała przyssawka."""
+    return max(min(2.0, 0.5 * szyjka), 0.35 * szyjka)
+
+
+def glowka(w):
+    szyjka, dno = w.srednica_szyjki / 2, w.naddatek_szlifowania + w.grubosc_srodka + PRZEJSCIE
+    promien = szyjka + _wystep_glowki(szyjka)
+    scianka = max(min(1.8, 0.3 * promien), 0.22 * promien)
+    pod_glowka = dno + LUZ_GLOWKI + WARGA_CIEGNA
+    bok = pod_glowka + promien - szyjka
+    szczyt = bok + WALEC_GLOWKI
+    return Glowka(promien, pod_glowka, bok, szczyt, dno + LUZ_GLOWKI, szczyt + 0.3, promien + LUZ_GLOWKI + scianka)
+
+
+def promien_trzpienia(w):
+    """Promień tego, co przechodzi przez obudowę i dźwignię."""
+    return glowka(w).promien_ciegna if ma_ciegno(w) else promien_szyjki(w)
+
+
+def ma_regulacje(w):
+    return ma_ciegno(w) and w.regulacja == POKRETLO
+
+
+@dataclass(frozen=True)
+class Schodki:
+    """Obudowa z dwóch części: pierścień ze schodkami na brzegu tarczy i pokrętło, które na nich stoi.
+
+    Dźwignia zawsze dociska pokrętło do pierścienia, więc gwint nie jest
+    potrzebny. Wysokości dotyczą najwyższej nastawy, w której dźwignia nie ma
+    luzu. Przy niższych oś przesuwa się najpierw w podłużnym otworze cięgna.
+    """
+    wewnetrzny: float    # promienie pierścienia
+    zewnetrzny: float
+    dol: float           # spód pierścienia
+    najnizszy: float     # wysokość najniższego schodka
+    zab: float           # różnica między nastawami
+    ile: int             # liczba nastaw
+    spod_stropu: float
+    spod_tulei: float    # tuleja prowadzi cięgno i nie pozwala główce wysunąć się bokiem
+    spod_plaszcza: float
+
+    @property
+    def zakres(self):
+        return self.zab * (self.ile - 1)
+
+    @property
+    def kat(self):
+        return 360 / GRUPY_SCHODKOW / self.ile
+
+
+def schodki(w):
+    zewnetrzny = w.srednica_przyssawki / 2 - BRZEG_POZA_OBUDOWA
+    wewnetrzny, zakres = zewnetrzny - SCIANKA_OBUDOWY, 0.6 * w.skok
+    ile = 5 if wewnetrzny >= 11 else 3      # na małym pierścieniu pięć stóp wyszłoby cieńszych niż dwie ścieżki
+    dol = wierzch_tarczy(w, wewnetrzny)
+    # Schodki i stopy pokrętła muszą zostać nad uniesioną tarczą, także przy najniższej nastawie.
+    najnizszy = max(dol + 3.0, w.naddatek_szlifowania + w.grubosc_srodka + w.skok - zakres + 0.3)
+    return Schodki(wewnetrzny, zewnetrzny, dol, najnizszy, zakres / (ile - 1), ile, najnizszy + 2 * zakres + GRZBIET + 0.4, glowka(w).bok + 0.5, dol + 0.4 + zakres)
+
+
+def nastawy(w):
+    """Skoki od najmniejszego do największego."""
+    s = schodki(w)
+    return [w.skok - i * s.zab for i in reversed(range(s.ile))]
+
+
+def _pod_raczka(odleglosc, otwarta, n, nad_osia, zakres):
+    """Najbliższe położenie rączki, w którym nigdzie nie zahaczy o cięgno.
+
+    Przy najniższej nastawie cięgno stoi wyżej względem osi o cały zakres i
+    dopiero w czasie obrotu wraca na swoje miejsce.
+    """
+    najdalej = n
+    for kat in range(0, 91, 5):
+        a = math.radians(kat)
+        wyzej = max(0.0, zakres - odleglosc(kat) + otwarta)
+        for x, z in ((n, nad_osia - SCIECIE_TRZPIENIA), (n - SCIECIE_TRZPIENIA, nad_osia)):
+            najdalej = max(najdalej, x * math.cos(a) + (z + wyzej) * math.sin(a))
+    return najdalej + 0.5
+
+
 def mechanizm(w):
     """Krzywka to naroże zaokrąglone tak, żeby najwyższy punkt był o `RYGIEL`
     dalej niż położenie zamknięte: dźwignia przeskakuje i sama zostaje."""
-    n, s = promien_szyjki(w), w.skok
+    n, s = promien_trzpienia(w), w.skok
     d = w.srednica_sworznia
     zamknieta, nad_osia = d + 1.0 + 1.6 * s, d + 2.5
     x = s + RYGIEL + math.sqrt(2 * s * RYGIEL + 2 * RYGIEL ** 2)
+    if ma_regulacje(w):
+        return _z_pokretlem(w, n, zamknieta, zamknieta - x)
     strop = w.naddatek_szlifowania + w.grubosc_srodka + s + PRZEJSCIE
     szczyt = strop + d
     os = szczyt + zamknieta - s
@@ -430,6 +563,14 @@ def mechanizm(w):
     przekatna = max(math.hypot(n, nad_osia - SCIECIE_TRZPIENIA), math.hypot(n - SCIECIE_TRZPIENIA, nad_osia))
     return Mechanizm(w.srednica_przyssawki / 2 - BRZEG_POZA_OBUDOWA, strop, szczyt, zamknieta - s, zamknieta, zamknieta - x, os,
                      os + nad_osia, przekatna + 0.5, 2 * (n + 0.4 + policzek(w)))
+
+
+def _z_pokretlem(w, n, zamknieta, krzywka):
+    s, d, otwarta = schodki(w), w.srednica_sworznia, zamknieta - w.skok
+    szczyt, nad_osia = s.spod_stropu + d, d + 2.5
+    m = Mechanizm(s.zewnetrzny + LUZ_PLASZCZA + SCIANKA_PLASZCZA, s.spod_stropu, szczyt, otwarta, zamknieta, krzywka, szczyt + otwarta,
+                  szczyt + otwarta + nad_osia, 0.0, 2 * (n + 0.4 + policzek(w)))
+    return replace(m, pod_raczka=_pod_raczka(m.odleglosc, otwarta, n, nad_osia, s.zakres))
 
 
 def policzek(w):
@@ -442,7 +583,20 @@ def _sprawdz_obudowe(w):
     potrzebny = math.hypot(m.szerokosc / 2, m.zamknieta + 1)
     if m.promien_obudowy < potrzebny:
         raise BladGeometrii(T("Dźwignia nie mieści się na obudowie. Wybierz cieńszą oś albo przyssawkę od {0} mm.").format(
-            liczba(math.ceil(2 * (potrzebny + BRZEG_POZA_OBUDOWA)), 0)))
+            liczba(math.ceil(w.srednica_przyssawki + 2 * (potrzebny - m.promien_obudowy)), 0)))
+    if ma_regulacje(w):
+        _sprawdz_pokretlo(w)
+    if ma_ciegno(w) and glowka(w).dno_gniazda + 2 > m.os_sworznia - w.srednica_sworznia / 2:
+        raise BladGeometrii(T("Między główką tarczy i osią zostaje w cięgnie za mało materiału. Zmniejsz średnicę szyjki albo zwiększ skok."))
+
+
+def _sprawdz_pokretlo(w):
+    s, n = schodki(w), promien_trzpienia(w)
+    if n + LUZ_TRZPIENIA + SCIANKA_TULEI + 0.5 > s.wewnetrzny:
+        raise BladGeometrii(T("Pokrętło nie mieści się na tej przyssawce. Wybierz większą albo stały skok."))
+    najwiekszy = s.spod_tulei - wierzch_tarczy(w, n)
+    if w.skok > najwiekszy:
+        raise BladGeometrii(T("Przy takim skoku tarcza uderzyłaby w pokrętło. Zmniejsz skok do {0} mm.").format(liczba(math.floor(10 * najwiekszy) / 10, 1)))
 
 
 def wierzch_tarczy(w, r):
@@ -502,6 +656,23 @@ def _uwagi_mocowania(w):
     return wynik
 
 
+def _uwagi_mechanizmu(w):
+    if ma_regulacje(w):
+        n = nastawy(w)
+        return [informacja(T("Mechanizm: cięgno, pierścień, pokrętło i dźwignia ze sztywnego materiału oraz {0}. Wsuń główkę tarczy w cięgno, potem nałóż "
+                             "pierścień, pokrętło i dźwignię, a na końcu włóż oś.").format(opis_osi(w))),
+                informacja(T("Zacznij od najmniejszego skoku. Podnieś rączkę, unieś pokrętło i obróć je o ząbek: każdy dodaje {0} mm. Jeśli brzeg się "
+                             "odrywa, cofnij o jeden.").format(liczba(n[1] - n[0])))]
+    if ma_ciegno(w):
+        return [informacja(T("Mechanizm: cięgno, obudowa i dźwignia ze sztywnego materiału oraz {0}. Wsuń główkę tarczy w cięgno, nałóż obudowę, potem "
+                             "dźwignię, a na końcu włóż oś.").format(opis_osi(w)))]
+    wynik = [informacja(T("Mechanizm: obudowa i dźwignia ze sztywnego materiału oraz {0}. Nałóż obudowę na trzpień, potem dźwignię, a na końcu włóż oś.").format(
+        opis_osi(w)))]
+    if w.srednica_przyssawki > NAJWIEKSZA_MIEKKA:
+        wynik.append(ostrzezenie(T("Trzpień z TPU rozciągnie się przy tej średnicy i odda dużą część skoku. Wybierz sztywne cięgno.")))
+    return wynik
+
+
 def uwagi(w):
     wynik = [informacja(_przygotowanie_spodu(w)),
              informacja(T("Wydruk powoli przepuszcza powietrze. Zanim coś zawiesisz, zostaw próbny ciężar na dobę. Nie wieszaj nad ludźmi."))]
@@ -509,8 +680,7 @@ def uwagi(w):
         wynik.append(ostrzezenie(T("Głęboka czasza dobrze trzyma tylko z pompką. Dociskana ręką zostawia w środku dużo powietrza; do szkła i "
                                    "płytek wybierz płaską.")))
     if w.zakonczenie == DZWIGNIA:
-        wynik.append(informacja(T("Do złożenia: obudowa i dźwignia ze sztywnego materiału oraz {0}. Obie części dodaje przycisk „Dodaj obudowę i "
-                                  "dźwignię”.").format(opis_osi(w))))
+        wynik += _uwagi_mechanizmu(w)
     if w.zakonczenie == BOCZNE:
         wynik.append(informacja(T("Wsuń rurkę do oporu. Trzyma ją sam ścisk, więc po wydruku sprawdź, czy nie obraca się luźno.")))
     if pierscien(w):

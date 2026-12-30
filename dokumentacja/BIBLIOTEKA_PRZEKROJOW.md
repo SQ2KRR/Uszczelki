@@ -1,4 +1,4 @@
-# Biblioteka przekrojów – Uszczelki 3.2
+# Biblioteka przekrojów – Uszczelki 3.3
 
 Plik powstaje z kodu poleceniem `python3 narzedzia/zbuduj_dokumentacje.py`. Rysunki pokazują wymiary domyślne.
 
@@ -489,11 +489,13 @@ Kod: `przyssawka`. Czasza i szyjka wspólne dla sześciu zakończeń. Opis i dob
 | Długość uchwytu | `dlugosc_uchwytu` | 12 mm | 6–60 | Na jakiej długości uchwyt albo gniazdo obejmuje rurkę. |
 | Wcisk rurki | `wcisk_rurki` | 0,2 mm | -0,5–1 | O tyle boczny otwór jest węższy od rurki. Rurka ma wchodzić ciasno, bo sam ścisk ją trzyma i uszczelnia. Poziome otwory z TPU często wychodzą mniejsze, więc zacznij od próbki. |
 | Mocowanie w płytce | `mocowanie` | bez rowka | bez rowka; pierścień E; seger | Szyjka przechodzi przez otwór w płytce chwytaka, a pierścień blokuje ją od góry. Nad rowkiem zostaje daszek, o który pierścień się opiera. |
+| Trzpień | `trzpien` | z TPU, w jednym kawałku z tarczą | z TPU, w jednym kawałku z tarczą; sztywne cięgno | Za trzpień dźwignia napina tarczę. Sztywne cięgno trzyma ją za główkę i się nie rozciąga. Trzpień z TPU to o jedną część mniej, ale oddaje część skoku. |
+| Regulacja skoku | `regulacja` | stały | stały; pokrętłem | Pokrętło unosisz i obracasz o ząbek, a dźwignia ciągnie mocniej albo słabiej. Większy skok pomaga na nierównej powierzchni i daje zapas, gdy powietrze powoli wchodzi. Za duży odrywa brzeg. |
 | Kształt rączki | `ksztalt_raczki` | prosta | prosta; łopatka; z noskiem; z kółkiem na palec; z poprzeczką | Łopatka jest szeroka na końcu. Nosek i kółko dają oparcie palcowi przy podnoszeniu. Za poprzeczkę ciągniesz dwoma palcami. |
 | Chwyt rączki | `chwyt_raczki` | gładki | gładki; rowki w poprzek; krzyżowe | Moletowanie po obu stronach rączki. Rowki mają ścianki pod 45°, więc drukują się bez podpór. |
 | Oś dźwigni | `rodzaj_osi` | śruba z nakrętką | śruba z nakrętką; pręt lub gwóźdź | Śruba przechodzi na wylot. Pręt albo gwóźdź wciskasz z jednej strony; z drugiej otwór jest ślepy, z małym otworkiem do wybicia. |
 | Średnica osi | `srednica_sworznia` | 4 mm | 2,5–8 | Typowe są 3, 4 i 5 mm. Od osi zależy grubość policzków, rączki i obudowy. |
-| Skok dźwigni | `skok` | 2,5 mm | 1–5 | O ile dźwignia unosi środek tarczy. |
+| Skok dźwigni | `skok` | 2,5 mm | 1–10 | O ile dźwignia unosi środek tarczy. Z pokrętłem jest to największa nastawa. |
 | Długość dźwigni | `dlugosc_dzwigni` | 50 mm | 30–150 | Od sworznia do końca rączki. |
 | Otwór w uchu obudowy | `otwor_zaczepu` | 6,5 mm | 0–20 | Ucho z boku obudowy na hak, linkę albo śrubę M6. Zero je usuwa. |
 | Otwór w mocowanej części | `otwor_grzybka` | 8 mm | 4–30 | Otwór, w który wciskasz grzybek. |

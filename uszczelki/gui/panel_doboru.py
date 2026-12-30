@@ -37,10 +37,10 @@ class DoborZPomiarow:
                                                                   "kolejną zaczniesz przyciskiem „Nowa”."), self._dobierz, True)
         s.dodaj_szeroko(self.przycisk_doboru)
         s.dodaj_szeroko(self.wynik_doboru)
-        self.przycisk_dzwigni = przycisk(T("Dodaj obudowę i dźwignię"), T("Dodaje do modelu sztywne części przyssawki. Zmieniają się razem z nią."),
+        self.przycisk_dzwigni = przycisk(T("Dodaj mechanizm napinający"), T("Dodaje do modelu wszystko, co napina przyssawkę: od cięgna po dźwignię i oś."),
                                          self._dodaj_dzwignie)
         self.przycisk_raczki = przycisk(T("Zamknij dźwignię"), T("Pokazuje rączkę opuszczoną albo podniesioną. Na wydruk nie ma to wpływu."), self._przestaw_raczke)
-        self.przycisk_bez_dzwigni = przycisk(T("Usuń obudowę i dźwignię"), T("Przyssawka ma teraz inne zakończenie, więc sztywne części do niej "
+        self.przycisk_bez_dzwigni = przycisk(T("Usuń mechanizm"), T("Przyssawka ma teraz inne zakończenie, więc sztywne części do niej "
                                                                              "nie pasują."),
                                              self._usun_dzwignie)
         self.rzad_dzwigni = rzad(self.przycisk_dzwigni, self.przycisk_raczki, self.przycisk_bez_dzwigni)
@@ -127,6 +127,12 @@ class DoborZPomiarow:
     def _dodaj_dzwignie_do_nowej(self):
         """Sama tarcza z trzpieniem do niczego nie służy, więc reszta zestawu powstaje razem z nią."""
         if self._z_dzwignia():
+            self._dodaj_dzwignie()
+
+    def _uzgodnij_mechanizm(self):
+        """Zmiana trzpienia na cięgno albo z powrotem dokłada lub usuwa jedną część."""
+        obj = self.stan.obiekt
+        if self._z_dzwignia() and zalezne.czesci_dzwigni(obj) and zalezne.mechanizm_niepelny(obj):
             self._dodaj_dzwignie()
 
     def _dodaj_dzwignie(self):

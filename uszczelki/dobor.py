@@ -382,12 +382,37 @@ def _przyssawka(w, _druk):
             liczba(przyssawki.otwor_w_plytce(d), 1), przyssawki.pierscien(d).nazwa, liczba(przyssawki.nad_plytka(d), 1)))
     if w.zakonczenie == przyssawki.DZWIGNIA:
         opis.append(T("Oś dźwigni: {0}.").format(przyssawki.opis_osi(d)))
+        if przyssawki.ma_regulacje(d):
+            n = przyssawki.nastawy(d)
+            opis.append(T("Skok od {0} do {1} mm, co {2} mm.").format(liczba(n[0]), liczba(n[-1]), liczba(n[1] - n[0])))
+        if d.trzpien != w.trzpien:
+            opis.append(T("Sztywne cięgno się tu nie mieści, więc trzpień jest z TPU, w jednym kawałku z tarczą."))
     if w.zakonczenie in przyssawki.TYLKO_PLASKA and w.powierzchnia != GLADKA:
         opis.append(T("To zakończenie działa tylko z płaską tarczą, więc powierzchnia też musi być płaska."))
     return Dobor("przyssawka", parametry, opis)
 
 
 def _dzwignia(w):
+    parametry = _os_i_raczka(w)
+    z_ciegnem = {**parametry, **przyssawki.proporcje_ciegna(w.srednica_przyssawki), "trzpien": przyssawki.CIEGNO}
+    if w.trzpien == przyssawki.CIEGNO and w.regulacja == przyssawki.POKRETLO:
+        return {**z_ciegnem, "regulacja": przyssawki.POKRETLO, "skok": przyssawki.skok_regulowany(w.srednica_przyssawki)}
+    if w.trzpien == przyssawki.CIEGNO and _miesci_sie(w, z_ciegnem):
+        return z_ciegnem
+    return {**parametry, "trzpien": przyssawki.Z_TARCZA}
+
+
+def _miesci_sie(w, parametry):
+    """Cięgno jest grubsze od trzpienia z TPU, więc na najmniejszej obudowie ze stałym skokiem brakuje miejsca na policzki dźwigni."""
+    wspolne = {**przyssawki.proporcje(w.srednica_przyssawki), "srednica_przyssawki": w.srednica_przyssawki, "zakonczenie": w.zakonczenie}
+    try:
+        przyssawki.czasza(wartosci(przyssawki.PARAMETRY, {**wspolne, **parametry}))
+        return True
+    except BladGeometrii:
+        return False
+
+
+def _os_i_raczka(w):
     parametry = {**przyssawki.proporcje_dzwigni(w.srednica_przyssawki), "ksztalt_raczki": w.ksztalt_raczki, "chwyt_raczki": w.chwyt_raczki,
                  "rodzaj_osi": w.rodzaj_osi}
     if w.srednica_osi != DO_SREDNICY:
@@ -482,7 +507,7 @@ PRZYPADKI = {p.kod: p for p in (
         wybor("wykonczenie_spodu", "Spód po druku", (SZLIFOWANY, Z_PLYTY), "Szlifowany dostaje pod spodem 0,2 mm zapasu do starcia. Z gładkiej "
               "płyty działa od razu."), _TYPOWA, _RURKA,
         _z_przyssawki("mocowanie", domyslna=pierscienie.PIERSCIEN_E), _z_przyssawki("grubosc_plytki"),
-        _z_przyssawki("ksztalt_raczki", domyslna=przyssawki.LOPATKA), _z_przyssawki("chwyt_raczki", domyslna=przyssawki.POPRZECZNE),
+        _z_przyssawki("trzpien", domyslna=przyssawki.CIEGNO), _z_przyssawki("regulacja", domyslna=przyssawki.POKRETLO), _z_przyssawki("ksztalt_raczki", domyslna=przyssawki.LOPATKA), _z_przyssawki("chwyt_raczki", domyslna=przyssawki.POPRZECZNE),
         _z_przyssawki("rodzaj_osi"),
         wybor("srednica_osi", "Średnica osi", (DO_SREDNICY, *OSIE), "Dobrana ma 3 mm do małych przyssawek, 4 mm do średnich i 5 mm od 90 mm. "
               "Wybierz inną, jeśli masz pod ręką konkretny gwóźdź albo śrubę.")), _przyssawka),
@@ -512,7 +537,9 @@ def ukryte_pomiary(kod, pomiary):
 def _ukryte_przyssawki(pomiary):
     zakonczenie, wynik = pomiary["zakonczenie"], set()
     if zakonczenie != przyssawki.DZWIGNIA:
-        wynik |= {"ksztalt_raczki", "chwyt_raczki", "rodzaj_osi", "srednica_osi"}
+        wynik |= {"trzpien", "regulacja", "ksztalt_raczki", "chwyt_raczki", "rodzaj_osi", "srednica_osi"}
+    if pomiary["trzpien"] != przyssawki.CIEGNO:
+        wynik.add("regulacja")
     if zakonczenie not in _W_PLYTCE:
         wynik.add("mocowanie")
     if zakonczenie != przyssawki.GRZYBEK and (zakonczenie not in _W_PLYTCE or pomiary["mocowanie"] == pierscienie.BEZ):

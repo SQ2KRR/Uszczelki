@@ -24,7 +24,7 @@ uszczelki/
   materialy.py          biblioteka materiałów
   projekt.py            łączy wszystko: jedne liczby dla obiektu, panelu i API
   bryly.py kontury.py   bryły Open CASCADE i kontury
-  plaskie_opis.py plaskie.py specjalne.py bryly_przyssawek.py bryly_raczek.py rowki.py
+  plaskie_opis.py plaskie.py specjalne.py bryly_przyssawek.py bryly_raczek.py bryly_regulacji.py rowki.py
   dopasowanie.py        odczyt ścian, krawędzi, wałków i rowków z modelu
   wlasne_profile.py     szkic, DXF, SVG, biblioteka użytkownika
   obiekty.py zalezne.py obiekty FreeCAD
@@ -56,7 +56,7 @@ Zgodność objętości z regułą Pappusa–Guldina: różnica poniżej 10⁻⁷
 | `CzescWspolpracujaca` | wycinek części do obejrzenia złożenia |
 | `KopiaPostaci` | ta sama uszczelka przed wywinięciem albo po nim |
 | `Tuleje` | tuleje dystansowe w otworach śrub |
-| `CzescDzwigni` | obudowa, dźwignia albo sworzeń przyssawki |
+| `CzescDzwigni` | jedna część mechanizmu napinającego przyssawkę |
 
 Wymiary są we właściwościach FreeCAD, więc działają wyrażenia i arkusze. Klasy nie trzymają własnego stanu. `onDocumentRestored` dodaje właściwości, których nie znała starsza wersja. Dokument otwarty bez dodatku zachowa bryły, ale nie przeliczy ich.
 
@@ -83,7 +83,7 @@ Punkty 1–7 sprawdza `testy/test_panel.py`.
 
 Do dokumentu trafiają polskie nazwy opcji i właściwości, więc projekt otwiera się tak samo w każdym języku. Etykiety obiektów w drzewie, pola `Wyniki` i `Uwagi` oraz karta techniczna są w języku sesji, która je zapisała. Znak dziesiętny zmienia `uwagi.liczba`.
 
-## Przyssawki i dźwignia
+## Przyssawki i mechanizm napinający
 
 Czasza jest obrotowa i powstaje z przekroju, a ucho, uchwyt i języczek dokleja `bryly_przyssawek.py`. Każda ścianka ma najwyżej 45° od pionu. Test `zwisajace` w `testy/pomoc.py` sprawdza to na siatce gotowej bryły, a nie na parametrach.
 
@@ -96,6 +96,16 @@ Dźwignia jest mimośrodem. Odległość od sworznia do obudowy po obrocie o ką
 Od średnicy osi `d` zależy reszta: policzek `0,9·(d + 1)`, rączka `d + 1`, strop obudowy `d`, materiał nad osią `d + 2,5`. Dla `d = 4` wychodzą wymiary z wersji 3.1. Oś, skok i długość rączki dla danej średnicy przyssawki podaje `przyssawki.proporcje_dzwigni`.
 
 Kształty rączki buduje `bryly_raczek.py`. Nowy kształt to jedna funkcja, która zwraca bryłę oraz początek i koniec pola chwytu, wpis w `_KSZTALTY` i nazwa w `przyssawki.RACZKI`. Moletowanie to rowki V ze ściankami pod 45°, głębokie na 15% grubości rączki z każdej strony. Rysunek w panelu je pomija, bo wycięcie krzyżowych trwa od jednej do trzech sekund.
+
+### Cięgno i regulacja skoku
+
+Główkę tarczy i gniazdo w cięgnie wyznacza `przyssawki.glowka`. Obie powierzchnie są pod 45°, więc tarcza drukuje się bez podpór, a cięgno odwrócone wierzchem na stół też. Szyjka ma 16% średnicy przyssawki, co przy 30 kPa daje około 1 MPa.
+
+Skok rzeczywisty to skok krzywki minus luz osi w podłużnym otworze cięgna. Luz ustawia wysokość pokrętła na schodkach pierścienia. Siła krzywki zawsze dociska pokrętło w dół, dlatego nie ma tu gwintu, a grzbiety 0,6 mm między schodkami blokują obrót. `przyssawki.schodki` liczy wysokości dla najwyższej nastawy, w której luzu nie ma; w tym położeniu stoją też części w modelu.
+
+Ograniczenia, których pilnują testy: uniesiona tarcza nie dotyka tulei ani stóp w żadnej nastawie, tuleja zasłania główkę z boku, a rączka omija cięgno także wtedy, gdy przy najniższej nastawie stoi ono wyżej względem osi.
+
+Rozciągnięcie trzpienia policzono jako `F·L/(E·A)` od wierzchu tarczy do osi, dla `E = 9,8 MPa` i siły przy 30 kPa.
 
 ### Mocowanie szyjki w płytce
 

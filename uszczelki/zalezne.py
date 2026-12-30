@@ -152,7 +152,7 @@ def otwory_uszczelki(uszczelka, w):
 
 
 class CzescDzwigni(Zalezny):
-    """Obudowa, dźwignia albo sworzeń do przyssawki z trzpieniem."""
+    """Jedna część mechanizmu, który napina przyssawkę."""
     rodzina = "dźwignia"
 
     def przygotuj(self, obj):
@@ -234,18 +234,27 @@ def czesci_dzwigni(uszczelka):
 
 
 def utworz_dzwignie(uszczelka):
-    """Obudowa, dźwignia i sworzeń; drugie wywołanie oddaje już istniejące."""
+    """Cały mechanizm napinający. Kolejne wywołanie dokłada brakujące części i usuwa zbędne cięgno."""
     if wartosci_przyssawki(uszczelka).zakonczenie != przyssawki.DZWIGNIA:
         raise BladGeometrii(T("Najpierw zmień zakończenie przyssawki na „dźwignia”."))
-    istniejace = czesci_dzwigni(uszczelka)
-    if istniejace:
-        return istniejace
-    wynik = []
-    for nazwa in bryly_przyssawek.CZESCI:
-        obj = _zalezny(uszczelka, "CzescDzwigni", f"{T(nazwa).capitalize()} – {uszczelka.Label}", CzescDzwigni)
-        obj.Czesc = nazwa
-        wynik.append(obj)
-    return wynik
+    potrzebne = bryly_przyssawek.potrzebne_czesci(wartosci_przyssawki(uszczelka))
+    istniejace = {o.Czesc: o for o in czesci_dzwigni(uszczelka)}
+    for nazwa in set(istniejace) - set(potrzebne):
+        uszczelka.Document.removeObject(istniejace[nazwa].Name)
+    zamknieta = any(o.Zamknieta for n, o in istniejace.items() if n in potrzebne)
+    return [istniejace.get(nazwa) or _czesc_dzwigni(uszczelka, nazwa, zamknieta) for nazwa in potrzebne]
+
+
+def _czesc_dzwigni(uszczelka, nazwa, zamknieta):
+    obj = _zalezny(uszczelka, "CzescDzwigni", f"{T(nazwa).capitalize()} – {uszczelka.Label}", CzescDzwigni)
+    obj.Czesc, obj.Zamknieta = nazwa, zamknieta
+    return obj
+
+
+def mechanizm_niepelny(uszczelka):
+    """Po zmianie trzpienia w istniejącym zestawie brakuje cięgna albo jest go o jedno za dużo."""
+    czesci = {o.Czesc for o in czesci_dzwigni(uszczelka)}
+    return czesci != set(bryly_przyssawek.potrzebne_czesci(wartosci_przyssawki(uszczelka)))
 
 
 def usun_dzwignie(uszczelka):

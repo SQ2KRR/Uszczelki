@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Uszczelki.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Uszczelki"></p>
 
-# Uszczelki 3.2
+# Uszczelki 3.3
 
 **Polski** · [English](README.en.md) · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Wpisujesz wymiary z suwmiarki, a dodatek dobiera uszczelkę, rowek i ustawienia 
 
 | Wersja | Stan | Wymagania | Licencja |
 |:---:|:---:|:---:|:---:|
-| 3.2 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 3.3 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Pobierz wersję 3.2](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-3.2.zip)
+### [⬇ Pobierz wersję 3.3](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-3.3.zip)
 
 <table>
 <tr>
@@ -28,7 +28,7 @@ Wpisujesz wymiary z suwmiarki, a dodatek dobiera uszczelkę, rowek i ustawienia 
 - Dobór z pomiarów: O-ringi, czapki, pokrywy, wałki, przewody, krawędzie blachy, rurki i przyssawki
 - 26 przekrojów, uszczelki płaskie, przepusty, zaślepki, kapturki, korki, V-ringi, membrany i mieszki
 - Przyssawki z uchem, uchwytem na wężyk lub przyłączem podciśnienia; do chwytaka mocujesz je pierścieniem E albo segerem
-- Dźwignie do przyssawek: pięć rączek, moletowany chwyt i oś ze śruby, pręta albo gwoździa 3, 4 lub 5 mm
+- Mechanizm napinający przyssawkę z pokrętłem do regulacji skoku; pięć rączek i oś ze śruby, pręta albo gwoździa 3, 4 lub 5 mm
 - Panel mówi, czy wydruk obejdzie się bez podpór; rowki i obliczenia zgniotu, wypełnienia oraz rozciągnięcia
 - Eksport 3MF, STL i STEP oraz profile dla Bambu Studio, OrcaSlicera i PrusaSlicera
 

@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Uszczelki.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Uszczelki"></p>
 
-# Uszczelki 3.2
+# Uszczelki 3.3
 
 [Polski](README.md) · [English](README.en.md) · **Русский**
 
@@ -11,9 +11,9 @@
 
 | Версия | Состояние | Требования | Лицензия |
 |:---:|:---:|:---:|:---:|
-| 3.2 | для испытаний | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 3.3 | для испытаний | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Скачать версию 3.2](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-3.2.zip)
+### [⬇ Скачать версию 3.3](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-3.3.zip)
 
 <table>
 <tr>
@@ -28,7 +28,7 @@
 - Подбор по замерам: кольца O-ring, колпаки, крышки, валы, кабели, кромки листа, трубки и присоски
 - 26 сечений, плоские прокладки, проходные втулки, заглушки, колпачки, V-образные кольца, мембраны и сильфоны
 - Присоски с ушком, держателем шланга или вакуумным штуцером; в пластине захвата их фиксирует кольцо E или стопорное кольцо
-- Рычаги для присосок: пять ручек, накатка и ось 3, 4 или 5 мм из винта, прутка или гвоздя
+- Рычажный механизм натяжения присоски с регулировкой хода, пять ручек и ось 3, 4 или 5 мм из винта, прутка или гвоздя
 - Панель сообщает, нужны ли поддержки; канавки и расчёт сжатия, заполнения канавки и растяжения
 - Экспорт в 3MF, STL и STEP, профили для Bambu Studio, OrcaSlicer и PrusaSlicer
 

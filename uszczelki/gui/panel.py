@@ -426,6 +426,7 @@ class PanelUszczelek(NaglowekPanelu, DoborZPomiarow, DzialaniaModelu, DzialaniaP
         except BLEDY as blad:
             self.pokaz_komunikat(f"■ {blad}", "blad")
             return
+        self._uzgodnij_mechanizm()
         self.odswiez()
         self._pokaz_blad_obiektu()
 

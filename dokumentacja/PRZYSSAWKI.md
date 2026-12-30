@@ -91,38 +91,74 @@ Pasowanie sprawdzono tylko na modelu. Nie wiadomo jeszcze, przy jakiej sile pier
 
 ## Przyssawka z dźwignią
 
-Zestaw to tarcza z TPU, obudowa i dźwignia ze sztywnego materiału, na przykład PETG, oraz metalowa oś.
+Sama rączka nie wystarczy. Tarczę napina cały mechanizm: dźwignia ciągnie jej środek do góry, a obudowa trzyma brzeg na szybie. Oprócz tarczy i osi wszystko drukujesz ze sztywnego materiału, na przykład PETG.
+
+![Mechanizm napinający, model CAD](obrazy/mechanizm.png)
+
+| Część | Do czego służy |
+|---|---|
+| tarcza z TPU | uszczelnia; ma na środku główkę |
+| cięgno | łapie główkę od spodu i ciągnie ją do góry |
+| pierścień ze schodkami | stoi na brzegu tarczy |
+| pokrętło | stoi na schodkach; opiera się o nie dźwignia |
+| dźwignia z krzywką | po opuszczeniu unosi oś z cięgnem i sama zostaje w dole |
+| oś | śruba, pręt albo gwóźdź |
+
+### Regulacja skoku
+
+Skok to wysokość, na którą dźwignia unosi środek tarczy. Pokrętło ma trzy stopy, a pierścień schodki różnej wysokości. Podnieś rączkę, unieś pokrętło, obróć je o ząbek i opuść. Dźwignia zawsze dociska pokrętło do pierścienia, więc nastawa nie zmieni się sama. Po najwyższym schodku wracasz na najniższy.
+
+Czy większy skok pomaga? Do pewnego miejsca tak:
+
+- Na gładkiej szybie wystarczy mały, bo pod tarczą prawie nie ma powietrza.
+- Na lekko nierównej powierzchni zostaje go więcej, więc trzeba je bardziej rozrzedzić.
+- Większy skok daje zapas, gdy powietrze powoli wchodzi.
+- Siły nie da się zwiększać bez końca. Ogranicza ją ciśnienie powietrza razy pole tarczy.
+- Za duży skok ciągnie brzeg do środka i może go oderwać.
+
+Zacznij od najmniejszego i dodawaj po jednym ząbku. Gdy brzeg się odrywa, cofnij.
+
+| Przyssawka | Skok | Śruba | Pręt lub gwóźdź uciąć na | Długość rączki | Wysokość po zamknięciu |
+|---|---|---|---|---|---|
+| 30 mm | 1,2 / 2,1 / 3 mm | M3 × 25 | 18,5 mm | 34 mm | 32 mm |
+| 40 mm | 1,6–4 mm co 0,6 | M3 × 25 | 19,5 mm | 41 mm | 35 mm |
+| 50 mm | 2–5 mm co 0,75 | M4 × 35 | 24,5 mm | 50 mm | 43 mm |
+| 60 mm | 2,3–5,8 mm co 0,87 | M4 × 35 | 26 mm | 59 mm | 47 mm |
+| 80 mm | 2,4–6 mm co 0,9 | M4 × 40 | 30 mm | 77 mm | 51 mm |
+| 100 mm | 2,6–6,6 mm co 0,99 | M5 × 45 | 37 mm | 95 mm | 59 mm |
+
+Jeśli wystarczy Ci jeden skok, w polu **Regulacja skoku** wybierz „stały”. Zamiast pierścienia i pokrętła będzie wtedy jedna obudowa, a zestaw będzie niższy.
+
+### Dlaczego cięgno jest sztywne
+
+W wersji 3.2 oś przechodziła przez trzpień z TPU. Taki trzpień rozciąga się, zanim uniesie tarczę. Z obliczeń dla modułu 9,8 MPa i podciśnienia 30 kPa wychodzi, że przyssawka 50 mm traciła tak około 0,9 mm z 2,5 mm skoku, a 100 mm około 2,4 mm z 4 mm. Z cięgnem rozciąga się tylko krótka szyjka, około 0,4 mm. To szacunek, a nie pomiar.
+
+Trzpień z TPU nadal możesz wybrać w polu **Trzpień**. Zestaw ma wtedy o jedną część mniej, ale tylko stały skok.
+
+### Rączka i oś
 
 ![Rączki dźwigni, model CAD](obrazy/dzwignie.png)
 
-**Rączka.** Do wyboru są: prosta, łopatka, z noskiem, z kółkiem na palec i z poprzeczką. Wszystkie pasują do tej samej obudowy. Chwyt może być gładki, z rowkami w poprzek albo z moletowaniem krzyżowym, zawsze po obu stronach.
+Rączka może być prosta, z łopatką, z noskiem, z kółkiem na palec albo z poprzeczką. Wszystkie pasują do tego samego mechanizmu. Chwyt jest gładki, z rowkami w poprzek albo moletowany krzyżowo, zawsze po obu stronach.
 
-**Oś.** Program dobiera ją do przyssawki, ale możesz wymusić 3, 4 albo 5 mm. Razem z nią zmienia się grubość policzków, rączki i obudowy.
-
-| Przyssawka | Oś | Śruba | Pręt lub gwóźdź uciąć na | Skok | Długość rączki |
-|---|---|---|---|---|---|
-| 30 mm | 3 mm | M3 × 25 | 16,5 mm | 1,5 mm | 34 mm |
-| 40 mm | 3 mm | M3 × 30 | 20,5 mm | 2 mm | 41 mm |
-| 50 mm | 4 mm | M4 × 30 | 22,5 mm | 2,5 mm | 50 mm |
-| 60 mm | 4 mm | M4 × 30 | 22,5 mm | 3 mm | 59 mm |
-| 80 mm | 4 mm | M4 × 35 | 28,5 mm | 4 mm | 77 mm |
-| 100 mm | 5 mm | M5 × 40 | 30 mm | 4 mm | 95 mm |
+Oś program dobiera do przyssawki, ale możesz wymusić 3, 4 albo 5 mm. Razem z nią zmienia się grubość pozostałych części.
 
 - Śruba przechodzi na wylot i ma nakrętkę samohamowną.
-- Pręt albo gwóźdź wciskasz z jednej strony. Drugi policzek ma dno, więc pręt nie wypadnie, i otworek 1,5 mm do wybicia. Jeśli po wydruku wchodzi luźno, wklej go kroplą kleju po stronie policzka; trzpień ma się obracać.
-- Oś 4 mm mieści się od średnicy 33 mm, a 5 mm od 39 mm.
+- Pręt albo gwóźdź wciskasz z jednej strony. Drugi policzek ma dno, więc pręt nie wypadnie, i otworek 1,5 mm do wybicia. Jeśli wchodzi luźno, wklej go kroplą kleju w policzku; w cięgnie ma się przesuwać.
+- Oś 4 mm mieści się od średnicy 33 mm, a 5 mm od 36 mm (ze stałym skokiem od 38 mm).
 
-Złożenie:
+### Złożenie
 
-1. Połóż tarczę na stole i nałóż obudowę na trzpień.
-2. Nasuń dźwignię tak, żeby rączka stała pionowo, a trzpień był między policzkami.
-3. Włóż oś przez dźwignię i trzpień. Śrubę dokręć lekko: dźwignia ma się swobodnie obracać.
-4. Zwilż tarczę, dociśnij do szyby i opuść rączkę. Pod koniec lekko przeskoczy i zostanie.
-5. Żeby zdjąć, podnieś rączkę i pociągnij za języczek.
+1. Połóż tarczę na stole. Wsuń jej główkę z boku w cięgno.
+2. Nałóż pierścień schodkami do góry, a na niego pokrętło. Teraz cięgno nie zsunie się z główki.
+3. Nasuń dźwignię tak, żeby rączka stała pionowo, a cięgno było między policzkami.
+4. Włóż oś przez dźwignię i podłużny otwór w cięgnie. Śrubę dokręć lekko: dźwignia ma się swobodnie obracać.
+5. Zwilż tarczę, dociśnij do szyby i opuść rączkę. Pod koniec lekko przeskoczy i zostanie.
+6. Żeby zdjąć, podnieś rączkę i pociągnij za języczek.
 
-Linkę, hak albo śrubę M6 zaczep o ucho z boku obudowy, a nie o rączkę.
+Linkę, hak albo śrubę M6 zaczep o ucho z boku pokrętła, a nie o rączkę.
 
-Zestaw sprawdzono tylko w programie: wszystkie rączki obracają się bez kolizji, a oś przechodzi przez trzpień i policzki. **Nikt go jeszcze nie złożył.** Dlatego najpierw wydrukuj obudowę i jedną rączkę i przymierz do nich oś.
+**Nikt jeszcze nie wydrukował ani nie złożył tego mechanizmu.** W programie sprawdzono, że każda część ma drogę na swoje miejsce, że rączka obraca się bez kolizji w najniższej i najwyższej nastawie, a pokrętło stoi na trzech stopach w każdej. Zanim wydrukujesz wszystko, przymierz pierścień z pokrętłem i główkę z cięgnem, bo tam liczy się luz drukarki.
 
 ## Szlifowanie spodu
 
@@ -139,10 +175,10 @@ Gradacji papieru autor nie zapisał. Jeśli drukujesz na gładkiej płycie, wybi
 
 ## Druk
 
-| | Tarcza z TPU | Obudowa i dźwignia |
+| | Tarcza z TPU | Sztywne części |
 |---|---|---|
 | Płyta | teksturowana, jeśli szlifujesz spód; bez szlifowania **gładka** i umyta | dowolna |
-| Ułożenie | spodem na stole | wierzchem na stole; plik jest już odwrócony |
+| Ułożenie | spodem na stole | plik ma je już ustawione: pierścień schodkami do góry, reszta wierzchem na stole |
 | Wypełnienie | 100%, wzór koncentryczny | 40% lub więcej, cztery obrysy |
 | Szew | losowy, żeby początki pętli nie utworzyły rowka | dowolny |
 | Podpory | żadne | żadne |
@@ -153,7 +189,7 @@ Miększe TPU 85A powinno trzymać lepiej niż 95A, bo łatwiej układa się na n
 
 ## Pierwsza próba
 
-Gotowe pliki są w folderze `przyklady`: `13_Przyssawki_TPU` (ucho 50 mm, uchwyt na rurkę 4,75 mm, przyłącze 50 mm z rowkiem na E12, niska 30 mm z rowkiem na E5 i tarcza dźwigni), `13_Przyssawki_niskie_rurka_4_mm` (trzy otwory do porównania) oraz `13_Przyssawki_czesci_sztywne` (obudowa 50 mm i pięć rączek na śrubę M4; niepotrzebne usuń przed krojeniem). Nie zawierają ustawień drukarki, więc nastaw je według tabeli wyżej.
+Gotowe pliki są w folderze `przyklady`: `13_Przyssawki_TPU` (ucho 50 mm, uchwyt na rurkę 4,75 mm, przyłącze 50 mm z rowkiem na E12, niska 30 mm z rowkiem na E5 i tarcza dźwigni), `13_Przyssawki_niskie_rurka_4_mm` (trzy otwory do porównania) oraz `13_Przyssawki_czesci_sztywne` (cięgno, pierścień, pokrętło i pięć rączek na śrubę M4 × 35; niepotrzebne usuń przed krojeniem). Nie zawierają ustawień drukarki, więc nastaw je według tabeli wyżej.
 
 1. Wydrukuj przyssawkę z uchem 50 mm.
 2. Obejrzyj spód pod światło. Szpary między ścieżkami oznaczają za mały przepływ albo za wysoko ustawioną dyszę. Potem go wyszlifuj.

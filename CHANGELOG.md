@@ -1,5 +1,13 @@
 # Historia zmian
 
+## 3.3 — 30.12.2026
+
+- **Cały mechanizm napinający przyssawkę.** Dźwignia nie ciągnie już za miękki trzpień z TPU, tylko za sztywne cięgno, które łapie tarczę za główkę. Z obliczeń wynika, że trzpień z TPU rozciągał się i zabierał od jednej czwartej do ponad połowy skoku.
+- **Regulacja skoku pokrętłem.** Pięć nastaw, a przy przyssawkach poniżej 34 mm trzy. Przyssawka 50 mm dostaje skok od 2 do 5 mm zamiast stałych 2,5 mm. Zmieniasz go bez narzędzi.
+- Panel dodaje i usuwa części mechanizmu sam, gdy zmienisz trzpień albo regulację. Rysunek pokazuje cały mechanizm w przekroju.
+- W opisie przyssawek jest rozrysowany mechanizm, kolejność składania i wyjaśnienie, kiedy większy skok pomaga.
+- Projekty z wcześniejszych wersji otwierają się bez zmian. Nowe części dostaną po wybraniu sztywnego cięgna w polu **Trzpień**.
+
 ## 3.2 — 30.12.2026
 
 - **O-ring** jest pierwszy na liście. Podajesz wymiary z opakowania, na przykład 40 × 3, albo średnicę zewnętrzną zużytego pierścienia. Program podaje też rowek, który do niego pasuje. Szukanie znajduje go także po wpisaniu „oring”.

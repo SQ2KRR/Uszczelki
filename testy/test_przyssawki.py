@@ -318,7 +318,7 @@ class TestDzwignia(unittest.TestCase):
             dok.recompute()
             czesci = zalezne.utworz_dzwignie(u)
             dok.recompute()
-            self.assertEqual([o.Czesc for o in czesci], list(bp.CZESCI))
+            self.assertEqual([o.Czesc for o in czesci], [bp.OBUDOWA, bp.DZWIGNIA, bp.SWORZEN])
             self.assertEqual(zalezne.utworz_dzwignie(u), czesci)
             przed = czesci[0].Shape.BoundBox.YLength
             u.SrednicaPrzyssawki = 70
@@ -328,6 +328,25 @@ class TestDzwignia(unittest.TestCase):
             self.assertLess(czesci[1].Shape.BoundBox.ZMax, 60)
             self.assertTrue(all(o.isValid() for o in dok.Objects))
             self.assertRegex(" ".join(czesci[1].Wyniki), "M4 × ")
+            # Przejście na sztywne cięgno dokłada jedną część, a powrót ją usuwa.
+            u.Trzpien, u.SrednicaSzyjki = ps.CIEGNO, 11
+            dok.recompute()
+            self.assertTrue(zalezne.mechanizm_niepelny(u))
+            pelny = zalezne.utworz_dzwignie(u)
+            dok.recompute()
+            self.assertEqual([o.Czesc for o in pelny], [bp.CIEGNO, bp.OBUDOWA, bp.DZWIGNIA, bp.SWORZEN])
+            u.Regulacja = ps.POKRETLO
+            dok.recompute()
+            pelny = zalezne.utworz_dzwignie(u)
+            dok.recompute()
+            self.assertEqual([o.Czesc for o in pelny], [bp.CIEGNO, bp.PIERSCIEN, bp.POKRETLO, bp.DZWIGNIA, bp.SWORZEN])
+            self.assertTrue(all(o.Zamknieta and o.isValid() for o in pelny))
+            self.assertFalse(zalezne.mechanizm_niepelny(u))
+            u.Trzpien, u.Regulacja = ps.Z_TARCZA, ps.STALY
+            dok.recompute()
+            czesci = zalezne.utworz_dzwignie(u)
+            dok.recompute()
+            self.assertEqual([o.Czesc for o in czesci], [bp.OBUDOWA, bp.DZWIGNIA, bp.SWORZEN])
             u.Zakonczenie = ps.UCHO
             dok.recompute()
             self.assertIn("trzpienia pod dźwignię", czesci[1].getStatusString())

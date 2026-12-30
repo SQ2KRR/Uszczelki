@@ -1,5 +1,5 @@
 """Bryły przyssawek, których nie da się obrócić wokół osi: ucho, uchwyt na
-rurkę, języczek oraz sztywne części dźwigni.
+rurkę, języczek oraz sztywne części mechanizmu napinającego.
 
 Każda część jest zbudowana w położeniu roboczym, a `do_druku` kładzie
 sztywne części tak, żeby nie potrzebowały podpór.
@@ -11,17 +11,18 @@ from dataclasses import dataclass
 import FreeCAD as App
 import Part
 
+from . import bryly_regulacji
 from . import przyssawki as ps
 from .bryly import drut, przesunieta, sprawdzona
 from .bryly_raczek import raczka
+from .bryly_regulacji import bryla_obrotowa, ucho_obudowy
 from .elementy_przekroju import kropla
 from .jezyk import T
 from .kontur import BladGeometrii, Kontur, Luk, Odcinek
 
 V = App.Vector
-OBUDOWA, DZWIGNIA, SWORZEN = "obudowa", "dźwignia", "sworzeń"
-CZESCI = (OBUDOWA, DZWIGNIA, SWORZEN)
-LUZ_OTWORU = 0.5       # mm na stronę między trzpieniem i obudową
+CIEGNO, OBUDOWA, PIERSCIEN, POKRETLO, DZWIGNIA, SWORZEN = "cięgno", "obudowa", "pierścień", "pokrętło", "dźwignia", "sworzeń"
+CZESCI = (CIEGNO, OBUDOWA, PIERSCIEN, POKRETLO, DZWIGNIA, SWORZEN)
 LUZ_SWORZNIA = 0.3     # mm na średnicy w sztywnej dźwigni
 CIASNO = 0.1           # mm na średnicy pod wciskany pręt; otwory z drukarki i tak wychodzą ciaśniejsze
 WYBIJAK = 1.5          # mm; otworek, przez który wypchniesz pręt
@@ -34,7 +35,7 @@ def dodatki(bryla, w):
         bryla = bryla.fuse(_ucho(w))
     if w.zakonczenie == ps.UCHWYT:
         bryla = bryla.fuse(_uchwyt(w))
-    if w.zakonczenie == ps.DZWIGNIA:
+    if w.zakonczenie == ps.DZWIGNIA and not ps.ma_ciegno(w):
         bryla = bryla.cut(_otwor_trzpienia(w))
     if w.zakonczenie == ps.PRZYLACZE and w.ksztalt_czaszy == ps.PLASKA and _kanaly(w):
         bryla = bryla.cut(_kanaly(w))
@@ -175,17 +176,27 @@ def _jezyczek(w):
     return plytka.fuse(Part.makeCylinder(polowa, h, V(promien + dlugosc, 0, 0)))
 
 
-# --- Sztywne części dźwigni ---------------------------------------------------------------
+# --- Sztywne części mechanizmu napinającego -------------------------------------------------
+
+def potrzebne_czesci(w):
+    """Obudowa ze stałym skokiem jest jedną częścią, a regulowana składa się z pierścienia i pokrętła."""
+    zbedne = {PIERSCIEN, POKRETLO} if not ps.ma_regulacje(w) else {OBUDOWA}
+    if not ps.ma_ciegno(w):
+        zbedne.add(CIEGNO)
+    return tuple(c for c in CZESCI if c not in zbedne)
+
 
 def czesc_dzwigni(nazwa, w, zamknieta=False, z_moletem=True):
     """Część w położeniu roboczym: rączka stoi (otwarta) albo leży (zamknięta).
     Rysunek w panelu pomija moletowanie, bo go nie widać, a trwa najdłużej."""
     if w.zakonczenie != ps.DZWIGNIA:
         raise BladGeometrii(T("Ta przyssawka nie ma trzpienia pod dźwignię. Zmień zakończenie na „dźwignia”."))
-    if nazwa == OBUDOWA:
-        return obudowa(w)
+    if nazwa in (OBUDOWA, PIERSCIEN, POKRETLO):
+        return _SZTYWNE[nazwa](w)
     m = ps.mechanizm(w)
     os = V(0, 0, m.os_sworznia + (w.skok if zamknieta else 0))
+    if nazwa == CIEGNO:
+        return przesunieta(ciegno(w), os)
     bryla = sworzen(w) if nazwa == SWORZEN else dzwignia(w, z_moletem)
     if nazwa == DZWIGNIA and not zamknieta:
         bryla = _obrocona(bryla, -90)
@@ -200,30 +211,49 @@ def _obrocona(bryla, kat):
     return kopia
 
 
+def _otwor_podluzny(r, dlugosc, szerokosc):
+    """Kropla przedłużona do góry. Bez regulacji ma długość zero i zostaje zwykłą kroplą."""
+    if not dlugosc:
+        return _plyta(kropla((0.0, 0.0), r), szerokosc)
+    dolny = Part.makeCylinder(r, szerokosc, V(0, -szerokosc / 2, 0), V(0, 1, 0))
+    return _plyta(kropla((0.0, dlugosc), r), szerokosc).fuse([dolny, Part.makeBox(2 * r, szerokosc, dlugosc, V(-r, -szerokosc / 2, 0))])
+
+
+def ciegno(w):
+    """Sztywny trzpień z osią dźwigni w początku układu.
+
+    Główka tarczy wsuwa się z boku, więc nic nie trzeba rozciągać ani kleić.
+    Po nałożeniu obudowy nie wysunie się, bo zasłania ją otwór w stropie.
+    """
+    if not ps.ma_ciegno(w):
+        raise BladGeometrii(T("Ta przyssawka ma trzpień w jednym kawałku z tarczą, więc nie potrzebuje cięgna."))
+    g, m = ps.glowka(w), ps.mechanizm(w)
+    n, h, sciecie = g.promien_ciegna, m.szczyt_trzpienia, ps.SCIECIE_TRZPIENIA
+    trzon = bryla_obrotowa([(0, g.wlot), (n, g.wlot), (n, h - sciecie), (n - sciecie, h), (0, h)])
+    szyjka, glowka = w.srednica_szyjki / 2 + ps.LUZ_GLOWKI, g.promien + ps.LUZ_GLOWKI
+    polowa = [(szyjka, g.wlot - 1), (szyjka, g.pod_glowka), (glowka, g.bok), (glowka, g.dno_gniazda)]
+    gniazdo = bryla_obrotowa([(0, g.wlot - 1), *polowa, (0, g.dno_gniazda)])
+    obrys = [V(r, 0, z) for r, z in [*polowa, *((-r, z) for r, z in reversed(polowa)), polowa[0]]]
+    wjazd = Part.Face(Part.makePolygon(obrys)).extrude(V(0, n + 1, 0))
+    # Kropla ostrzem w dół, bo cięgno drukuje się do góry nogami. Oś naciska na jej okrągłą stronę.
+    otwor = _obrocona(_otwor_podluzny((w.srednica_sworznia + LUZ_SWORZNIA) / 2, ps.schodki(w).zakres if ps.ma_regulacje(w) else 0.0, 2 * n + 2), 180)
+    return sprawdzona(przesunieta(trzon.cut(gniazdo.fuse(wjazd)), V(0, 0, -m.os_sworznia)).cut(otwor).removeSplitter())
+
+
 def obudowa(w):
     """Dzwonek, który dociska brzeg tarczy, gdy dźwignia ciągnie jej środek."""
     m = ps.mechanizm(w)
     zew, wew = m.promien_obudowy, m.promien_obudowy - ps.SCIANKA_OBUDOWY
-    trzpien = ps.promien_szyjki(w) + LUZ_OTWORU
+    trzpien = ps.promien_trzpienia(w) + ps.LUZ_TRZPIENIA
     punkty = [(zew, ps.wierzch_tarczy(w, zew)), (zew, m.szczyt_obudowy), (trzpien, m.szczyt_obudowy), (trzpien, m.spod_stropu),
               (wew, m.spod_stropu), (wew, ps.wierzch_tarczy(w, wew))]
-    dzwonek = Part.Face(Part.makePolygon([V(r, 0, z) for r, z in [*punkty, punkty[0]]])).revolve(V(), V(0, 0, 1), 360)
-    dzwonek = dzwonek if dzwonek.Volume > 0 else dzwonek.reversed()
-    return sprawdzona(dzwonek.fuse(_ucho_obudowy(w, m)).removeSplitter() if w.otwor_zaczepu > 0 else dzwonek)
-
-
-def _ucho_obudowy(w, m):
-    """Ucho leży w płaszczyźnie stropu, więc drukuje się razem z nim na stole."""
-    r = w.otwor_zaczepu / 2 + 4.0
-    x, z = -(m.promien_obudowy + w.otwor_zaczepu / 2 + 1.0), m.spod_stropu
-    h = w.srednica_sworznia
-    plytka = Part.makeBox(-x - m.promien_obudowy + 2, 2 * r, h, V(x, -r, z)).fuse(Part.makeCylinder(r, h, V(x, 0, z)))
-    return plytka.cut(Part.makeCylinder(w.otwor_zaczepu / 2, h + 2, V(x, 0, z - 1)))
+    dzwonek = bryla_obrotowa(punkty)
+    return sprawdzona(dzwonek.fuse(ucho_obudowy(w, m)).removeSplitter() if w.otwor_zaczepu > 0 else dzwonek)
 
 
 def dzwignia(w, z_moletem=True):
     """Dźwignia w położeniu zamkniętym, z osią sworznia w początku układu."""
-    m, n, grubosc = ps.mechanizm(w), ps.promien_szyjki(w) + 0.4, ps.policzek(w)
+    m, n, grubosc = ps.mechanizm(w), ps.promien_trzpienia(w) + 0.4, ps.policzek(w)
     r, h1, h2, gora = m.promien_krzywki, m.otwarta, m.zamknieta, m.pod_raczka
     koniec = max(h2, 8.0)
     luk = Luk((r - h1, r - h2), (r, 0.0), (0.0, r), math.pi, 1.5 * math.pi)
@@ -254,6 +284,11 @@ def do_druku(nazwa, w):
     """Sztywna część odwrócona wierzchem na stół: tak żadna ściana nie wisi."""
     if nazwa == SWORZEN:
         raise BladGeometrii(T("Sworzeń to śruba albo stalowy pręt, a nie wydruk."))
-    bryla = obudowa(w) if nazwa == OBUDOWA else dzwignia(w)
+    bryla = _SZTYWNE[nazwa](w)
+    if nazwa == PIERSCIEN:
+        return przesunieta(bryla, V(0, 0, -bryla.BoundBox.ZMin))    # Schodki muszą być na górze, a spód jest płaski.
     odwrocona = _obrocona(bryla, 180)
     return przesunieta(odwrocona, V(0, 0, -odwrocona.BoundBox.ZMin))
+
+
+_SZTYWNE = {CIEGNO: ciegno, OBUDOWA: obudowa, PIERSCIEN: bryly_regulacji.pierscien, POKRETLO: bryly_regulacji.pokretlo, DZWIGNIA: dzwignia}

@@ -1,4 +1,4 @@
-# Uszczelki 3.2 – instrukcja
+# Uszczelki 3.3 – instrukcja
 
 Dodatek do FreeCAD 1.1 i nowszych. Projektuje uszczelki i przyssawki drukowane z TPU i TPE, rowki dla nich oraz próbki technologiczne. Działa bez internetu.
 
@@ -64,7 +64,7 @@ Cztery widoki pod rysunkiem zmieniają też położenie bryły w modelu:
 | Przewód przez ściankę | otwór, grubość ścianki, przewód |
 | Koniec rurki: kapturek lub korek | średnica zewnętrzna, a do korka także grubość ścianki |
 | Obracający się wałek przy ściance | średnica wałka |
-| Przyssawka | średnica, rodzaj powierzchni, sposób wykończenia spodu, a zależnie od zakończenia rurka, płytka albo rączka i oś dźwigni; więcej w opisie [Przyssawki](PRZYSSAWKI.md) |
+| Przyssawka | średnica, rodzaj powierzchni, sposób wykończenia spodu, a zależnie od zakończenia rurka, płytka albo regulacja skoku, rączka i oś dźwigni; więcej w opisie [Przyssawki](PRZYSSAWKI.md) |
 
 ### Które kształty warto drukować
 

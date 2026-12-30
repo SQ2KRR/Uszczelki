@@ -201,8 +201,9 @@ def _proba_wcisku(dok):
 
 
 def _sztywne_do_wyboru(w):
-    """Obudowa i po jednej rączce z każdego kształtu, na przemian z obydwoma rodzajami moletowania."""
-    czesci = [("Obudowa", bryly_przyssawek.do_druku(bryly_przyssawek.OBUDOWA, w))]
+    """Mechanizm napinający i po jednej rączce z każdego kształtu, na przemian z obydwoma rodzajami moletowania."""
+    czesci = [(nazwa.capitalize(), bryly_przyssawek.do_druku(nazwa, w)) for nazwa in bryly_przyssawek.potrzebne_czesci(w)
+              if nazwa not in (bryly_przyssawek.DZWIGNIA, bryly_przyssawek.SWORZEN)]
     for nr, ksztalt in enumerate(przyssawki.RACZKI):
         chwyt = (przyssawki.POPRZECZNE, przyssawki.KRZYZOWE)[nr % 2]
         wariant = SimpleNamespace(**{**vars(w), "ksztalt_raczki": ksztalt, "chwyt_raczki": chwyt})
@@ -211,7 +212,7 @@ def _sztywne_do_wyboru(w):
 
 
 def pliki_przyssawek(katalog):
-    """Próba do wydrukowania: części z TPU na jednym stole, a obudowa i wszystkie rączki na drugim. Bez ustawień drukarki."""
+    """Próba do wydrukowania: części z TPU na jednym stole, a sztywny mechanizm i wszystkie rączki na drugim. Bez ustawień drukarki."""
     dok = App.newDocument("Proba", hidden=True)
     modele = []
     for etykieta, pomiary in (("Ucho 50 mm", {"zakonczenie": przyssawki.UCHO}),

@@ -13,7 +13,7 @@ if JEST_OKNO:
     import FreeCADGui as Gui
     import Part
     from PySide import QtCore, QtGui, QtWidgets
-    from uszczelki import dobor, materialy, obiekty, wlasne_profile
+    from uszczelki import dobor, materialy, obiekty, przyssawki, wlasne_profile
     from uszczelki import obliczenia as obl
     from uszczelki.gui import panel as modul_panelu
     from uszczelki.gui.okno_materialow import OknoMaterialow
@@ -239,11 +239,22 @@ class TestPanel(unittest.TestCase):
         self._dobierz("przyssawka", zakonczenie="dźwignia")
         self.p._utworz()
         czesci = [o for o in self.dok.Objects if obiekty.rodzina(o) == "dźwignia"]
-        self.assertEqual(len(czesci), 3, self.p.komunikat.text())
+        self.assertEqual([o.Czesc for o in czesci], ["cięgno", "pierścień", "pokrętło", "dźwignia", "sworzeń"], self.p.komunikat.text())
         self.assertTrue(all(o.isValid() for o in czesci))
         self.p._przestaw_raczke()
         self.assertTrue(all(o.Zamknieta for o in czesci))
         self.assertEqual(self.p.przycisk_raczki.text(), "Podnieś dźwignię")
+
+    def test_zmiana_trzpienia_wymienia_czesci_zestawu(self):
+        self._dobierz("przyssawka", zakonczenie="dźwignia")
+        self.p._utworz()
+        for trzpien, ile in ((przyssawki.Z_TARCZA, 3), (przyssawki.CIEGNO, 5)):
+            self._dobierz("przyssawka", zakonczenie="dźwignia", trzpien=trzpien)
+            self.p.zegar.stop()
+            self.p._zastosuj()
+            czesci = [o for o in self.dok.Objects if obiekty.rodzina(o) == "dźwignia"]
+            self.assertEqual(len(czesci), ile, trzpien)
+            self.assertTrue(all(o.isValid() for o in self.dok.Objects))
 
     def test_zmiana_przypadku_zmienia_istniejacy_obiekt(self):
         """Przyssawka i kapturek to ta sama klasa obiektu; dawniej zostawał stary kształt pod nową nazwą."""

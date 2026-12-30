@@ -1,4 +1,4 @@
-# Stan projektu – Uszczelki 3.2
+# Stan projektu – Uszczelki 3.3
 
 Stan na 2026-12-30.
 
@@ -13,6 +13,7 @@ Stan na 2026-12-30.
 | Interfejs po polsku, angielsku i rosyjsku | tak | tak | czytanie przez osoby, dla których to język ojczysty |
 | Porada o podporach i druk na płasko | tak | tak | – |
 | Przyssawki: trzy czasze, sześć zakończeń | tak | tak | **tak** – czy i ile trzymają |
+| Mechanizm napinający: cięgno, pierścień, pokrętło, pięć nastaw skoku, montaż na sucho | tak | tak | **tak** – luzy, siła i trwałość; nikt go nie złożył |
 | Dźwignia: pięć rączek, moletowanie, śruba albo pręt 3–5 mm, obrót bez kolizji, przeskok | tak | tak | **tak** – nikt nie złożył zestawu |
 | Mocowanie szyjki w płytce: rowek na pierścień E albo seger, daszek | tak | tak | **tak** – pasowanie i siła wyrwania z TPU |
 | Kapturek, korek, V-ring | tak | tak | **tak** – pasowanie i trwałość |
@@ -40,27 +41,28 @@ Stan na 2026-12-30.
 | Własne przekroje: szkic, DXF, SVG, biblioteka | tak | tak | – |
 | API | tak | – | – |
 
-## Wyniki testów wersji 3.2
+## Wyniki testów wersji 3.3
 
 Testy uruchomiono z paczki zainstalowanej w czystym profilu FreeCAD.
 
 | Środowisko | Uruchomione | Wynik | Pominięte |
 |---|---|---|---|
-| FreeCAD 1.1.3 z oknem (Linux) | 272 | wszystkie poprawne | 1 |
-| FreeCAD 26.3 z oknem (Linux) | 272 | wszystkie poprawne | 1 |
-| Python bez FreeCAD | 272 | wszystkie poprawne | 137 (bryły, dokumenty, panel, kod Bambu Studio) |
+| FreeCAD 1.1.3 z oknem (Linux) | 288 | wszystkie poprawne | 1 |
+| FreeCAD 26.3 z oknem (Linux) | 288 | wszystkie poprawne | 1 |
+| Python bez FreeCAD | 288 | wszystkie poprawne | 145 (bryły, dokumenty, panel, kod Bambu Studio) |
 
 Test pominięty w dwóch pierwszych wierszach porównuje nazwy ustawień z kodem źródłowym Bambu Studio. Przeszedł przy wersji 1.0, a nazwy się od tego czasu nie zmieniły.
 
-Przykłady z poprzednich wersji, także przyssawki z 3.1, otwarto i przeliczono z interfejsem rosyjskim w FreeCAD 1.1.3: żaden ze 117 obiektów nie zmienił objętości.
+Przykłady z poprzednich wersji, także przyssawki z 3.1 i 3.2, otwarto i przeliczono z interfejsem rosyjskim w FreeCAD 1.1.3: żaden ze 129 obiektów nie zmienił objętości.
 
-Krojenie w PrusaSlicerze 2.7.2 z wyłączonymi podporami, wersja 3.2: pięć części z TPU, trzy niskie przyssawki z szyjką oraz obudowa z pięcioma rączkami. Program tnący nie zgłosił potrzeby podpór.
+Krojenie w PrusaSlicerze 2.7.2 z wyłączonymi podporami, wersja 3.3: pięć części z TPU, trzy niskie przyssawki z szyjką oraz cięgno, pierścień, pokrętło i pięć rączek. Program tnący nie zgłosił potrzeby podpór.
 
 Wcześniej, z konfiguracją z dodatku: osiem przyssawek, kapturek, korek, V-ring i membrana, a do tego obudowa i dźwignia z ogólnymi ustawieniami. Program tnący nie zgłosił potrzeby podpór. Pierwsze warstwy przyssawek, korka i V-ringu obejrzano na ścieżkach.
 
 ## Czego nie sprawdzono
 
 - Wydruku O-ringu, przyssawek, rączek, kapturka, korka i V-ringu z tego dodatku. Siła przyssawki wynika z samego ciśnienia i pola. Autor drukował wcześniej inne modele: przyssawki 3 cm po wyszlifowaniu podnosiły kawałek blachy 2,4 mm, a niska z bocznym otworem 4–4,5 mm do chwytaka też wypadła dobrze.
+- Mechanizmu napinającego. Rozciągnięcie trzpienia i wpływ skoku to obliczenia. Nie wiadomo, przy którym skoku brzeg zaczyna się odrywać.
 - Pierścienia E i segera w szyjce z TPU. Wymiary rowka pochodzą z tabel norm, ale miękki materiał ugina się inaczej niż stal. Nie wiadomo, przy jakiej sile pierścień się wyrwie i czy daszek pod seger łatwo przejdzie przez otwór.
 - Tłumaczeń przez osobę, dla której angielski albo rosyjski to język ojczysty. Testy sprawdzają komplet zdań, liczby i pola, a nie styl.
 - Szczelności, siły, trwałości i odporności na temperaturę.
@@ -83,7 +85,7 @@ Wcześniej, z konfiguracją z dodatku: osiem przyssawek, kapturek, korek, V-ring
 ## Co dalej
 
 1. Wydrukować trzy niskie przyssawki z rurką 4 mm, wybrać wcisk i sprawdzić, jak trzyma pierścień E5.
-2. Wydrukować przyssawkę z uchem 50 mm i zmierzyć siłę wagą haczykową. Potem złożyć zestaw z dźwignią i wybrać najwygodniejszą rączkę.
+2. Wydrukować przyssawkę z uchem 50 mm i zmierzyć siłę wagą haczykową. Potem złożyć mechanizm napinający 50 mm, zmierzyć siłę w każdej z pięciu nastaw i wybrać najwygodniejszą rączkę.
 3. Wydrukować trzy pierścienie osłony anteny (przykład 11) i zapisać, który docisk pasuje.
 4. Wydrukować kalibrację wymiarów i jeden zestaw warg, wpisać wyniki do profilu materiału.
 5. Na podstawie wyników poprawić ugięcie wargi w `dobor.py` i progi kontroli drukowalności.

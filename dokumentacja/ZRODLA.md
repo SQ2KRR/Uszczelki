@@ -50,6 +50,7 @@ Nie pochodzą z normy ani z katalogu. To punkty startowe, które sprawdza zestaw
 - smukłość cienkiej ścianki: 8 dla 95A, 6 dla 85A, 4 dla miększych,
 - nawis do 50° od pionu,
 - przyssawki: ścianki pod 45°, zakładane podciśnienie 30 kPa, wlot uchwytu 78% średnicy rurki, wcisk zadziorów 0,35 mm na promieniu, rygiel dźwigni 0,3 mm,
+- mechanizm napinający: szyjka 16% średnicy przyssawki, największy skok 10% średnicy (do 8 mm), najmniejszy 40% największego,
 - rączki: grubość osi plus 1 mm, rowki moletowania na 15% grubości, otwór pod pręt o 0,1 mm szerszy od pręta,
 - szyjka z pierścieniem: luzy 0,2 i 0,25 mm, daszek pod seger szerszy o 0,6 mm na stronę,
 - V-ring: naciąg 5%, ugięcie wargi równe jednej trzeciej jej wysokości ponad korpus,
