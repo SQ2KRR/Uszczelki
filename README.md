@@ -8,15 +8,15 @@ Dodatek do FreeCAD 1.1 i nowszych. Projektuje uszczelki z TPU i TPE do druku FDM
 
 **[Pobierz paczkę instalacyjną z GitHub Releases](https://github.com/SQ2KRR/Uszczelki/releases)**
 
-## Rzeczywiste wydruki — uszczelki wargowe i stacja BS
+## Uszczelki wargowe — próbne wydruki
 
 29.12.2026 — próbne wydruki z dodatku Uszczelki: pierścienie o różnych średnicach oraz komplet czterech uszczelek do przygotowywanej stacji bazowej RTK TRAWIATOR. Na zbliżeniach widać wargę, warstwy i miejscowe nitkowanie.
 
-![Uszczelka wargowa — wersja prezentacyjna po zmianie tła](dokumentacja/obrazy/wydruki/uszczelka-wargowa-01-prezentacja.webp)
+![Uszczelka wargowa — zbliżenie profilu](dokumentacja/obrazy/wydruki/uszczelka-wargowa-01-prezentacja.webp)
 
-*Wersja prezentacyjna po generatywnej obróbce fotografii autora (rozjaśnienie i wymiana tła). Do oceny geometrii i jakości wydruku służą oryginalne fotografie. Nie wykonano próby szczelności.*
+Próba szczelności pozostaje do wykonania.
 
-[Galeria pięciu ujęć i ich oryginałów](dokumentacja/obrazy/wydruki/README.md) · [Stacja BS — dokumentacja montażu](https://github.com/SQ2KRR/GeneratorPudelek/tree/main/grafiki/prototyp/bs)
+[Galeria wydruków](dokumentacja/obrazy/wydruki/README.md) · [Stacja BS — dokumentacja montażu](https://github.com/SQ2KRR/GeneratorPudelek/tree/main/grafiki/prototyp/bs)
 
 ## Instalacja
 

@@ -1,13 +1,21 @@
-# Próby wydruku uszczelek — 29.12.2026
+# Uszczelki wargowe i pierścieniowe
 
-Fotografie autora przedstawiają rzeczywiste wydruki z dodatku Uszczelki, w tym profil wargowy oraz komplet czterech pierścieni przygotowany do stacji bazowej RTK TRAWIATOR. Wersje prezentacyjne opracowano generatywnie z fotografii (rozjaśnienie i wymiana tła na neutralne szare); retusz może zmienić drobne elementy faktury. Oryginały w kolumnie obok nie były retuszowane. Widoczne są niedoskonałości druku; nie jest to potwierdzenie szczelności, trwałości ani klasy IP.
+Próbne wydruki z dodatku Uszczelki (29.12.2026), w tym komplet czterech pierścieni do stacji bazowej RTK TRAWIATOR.
 
-| Wersja prezentacyjna po obróbce AI | Fotografia źródłowa |
-| --- | --- |
-| ![Warga — zbliżenie 1](uszczelka-wargowa-01-prezentacja.webp) | ![Oryginał wargi — zbliżenie 1](uszczelka-wargowa-01-oryginal.webp) |
-| ![Warga — zbliżenie 2](uszczelka-wargowa-02-prezentacja.webp) | ![Oryginał wargi — zbliżenie 2](uszczelka-wargowa-02-oryginal.webp) |
-| ![Dwa pierścienie](dwa-pierscienie-prezentacja.webp) | ![Oryginał dwóch pierścieni](dwa-pierscienie-oryginal.webp) |
-| ![Zbliżenie dwóch warg](dwie-wargi-prezentacja.webp) | ![Oryginał zbliżenia dwóch warg](dwie-wargi-oryginal.webp) |
-| <img src="zestaw-czterech-uszczelek-prezentacja.webp" height="420" alt="Cztery uszczelki"> | <img src="zestaw-czterech-uszczelek-oryginal.webp" height="420" alt="Oryginał czterech uszczelek"> |
+## Profil wargowy
+
+![Zbliżenie wargi uszczelki](uszczelka-wargowa-01-prezentacja.webp)
+
+![Krawędź i warstwy wydruku](uszczelka-wargowa-02-prezentacja.webp)
+
+## Pierścienie i zestaw uszczelnień
+
+![Dwa pierścienie o różnych średnicach](dwa-pierscienie-prezentacja.webp)
+
+<p align="center"><img src="zestaw-czterech-uszczelek-prezentacja.webp" height="420" alt="Komplet czterech pierścieni"></p>
+
+Nie potwierdzono szczelności, trwałości ani klasy IP.
 
 [Dokumentacja stacji bazowej BS](https://github.com/SQ2KRR/GeneratorPudelek/tree/main/grafiki/prototyp/bs) · [Generator Anten](https://github.com/SQ2KRR/GeneratorAnten) · [Powrót do dodatku Uszczelki](../../../README.md)
+
+<sub>Ujęcia prezentacyjne. Fotografie źródłowe do oceny wydruku: <a href="uszczelka-wargowa-01-oryginal.webp">1</a>, <a href="uszczelka-wargowa-02-oryginal.webp">2</a>, <a href="dwa-pierscienie-oryginal.webp">3</a>, <a href="dwie-wargi-oryginal.webp">4</a>, <a href="zestaw-czterech-uszczelek-oryginal.webp">5</a>. <a href="https://github.com/SQ2KRR#licencje--licences">Informacje o materiałach</a>.</sub>
