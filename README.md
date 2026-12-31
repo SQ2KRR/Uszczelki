@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Uszczelki.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Uszczelki"></p>
 
-# Uszczelki 3.6
+# Uszczelki (Seals and Gaskets) 3.6
 
 **Polski** · [English](README.en.md) · [Русский](README.ru.md)
 
