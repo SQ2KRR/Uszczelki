@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Uszczelki.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Uszczelki"></p>
 
-# Uszczelki 3.3
+# Uszczelki 3.4
 
 [Polski](README.md) · **English** · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Enter your caliper readings and the add-on selects the seal, groove and print se
 
 | Version | Status | Requires | Licence |
 |:---:|:---:|:---:|:---:|
-| 3.3 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 3.4 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Download version 3.3](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-3.3.zip)
+### [⬇ Download version 3.4](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-3.4.zip)
 
 <table>
 <tr>

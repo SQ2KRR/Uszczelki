@@ -1,4 +1,4 @@
-# Uszczelki 3.3 – instrukcja
+# Uszczelki 3.4 – instrukcja
 
 Dodatek do FreeCAD 1.1 i nowszych. Projektuje uszczelki i przyssawki drukowane z TPU i TPE, rowki dla nich oraz próbki technologiczne. Działa bez internetu.
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Język interfejsu dodatku. Plik wspólny dla wszystkich dodatków SQ2KRR.
 
 Tłumaczymy wyłącznie to, co widać. Nazwy opcji i właściwości zapisane w plikach
@@ -5,12 +6,15 @@ FCStd zostają po polsku, żeby projekt otworzył się tak samo w każdym język
 """
 import json
 import os
+import re
 from functools import lru_cache
 from pathlib import Path
 
 DODATEK = "Uszczelki"
 KATALOGI = Path(__file__).parent / "jezyki"
 PREFERENCJE = "User parameter:BaseApp/Preferences/Mod/" + DODATEK
+# Jeden wybór dla wszystkich dodatków SQ2KRR: zmiana w jednym przełącza pozostałe.
+WSPOLNE = "User parameter:BaseApp/Preferences/Mod/SQ2KRR"
 KLUCZ = "JezykInterfejsu"
 JEZYKI = {"pl": "Polski", "en": "English", "ru": "Русский"}
 NAZWY_FREECAD = {"polish": "pl", "russian": "ru"}
@@ -47,9 +51,18 @@ def jezyk():
     wymuszony = os.environ.get("SQ2KRR_JEZYK", "")
     if wymuszony in JEZYKI:
         return wymuszony
-    wlasne = _ustawienia(PREFERENCJE)
-    wybor = wlasne.GetString(KLUCZ, "") if wlasne is not None else ""
+    wybor = wybrany_jezyk()
     return wybor if wybor in JEZYKI else _jezyk_freecad()
+
+
+def wybrany_jezyk():
+    """Kod wybrany ręcznie albo "" dla automatycznego. Stary wybór z jednego dodatku nadal działa."""
+    for sciezka in (WSPOLNE, PREFERENCJE):
+        ustawienia = _ustawienia(sciezka)
+        wybor = ustawienia.GetString(KLUCZ, "") if ustawienia is not None else ""
+        if wybor in JEZYKI or wybor == "auto":
+            return "" if wybor == "auto" else wybor
+    return ""
 
 
 @lru_cache(maxsize=None)
@@ -67,6 +80,93 @@ def T(tekst):
     return katalog(jezyk()).get(tekst, tekst) if isinstance(tekst, str) else tekst
 
 
+# Flagi jako SVG w kodzie: moduł zostaje jednym plikiem, który kopiuje się do każdego dodatku.
+FLAGI = {
+    "pl": '<rect width="60" height="20" fill="#fff"/><rect y="20" width="60" height="20" fill="#dc143c"/>',
+    "ru": '<rect width="60" height="14" fill="#fff"/><rect y="13" width="60" height="14" fill="#0039a6"/>'
+          '<rect y="26" width="60" height="14" fill="#d52b1e"/>',
+    "en": '<rect width="60" height="40" fill="#012169"/><path d="M0,0 60,40M60,0 0,40" stroke="#fff" stroke-width="8"/>'
+          '<path d="M0,0 60,40M60,0 0,40" stroke="#c8102e" stroke-width="3"/>'
+          '<path d="M30,0V40M0,20H60" stroke="#fff" stroke-width="12"/><path d="M30,0V40M0,20H60" stroke="#c8102e" stroke-width="7"/>',
+    "": '<rect width="60" height="40" rx="6" fill="#5b6b7a"/><circle cx="30" cy="20" r="15" fill="none" stroke="#fff" stroke-width="3"/>'
+        '<ellipse cx="30" cy="20" rx="6" ry="15" fill="none" stroke="#fff" stroke-width="2.5"/>'
+        '<path d="M15,20H45M18,12H42M18,28H42" stroke="#fff" stroke-width="2.5"/>',
+}
+NAZWY = {"": "Auto (FreeCAD)", **JEZYKI}
+PODPOWIEDZ = {"pl": "Język wszystkich dodatków SQ2KRR. Auto bierze język z FreeCAD.",
+              "en": "Language of all SQ2KRR add-ons. Auto follows FreeCAD.",
+              "ru": "Язык всех дополнений SQ2KRR. Auto следует языку FreeCAD."}
+RESTART = ("Język zmieni się w całym dodatku i we wszystkich dodatkach SQ2KRR po ponownym uruchomieniu FreeCAD. Uruchomić teraz?\n\n"
+           "The language of all SQ2KRR add-ons changes after FreeCAD restarts. Restart now?\n\n"
+           "Язык всех дополнений SQ2KRR сменится после перезапуска FreeCAD. Перезапустить сейчас?")
+
+
+def sciezka_flagi(kod):
+    """Plik SVG flagi w katalogu podręcznym FreeCAD; polecenie menu przyjmuje tylko ścieżkę."""
+    import FreeCAD
+    katalog_flag = Path(FreeCAD.getUserCachePath()) / "SQ2KRR"
+    plik = katalog_flag / f"flaga_{kod or 'auto'}.svg"
+    if not plik.exists():
+        katalog_flag.mkdir(parents=True, exist_ok=True)
+        plik.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 40">{FLAGI[kod]}</svg>', encoding="utf-8")
+    return str(plik)
+
+
+def ustaw_jezyk(kod):
+    import FreeCAD
+    FreeCAD.ParamGet(WSPOLNE).SetString(KLUCZ, kod or "auto")
+    FreeCAD.ParamGet(PREFERENCJE).SetString(KLUCZ, kod)
+    FreeCAD.saveParameter()
+
+
+def zapytaj_o_restart(rodzic=None):
+    """Tak jak w menedżerze dodatków: FreeCAD zamyka się, pytając o niezapisane pliki, i startuje ponownie."""
+    from PySide import QtCore, QtWidgets
+    import FreeCADGui
+    okno = FreeCADGui.getMainWindow()
+    odpowiedz = QtWidgets.QMessageBox.question(rodzic or okno, "Język / Language / Язык", RESTART,
+                                               QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No)
+    if odpowiedz != QtWidgets.QMessageBox.Yes:
+        return
+    aplikacja = QtWidgets.QApplication.instance()
+    # Zamknięcie może zostać anulowane przy pytaniu o zapis; wtedy nie uruchamiamy drugiej kopii.
+    if okno.close():
+        QtCore.QProcess.startDetached(aplikacja.applicationFilePath(), aplikacja.arguments()[1:])
+
+
+def wybierz_jezyk(kod, rodzic=None):
+    if kod == wybrany_jezyk():
+        return
+    ustaw_jezyk(kod)
+    zapytaj_o_restart(rodzic)
+
+
+def przycisk_jezyka(rodzic=None, wybierz=wybierz_jezyk):
+    """Przycisk z flagą do nagłówka panelu. Wygląda tak samo we wszystkich dodatkach.
+
+    wybierz: własna obsługa dodatku, który oprócz trzech języków ma jeszcze inne.
+    """
+    from PySide import QtCore, QtGui, QtWidgets
+    przycisk = QtWidgets.QToolButton(rodzic)
+    przycisk.setObjectName("PrzyciskJezyka")
+    przycisk.setIcon(QtGui.QIcon(sciezka_flagi(jezyk())))
+    przycisk.setIconSize(QtCore.QSize(24, 16))
+    przycisk.setText(jezyk().upper())
+    przycisk.setToolButtonStyle(QtCore.Qt.ToolButtonTextBesideIcon)
+    przycisk.setPopupMode(QtWidgets.QToolButton.InstantPopup)
+    przycisk.setToolTip(PODPOWIEDZ[jezyk()])
+    menu = QtWidgets.QMenu(przycisk)
+    grupa = QtGui.QActionGroup(menu) if hasattr(QtGui, "QActionGroup") else QtWidgets.QActionGroup(menu)
+    for kod, nazwa in NAZWY.items():
+        akcja = menu.addAction(QtGui.QIcon(sciezka_flagi(kod)), nazwa)
+        akcja.setCheckable(True)
+        akcja.setChecked(kod == wybrany_jezyk())
+        grupa.addAction(akcja)
+        akcja.triggered.connect(lambda *_, k=kod: wybierz(k, przycisk))
+    przycisk.setMenu(menu)
+    return przycisk
+
+
 class PolecenieJezyka:
     """Jedna pozycja menu „Język”: automatycznie, polski, angielski albo rosyjski."""
 
@@ -74,28 +174,14 @@ class PolecenieJezyka:
         self.kod = kod
 
     def GetResources(self):
-        nazwa = JEZYKI.get(self.kod) or "Auto (FreeCAD)"
-        return {"MenuText": nazwa, "CmdType": "NoTransaction",
-                "ToolTip": f"{DODATEK}: {nazwa}. " + {
-                    "pl": "Język interfejsu; działa po ponownym uruchomieniu FreeCAD.",
-                    "en": "Interface language; takes effect after restarting FreeCAD.",
-                    "ru": "Язык интерфейса; вступает в силу после перезапуска FreeCAD."}[jezyk()]}
+        return {"MenuText": NAZWY[self.kod], "CmdType": "NoTransaction", "Pixmap": sciezka_flagi(self.kod),
+                "ToolTip": PODPOWIEDZ[jezyk()]}
 
     def IsActive(self):
         return True
 
     def Activated(self):
-        import FreeCAD
-        import FreeCADGui
-        from PySide import QtWidgets
-        FreeCAD.ParamGet(PREFERENCJE).SetString(KLUCZ, self.kod)
-        FreeCAD.saveParameter()
-        # W trzech językach naraz: nowy język nie jest jeszcze włączony.
-        QtWidgets.QMessageBox.information(
-            FreeCADGui.getMainWindow(), DODATEK,
-            "Uruchom ponownie FreeCAD, aby zmienić język.\n"
-            "Restart FreeCAD to change the language.\n"
-            "Перезапустите FreeCAD, чтобы сменить язык.")
+        wybierz_jezyk(self.kod)
 
 
 def dodaj_menu_jezyka(srodowisko, menu):
@@ -109,6 +195,95 @@ def dodaj_menu_jezyka(srodowisko, menu):
     srodowisko.appendMenu([menu, "Język / Language"], nazwy)
 
 
+def znak():
+    """Znak dziesiętny w języku sesji."""
+    return "." if jezyk() == "en" else ","
+
+
 def przecinek(tekst):
     """Znak dziesiętny zgodny z językiem: kropka po angielsku, przecinek po polsku i rosyjsku."""
     return tekst if jezyk() == "en" else tekst.replace(".", ",")
+
+
+def Lista(*argumenty):
+    """QComboBox, który pokazuje tłumaczenie, a oddaje i przyjmuje polski oryginał.
+
+    Dzięki temu nastawy zapisane w dokumencie i porównania w kodzie nie zależą od języka.
+    """
+    return klasa_listy()(*argumenty)
+
+
+@lru_cache(maxsize=1)
+def klasa_listy():
+    try:
+        from PySide import QtCore, QtWidgets
+    except ImportError:
+        from PySide6 import QtCore, QtWidgets
+    sygnal = getattr(QtCore, "Signal", None) or QtCore.pyqtSignal
+    ORYGINAL = QtCore.Qt.UserRole + 77
+
+    class ListaJezykowa(QtWidgets.QComboBox):
+        currentTextChanged = sygnal(str)
+
+        def __init__(self, *argumenty):
+            super().__init__(*argumenty)
+            self.currentIndexChanged.connect(lambda *_: self.currentTextChanged.emit(self.currentText()))
+
+        def addItem(self, *argumenty):
+            miejsce = next(i for i, a in enumerate(argumenty) if isinstance(a, str))
+            tekst = argumenty[miejsce]
+            super().addItem(*argumenty[:miejsce], T(tekst), *argumenty[miejsce + 1:])
+            self.setItemData(self.count() - 1, tekst, ORYGINAL)
+
+        def addItems(self, teksty):
+            for tekst in teksty:
+                self.addItem(tekst)
+
+        def itemText(self, numer):
+            oryginal = self.itemData(numer, ORYGINAL)
+            return super().itemText(numer) if oryginal is None else oryginal
+
+        def currentText(self):
+            return super().currentText() if self.isEditable() else self.itemText(self.currentIndex())
+
+        def findText(self, tekst, *_):
+            return next((i for i in range(self.count()) if self.itemText(i) == tekst), -1)
+
+        def setCurrentText(self, tekst):
+            numer = self.findText(tekst)
+            if numer >= 0:
+                self.setCurrentIndex(numer)
+            elif self.isEditable():
+                super().setCurrentText(tekst)
+
+    return ListaJezykowa
+
+
+@lru_cache(maxsize=None)
+def _szablony(kod):
+    """Wpisy z polami {0} jako wyrażenia: „Koło {0}” rozpozna gotowe „Koło 3”."""
+    wynik = []
+    for wzor, tlumaczenie in katalog(kod).items():
+        if "{" not in wzor or len(re.sub(r"\{[^}]*\}|\W", "", wzor)) < 3:
+            continue
+        czesci = re.split(r"\{\d[^}]*\}", wzor)
+        wynik.append((re.compile("(.+?)".join(map(re.escape, czesci)), re.DOTALL), re.findall(r"\{(\d)[^}]*\}", wzor),
+                      re.sub(r"\{(\d)[^}]*\}", r"{\1}", tlumaczenie)))
+    # Najdłuższy wzór jest najdokładniejszy, więc ma pierwszeństwo.
+    return sorted(wynik, key=lambda w: -len(w[0].pattern))
+
+
+def Tn(nazwa):
+    """Nazwa złożona zapisana po polsku w danych, np. część modelu, w języku sesji."""
+    gotowa = T(nazwa)
+    if gotowa != nazwa or jezyk() == "pl" or not isinstance(nazwa, str):
+        return gotowa
+    for wzor, numery, tlumaczenie in _szablony(jezyk()):
+        pasuje = wzor.fullmatch(nazwa)
+        if pasuje:
+            pola = [Tn(pasuje[1 + numery.index(str(i))]) for i in range(len(set(numery)))]
+            if jezyk() == "en":
+                pola = [re.sub(r"(?<=\d),(?=\d)", ".", p) for p in pola]
+            return tlumaczenie.format(*pola)
+    rdzen, _, koniec = nazwa.rpartition(" ")     # „Kadłub 2” to drugi segment części „Kadłub”
+    return f"{Tn(rdzen)} {koniec}" if rdzen and koniec.isdigit() else nazwa

@@ -4,7 +4,7 @@ wygląd, menu, tryb i szukanie."""
 from PySide import QtCore, QtGui, QtWidgets
 
 from .. import WERSJA, dobor
-from ..jezyk import T
+from ..jezyk import T, przycisk_jezyka
 from ..sciezki import ikona
 from ..zastosowania import ZASTOSOWANIA
 from . import styl
@@ -51,7 +51,7 @@ class NaglowekPanelu:
         glowne.setMenu(self._menu(glowne))
         for p in (self.dymki, wyglad, glowne):
             p.setProperty("rola", "maly")
-        return self.dymki, wyglad, glowne
+        return self.dymki, wyglad, przycisk_jezyka(), glowne
 
     def _polecenia_menu(self):
         """[(nazwa, podpowiedź, akcja)]; te same pozycje znajduje wyszukiwarka."""

@@ -1,5 +1,10 @@
 # Historia zmian
 
+## 3.4 — 31.12.2026
+
+- **Przycisk języka z flagą w nagłówku panelu.** Do wyboru: Auto (jak FreeCAD), polski, angielski i rosyjski. Wygląda tak samo we wszystkich dodatkach SQ2KRR.
+- Wybór języka jest wspólny: zmiana w jednym dodatku działa w pozostałych. Program proponuje ponowne uruchomienie FreeCAD, żeby cały interfejs zmienił się naraz.
+
 ## 3.3 — 30.12.2026
 
 - **Cały mechanizm napinający przyssawkę.** Dźwignia nie ciągnie już za miękki trzpień z TPU, tylko za sztywne cięgno, które łapie tarczę za główkę. Z obliczeń wynika, że trzpień z TPU rozciągał się i zabierał od jednej czwartej do ponad połowy skoku.
