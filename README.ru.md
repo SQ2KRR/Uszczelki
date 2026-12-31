@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Uszczelki.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Uszczelki"></p>
 
-# Uszczelki 3.5
+# Uszczelki (Уплотнения и прокладки) 3.6
 
 [Polski](README.md) · [English](README.en.md) · **Русский**
 
@@ -11,9 +11,9 @@
 
 | Версия | Состояние | Требования | Лицензия |
 |:---:|:---:|:---:|:---:|
-| 3.5 | для испытаний | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 3.6 | для испытаний | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Скачать версию 3.5](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-3.5.zip)
+### [⬇ Скачать версию 3.6](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-3.6.zip)
 
 <table>
 <tr>
@@ -40,7 +40,7 @@
 
 1. Выполните `App.getUserAppDataDir()` в консоли Python FreeCAD, чтобы узнать папку данных.
 2. Удалите старую папку `Mod/Uszczelki`, если она есть, и распакуйте архив в `Mod`.
-3. Перезапустите FreeCAD и выберите верстак **Uszczelki**.
+3. Перезапустите FreeCAD и выберите верстак **Uszczelki (Уплотнения и прокладки)**.
 
 ## Первые шаги
 

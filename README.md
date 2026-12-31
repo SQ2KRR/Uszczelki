@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Uszczelki.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Uszczelki"></p>
 
-# Uszczelki 3.5
+# Uszczelki 3.6
 
 **Polski** · [English](README.en.md) · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Wpisujesz wymiary z suwmiarki, a dodatek dobiera uszczelkę, rowek i ustawienia 
 
 | Wersja | Stan | Wymagania | Licencja |
 |:---:|:---:|:---:|:---:|
-| 3.5 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 3.6 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Pobierz wersję 3.5](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-3.5.zip)
+### [⬇ Pobierz wersję 3.6](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-3.6.zip)
 
 <table>
 <tr>

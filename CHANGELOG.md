@@ -1,5 +1,10 @@
 # Historia zmian
 
+## 3.6 — 31.12.2026
+
+- Po angielsku i rosyjsku obok polskiej nazwy jest dopisek, co dodatek robi: **Uszczelki (Seals and Gaskets)**. Widać go na liście środowisk, w menu i na stronie projektu. Po polsku nazwa jest bez zmian.
+- Uszczelki są takie same jak w 3.5.
+
 ## 3.5 — 31.12.2026
 
 - **Panel zawsze otwiera się na pełną wysokość okna po prawej**, na zakładce obok „Zadań”. Wcześniej pusty panel „Zadania” zabierał miejsce i dodatek kulił się w dolnym rogu.

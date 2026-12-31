@@ -8,8 +8,9 @@ class UszczelkiWorkbench(Gui.Workbench):
 
     def __init__(self):
         # FreeCAD wykonuje ten plik wewnątrz funkcji, więc klasa nie widzi importów z góry pliku.
-        from uszczelki.jezyk import T
+        from uszczelki.jezyk import T, nazwa_z_dopiskiem
         from uszczelki.sciezki import ikona
+        self.__class__.MenuText = nazwa_z_dopiskiem(self.MenuText)
         self.__class__.Icon = ikona("uszczelki")
         self.__class__.ToolTip = T("Uszczelki, rowki i próbki do druku 3D z materiałów elastycznych")
 
@@ -18,8 +19,8 @@ class UszczelkiWorkbench(Gui.Workbench):
         from uszczelki.jezyk import dodaj_menu_jezyka
         polecenia = zarejestruj()
         self.appendToolbar("Uszczelki", polecenia)
-        self.appendMenu("Uszczelki", polecenia)
-        dodaj_menu_jezyka(self, "Uszczelki")
+        self.appendMenu(self.MenuText, polecenia)
+        dodaj_menu_jezyka(self, self.MenuText)
 
     def Activated(self):
         from uszczelki.gui.panel import pokaz_panel

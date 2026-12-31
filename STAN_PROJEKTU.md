@@ -1,4 +1,4 @@
-# Stan projektu – Uszczelki 3.5
+# Stan projektu – Uszczelki 3.6
 
 Stan na 2026-12-30.
 

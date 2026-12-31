@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Uszczelki.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Uszczelki"></p>
 
-# Uszczelki 3.5
+# Uszczelki (Seals and Gaskets) 3.6
 
 [Polski](README.md) · **English** · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Enter your caliper readings and the add-on selects the seal, groove and print se
 
 | Version | Status | Requires | Licence |
 |:---:|:---:|:---:|:---:|
-| 3.5 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 3.6 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Download version 3.5](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-3.5.zip)
+### [⬇ Download version 3.6](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-3.6.zip)
 
 <table>
 <tr>
@@ -40,7 +40,7 @@ Enter your caliper readings and the add-on selects the seal, groove and print se
 
 1. Run `App.getUserAppDataDir()` in the FreeCAD Python console to find the data folder.
 2. Remove the old `Mod/Uszczelki` folder if there is one, then extract the package into `Mod`.
-3. Restart FreeCAD and select the **Uszczelki** workbench.
+3. Restart FreeCAD and select the **Uszczelki (Seals and Gaskets)** workbench.
 
 ## First steps
 

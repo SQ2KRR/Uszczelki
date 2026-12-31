@@ -6,6 +6,7 @@ import sys
 import unittest
 from collections import Counter
 from contextlib import contextmanager
+from unittest import mock
 
 from pomoc import JEST_FREECAD, KATALOG, wymaga_freecad
 from uszczelki import jezyk
@@ -192,6 +193,13 @@ class TestPanel(unittest.TestCase):
             finally:
                 App.closeDocument(dok.Name)
         self.assertEqual(len(objetosci), 1)
+
+
+class TestNazwy(unittest.TestCase):
+    def test_dopisek_tylko_poza_polskim(self):
+        for kod, nazwa in (("pl", "Uszczelki"), ("en", "Uszczelki (Seals and Gaskets)")):
+            with self.subTest(kod), mock.patch.object(jezyk, "jezyk", return_value=kod):
+                self.assertEqual(jezyk.nazwa_z_dopiskiem("Uszczelki"), nazwa)
 
 
 if __name__ == "__main__":
