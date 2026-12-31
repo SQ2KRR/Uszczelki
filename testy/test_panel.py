@@ -203,20 +203,23 @@ class TestPanel(unittest.TestCase):
 
     def test_przelacznik_podpowiedzi(self):
         zdarzenie = QtGui.QHelpEvent(QtCore.QEvent.Type.ToolTip, QtCore.QPoint(2, 2), QtCore.QPoint(2, 2))
-        self.p.dymki.setChecked(True)
-        self.assertFalse(self.p.eventFilter(self.p.lista_doboru, zdarzenie))
-        self.p.dymki.setChecked(False)
-        self.assertTrue(self.p.eventFilter(self.p.lista_doboru, zdarzenie))
-        self.assertFalse(self.p.eventFilter(self.p.dymki, zdarzenie))
-        self.assertFalse(self.p.eventFilter(Gui.getMainWindow(), zdarzenie))
-        self.p.dymki.setChecked(True)
+        n = self.p.naglowek
+        n.dymki.setChecked(True)
+        self.assertFalse(n.eventFilter(self.p.lista_doboru, zdarzenie))
+        n.dymki.setChecked(False)
+        self.assertTrue(n.eventFilter(self.p.lista_doboru, zdarzenie))
+        self.assertFalse(n.eventFilter(n.dymki, zdarzenie))
+        self.assertFalse(n.eventFilter(Gui.getMainWindow(), zdarzenie))
+        n.dymki.setChecked(True)
 
-    def test_wyglad_przelacza_sie_i_wraca(self):
-        przed = self.p.barwy
-        self.p._zmien_wyglad()
-        self.assertIsNot(self.p.barwy, przed)
-        self.p._zmien_wyglad()
-        self.assertIs(self.p.barwy, przed)
+    def test_wyglad_wspolny_dla_dodatkow_zmienia_sie_od_razu(self):
+        from uszczelki import wyglad
+        for motyw in ("jasny", "ciemny", ""):
+            wyglad.ustaw_wyglad(motyw)
+            petla = QtCore.QEventLoop()
+            QtCore.QTimer.singleShot(200, petla.quit)
+            petla.exec()
+            self.assertEqual(self.p.barwy["nazwa"], motyw or wyglad.nazwa_motywu())
 
     def test_wartosc_spoza_zakresu_jest_poprawiana(self):
         k = self.p.pola["srednica"].kontrolka

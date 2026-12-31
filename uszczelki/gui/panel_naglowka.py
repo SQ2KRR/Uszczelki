@@ -1,14 +1,14 @@
 """Góra panelu, taka sama jak w pozostałych dodatkach: tytuł, podpowiedzi,
 wygląd, menu, tryb i szukanie."""
 
-from PySide import QtCore, QtGui, QtWidgets
+from PySide import QtCore, QtWidgets
 
 from .. import WERSJA, dobor
-from ..jezyk import T, przycisk_jezyka
+from ..jezyk import T
 from ..sciezki import ikona
+from ..wyglad import Naglowek
 from ..zastosowania import ZASTOSOWANIA
-from . import styl
-from .kontrolki import Wybor, etykieta, przycisk, rzad, wskaz
+from .kontrolki import Wybor, wskaz
 from .stan import grupy
 from .wyszukiwarka import Trafienie, Wyszukiwarka
 
@@ -19,16 +19,9 @@ class NaglowekPanelu:
     """Domieszka panelu. Korzysta z jego sekcji, pól i ustawień."""
 
     def _naglowek(self):
-        znak = QtWidgets.QLabel()
-        znak.setPixmap(QtGui.QIcon(ikona("uszczelki")).pixmap(30, 30))
-        tytul = QtWidgets.QWidget()
-        pion = QtWidgets.QVBoxLayout(tytul)
-        pion.setContentsMargins(0, 0, 0, 0)
-        pion.setSpacing(0)
-        pion.addWidget(etykieta(T("Uszczelki"), "tytul"))
-        pion.addWidget(etykieta(T("Z TPU do druku 3D · {0}").format(WERSJA), "podtytul"))
-        gora = rzad(znak, tytul, *self._przyciski_naglowka())
-        gora.layout().setStretch(1, 1)
+        self.naglowek = Naglowek(T("Uszczelki"), T("Z TPU do druku 3D · {0}").format(WERSJA), ikona("uszczelki"))
+        self.naglowek.ustaw_menu(self._menu(self.naglowek.menu))
+        self.naglowek.przelaczono_dymki.connect(self._zapamietaj_dymki)
         self.wybor_trybu = Wybor((
             (PROSTY, T("Prosty"), T("Wpisujesz pomiary z suwmiarki, a program dobiera resztę.")),
             (ZAAWANSOWANY, T("Zaawansowany"), T("Wszystkie rodzaje, wymiary, rowki, obliczenia i dokumentacja. Ustawienia z trybu prostego zostają."))),
@@ -38,20 +31,9 @@ class NaglowekPanelu:
         uklad = QtWidgets.QVBoxLayout(ramka)
         uklad.setContentsMargins(10, 8, 10, 6)
         uklad.setSpacing(6)
-        for w in (gora, self.wybor_trybu, self.wyszukiwarka):
+        for w in (self.wybor_trybu, self.wyszukiwarka):
             uklad.addWidget(w)
-        return ramka
-
-    def _przyciski_naglowka(self):
-        self.dymki = przycisk("?", T("Włącza i wyłącza podpowiedzi po najechaniu myszą. Instrukcja jest w menu."), self._zapamietaj_dymki)
-        self.dymki.setCheckable(True)
-        self.dymki.setChecked(self.ustawienia.GetBool("Dymki", True))
-        wyglad = przycisk(T("Wygląd"), T("Przełącza panel między jasnym i ciemnym."), self._zmien_wyglad)
-        glowne = przycisk(T("Menu"), T("Gotowe zastosowania, próbki, materiały i instrukcja."), lambda: None)
-        glowne.setMenu(self._menu(glowne))
-        for p in (self.dymki, wyglad, glowne):
-            p.setProperty("rola", "maly")
-        return self.dymki, wyglad, przycisk_jezyka(), glowne
+        return self.naglowek, ramka
 
     def _polecenia_menu(self):
         """[(nazwa, podpowiedź, akcja)]; te same pozycje znajduje wyszukiwarka."""
@@ -82,20 +64,13 @@ class NaglowekPanelu:
 
     # --- Podpowiedzi i wygląd ---
 
-    def _zapamietaj_dymki(self):
-        wlaczone = self.dymki.isChecked()
-        self.ustawienia.SetBool("Dymki", wlaczone)
+    def _zapamietaj_dymki(self, wlaczone):
         self.pokaz_komunikat(T("○ Podpowiedzi są włączone.") if wlaczone else T("○ Podpowiedzi są wyłączone. Włączysz je przyciskiem „?”."))
 
-    def eventFilter(self, obiekt, zdarzenie):
-        """Gasi dymki tylko w tym panelu; reszta FreeCAD zachowuje swoje."""
-        return (zdarzenie.type() == QtCore.QEvent.Type.ToolTip and not self.dymki.isChecked() and isinstance(obiekt, QtWidgets.QWidget)
-                and obiekt is not self.dymki and self.isAncestorOf(obiekt))
-
-    def _zmien_wyglad(self):
-        self.barwy = styl.przelacz_motyw()
-        self.glowny.setStyleSheet(styl.arkusz(self.barwy))
-        self.odswiez()
+    def _po_zmianie_wygladu(self, k):
+        self.barwy = k
+        if hasattr(self, "sekcje"):
+            self.odswiez()
 
     # --- Tryb ---
 

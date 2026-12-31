@@ -14,9 +14,9 @@ from ..przekroje import KOD_WLASNEGO
 from ..uwagi import liczba
 from ..uklad import OKRAG
 from ..widocznosc import ukryte
+from ..wyglad import pokaz_dok, ubierz
 from ..zastosowania import ZASTOSOWANIA
 from . import styl
-from .uklad_okna import pokaz_czytelnie
 from .kontrolki import Lista, Podglad, Pole, Sekcja, etykieta, przycisk, rzad
 from .panel_doboru import DoborZPomiarow
 from .panel_modelu import DzialaniaModelu
@@ -40,11 +40,11 @@ class PanelUszczelek(NaglowekPanelu, DoborZPomiarow, DzialaniaModelu, DzialaniaP
         self.zegar = QtCore.QTimer(self, singleShot=True, interval=OPOZNIENIE)
         self.zegar.timeout.connect(self._zastosuj)
         self._zbuduj()
-        QtWidgets.QApplication.instance().installEventFilter(self)
         self._przywroc_material()
         self.odswiez_wszystko()
         self.ustaw_tryb(self.ustawienia.GetBool("Zaawansowany", False))
         self._zacznij_od_doboru()
+        ubierz(self.glowny, styl.role, self._po_zmianie_wygladu)
 
     def _przywroc_material(self):
         """Szpula zwykle zostaje ta sama, więc program pamięta ostatni filament."""
@@ -64,11 +64,11 @@ class PanelUszczelek(NaglowekPanelu, DoborZPomiarow, DzialaniaModelu, DzialaniaP
         uklad = QtWidgets.QVBoxLayout(self.glowny)
         uklad.setContentsMargins(0, 0, 0, 0)
         uklad.setSpacing(0)
-        uklad.addWidget(self._naglowek())
+        for czesc in self._naglowek():
+            uklad.addWidget(czesc)
         uklad.addWidget(self._pasek_podgladu())
         uklad.addWidget(self._przewijanie(), 1)
         uklad.addWidget(self._stopka())
-        self.glowny.setStyleSheet(styl.arkusz(self.barwy))
         self.setWidget(self.glowny)
         self.setMinimumWidth(372)
 
@@ -327,7 +327,7 @@ class PanelUszczelek(NaglowekPanelu, DoborZPomiarow, DzialaniaModelu, DzialaniaP
 
     def _pokaz_projekt(self):
         projekt = self.stan.projekt()
-        kolory = rysunek.CIEMNY if self.barwy is styl.CIEMNY else rysunek.JASNY
+        kolory = rysunek.JASNY if self.barwy["nazwa"] == "jasny" else rysunek.CIEMNY
         self._pokaz_podpory(projekt)
         if projekt:
             self.podglad.pokaz(rysunek.dla_postaci(projekt, self.stan.postac, kolory))
@@ -548,13 +548,11 @@ _obserwator = None
 def pokaz_panel():
     global _panel, _obserwator
     okno = Gui.getMainWindow()
-    pierwszy = _panel is None
-    if pierwszy:
+    if _panel is None:
         _panel = PanelUszczelek(okno)
         _obserwator = _Obserwator()
         Gui.Selection.addObserver(_obserwator)
-    pokaz_czytelnie(okno, _panel, pierwszy)
-    return _panel
+    return pokaz_dok(_panel)
 
 
 def ukryj_panel():
