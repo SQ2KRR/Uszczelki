@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Uszczelki.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Uszczelki"></p>
 
-# Uszczelki (Уплотнения и прокладки) 3.7
+# Uszczelki (Уплотнения и прокладки) 4.0
 
 [Polski](README.md) · [English](README.en.md) · **Русский**
 
@@ -11,9 +11,9 @@
 
 | Версия | Состояние | Требования | Лицензия |
 |:---:|:---:|:---:|:---:|
-| 3.7 | для испытаний | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 4.0 | для испытаний | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Скачать версию 3.7](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-3.7.zip)
+### [⬇ Скачать версию 4.0](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-4.0.zip)
 
 <table>
 <tr>
@@ -31,6 +31,7 @@
 - Рычажный механизм натяжения присоски с регулировкой хода, пять ручек и ось 3, 4 или 5 мм из винта, прутка или гвоздя
 - Панель сообщает, нужны ли поддержки; канавки и расчёт сжатия, заполнения канавки и растяжения
 - Экспорт в 3MF, STL и STEP, профили для Bambu Studio, OrcaSlicer и PrusaSlicer
+- Простой и расширенный режим, описание каждого параметра и документация модели: сборочный чертёж с номерами деталей, разнесённый вид и разрез, в PDF или HTML
 
 ## Установка
 

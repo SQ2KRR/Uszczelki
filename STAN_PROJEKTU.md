@@ -1,6 +1,6 @@
-# Stan projektu – Uszczelki 3.7
+# Stan projektu – Uszczelki 4.0
 
-Stan na 2027-01-01.
+Stan na 2027-01-01. Dokumentację modelu, listy z rysunkami i pasek opisu ustawienia z wersji 4.0 sprawdzono tylko w FreeCAD 26.3.
 
 - **Test** – sprawdza to test automatyczny.
 - **Okno** – działanie sprawdzone w uruchomionym FreeCAD 1.1.3 i 26.3 (Linux, wirtualny ekran).
@@ -9,7 +9,8 @@ Stan na 2027-01-01.
 | Funkcja | Test | Okno | Próba |
 |---|---|---|---|
 | Dobór z pomiarów (12 przypadków, O-ring pierwszy) | tak | tak | pasowanie |
-| Panel: Prosty i Zaawansowany, szukanie, podpowiedzi, wygląd, menu | tak | tak | – |
+| Panel: Prosty i Zaawansowany, szukanie, podpowiedzi, opis ustawienia, listy z rysunkami, wygląd, menu | tak | tak | – |
+| Dokumentacja modelu: rysunek złożeniowy z numerami, widok rozstrzelony, przekrój, PDF i HTML | tak | tak | – |
 | Interfejs po polsku, angielsku i rosyjsku | tak | tak | czytanie przez osoby, dla których to język ojczysty |
 | Porada o podporach i druk na płasko | tak | tak | – |
 | Przyssawki: trzy czasze, sześć zakończeń | tak | tak | **tak** – czy i ile trzymają |
@@ -41,6 +42,10 @@ Stan na 2027-01-01.
 | Karta PDF, SVG, TechDraw | tak | tak | – |
 | Własne przekroje: szkic, DXF, SVG, biblioteka | tak | tak | – |
 | API | tak | – | – |
+
+## Wyniki testów wersji 4.0
+
+4.0 to 3.7 ze wspólnym układem panelu i dokumentacją modelu. FreeCAD 26.3 z oknem (Linux): uruchomiono 313 testów, wszystkie poprawne, 1 pominięty. Testy szły z kodu w repozytorium. W FreeCAD 1.1.3 ani bez FreeCAD nie były powtarzane.
 
 ## Wyniki testów wersji 3.7
 

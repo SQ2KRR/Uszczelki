@@ -1,5 +1,16 @@
 # Historia zmian
 
+## 4.0 — 1.01.2027
+
+Numer 4.0, bo dochodzi dokumentacja modelu i wspólny układ panelu. Uszczelki, rowki i obliczenia są takie same jak w 3.7.
+
+- **Dokumentacja…** Nowy przycisk na dole panelu opisuje utworzoną uszczelkę albo przyssawkę z mechanizmem: rysunek złożeniowy z numerami części i ich listą, widok rozstrzelony, wnętrze w przekroju, wymiary, wzory ze źródłami i uwagi przed drukiem. Zapiszesz ją w PDF albo w jednym pliku HTML. Karta techniczna i zapis do druku działają jak dotąd.
+- **Listy z rysunkami.** Przy każdym przypadku doboru i przy każdym rodzaju uszczelki jest jej przekrój, a przy uszczelkach płaskich widok z góry. Rysunki powstają z tych samych funkcji co bryły. Bez rysunku zostaje tylko uszczelka z konturu modelu, bo jej kształt zależy od wskazanej ściany.
+- **Co robi to ustawienie?** Pasek nad wynikiem kontroli opisuje pole, na którym stoi mysz albo kursor. Działa także przy wyłączonych dymkach i daje się zwinąć.
+- **Przełącznik Prosty | Zaawansowany** i nagłówki kroków wyglądają i działają tak samo jak w pozostałych dodatkach.
+- **Główny przycisk** stoi pierwszy i ma całą szerokość panelu, a **Nowa**, **Zapisz do druku…** i **Dokumentacja…** są pod nim.
+- Sprawdzono w FreeCAD 26.3 pod Linuksem, w oknie na wirtualnym ekranie. Nie sprawdzono w Windows, we Flatpaku ani w starszych wersjach FreeCAD. Niczego nie wydrukowano.
+
 ## 3.7 — 1.01.2027
 
 - **Korek z gwintem w miejsce dławika.** Gwinty PG7–PG29, M12–M32 × 1,5, G 3/8, G 1/2, G 3/4 albo własny metryczny. W trybie prostym to przypadek „Otwór po dławiku: korek z gwintem”.

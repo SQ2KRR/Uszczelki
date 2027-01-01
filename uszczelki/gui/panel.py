@@ -8,6 +8,7 @@ from .. import materialy, obiekty, podpory, rowki, rysunek, specjalne, wlasne_pr
 from .. import obliczenia as obl
 from .. import technologia as tech
 from ..jezyk import T
+from ..panel_wspolny import OpisOpcji, dodaj_rysunki
 from ..parametry import wartosci
 from ..projekt import DO_DRUKU, DO_WYWINIECIA, PARAMETRY_DRUKU, POSTACIE, ROBOCZA, W_ZABUDOWIE
 from ..przekroje import KOD_WLASNEGO
@@ -16,7 +17,7 @@ from ..uklad import OKRAG
 from ..widocznosc import ukryte
 from ..wyglad import pokaz_dok, ubierz
 from ..zastosowania import ZASTOSOWANIA
-from . import styl
+from . import miniatury, styl
 from .kontrolki import Lista, Podglad, Pole, Sekcja, etykieta, przycisk, rzad
 from .panel_doboru import DoborZPomiarow
 from .panel_modelu import DzialaniaModelu
@@ -190,6 +191,7 @@ class PanelUszczelek(NaglowekPanelu, DoborZPomiarow, DzialaniaModelu, DzialaniaP
                                                                  "przeliczają."), self._utworz, True)
         nowa = przycisk(T("Nowa"), T("Zaczyna kolejną uszczelkę z tymi samymi wymiarami. Poprzednia zostaje w dokumencie."), self._nowa)
         zapis = przycisk(*self._polecenia_eksportu()[0])
+        dokumentacja_modelu = przycisk(*self._polecenie_dokumentacji())
         self.stan_podpor = etykieta("", "opis")
         self.stan_podpor.setToolTip(T("<p>Czy wydruk obejdzie się bez podpór. Podpory z TPU zrastają się z uszczelką i psują jej powierzchnię.</p>"))
         self.przycisk_podpor = przycisk(T("Drukuj na płasko"), T("Przestawia uszczelkę w ułożenie bez podpór: drukujesz ją płasko i wywijasz po "
@@ -200,10 +202,12 @@ class PanelUszczelek(NaglowekPanelu, DoborZPomiarow, DzialaniaModelu, DzialaniaP
         ramka = QtWidgets.QWidget()
         uklad = QtWidgets.QVBoxLayout(ramka)
         uklad.setContentsMargins(10, 6, 10, 10)
+        uklad.addWidget(OpisOpcji(self.glowny))
         uklad.addWidget(podpory_)
         uklad.addWidget(obszar)
-        uklad.addWidget(rzad(nowa, zapis))
+        # Jak w pozostałych dodatkach: główny przycisk pierwszy, na całą szerokość, spokojne pod nim.
         uklad.addWidget(self.przycisk_glowny)
+        uklad.addWidget(rzad(nowa, zapis, dokumentacja_modelu))
         return ramka
 
     # --- Pola zależne od rodzaju ---
@@ -296,6 +300,7 @@ class PanelUszczelek(NaglowekPanelu, DoborZPomiarow, DzialaniaModelu, DzialaniaP
         for kod, nazwa, opis in pozycje:
             self.lista_rodzajow.addItem(nazwa, kod)
             self.lista_rodzajow.setItemData(self.lista_rodzajow.count() - 1, opis, QtCore.Qt.ItemDataRole.ToolTipRole)
+        dodaj_rysunki(self.lista_rodzajow, miniatury.rodzajow(kod for kod, _, _ in pozycje))
         self.lista_rodzajow.setCurrentIndex(max(0, self.lista_rodzajow.findData(self.stan.kod)))
 
     def odswiez(self):

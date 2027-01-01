@@ -29,6 +29,15 @@ class DzialaniaPlikow:
             ("STL…", T("Siatka trójkątów, odchyłka 0,01 mm."), lambda: self._zapisz_ksztalt("stl")),
             (T("Pokaż ustawienia druku"), T("Lista ustawień do ręcznego przepisania."), self._pokaz_ustawienia))
 
+    def _polecenie_dokumentacji(self):
+        return (T("Dokumentacja…"), T("Widok uszczelki i jej wnętrza z modelu, rysunki przekroju i złożenia, wymiary, ustawienia druku i "
+                                      "ograniczenia w jednym dokumencie. Zapis do PDF albo HTML."), self._dokumentacja_modelu)
+
+    def _dokumentacja_modelu(self):
+        """Dokument w układzie wspólnym dla dodatków SQ2KRR; karta PDF z sekcji „Dokumentacja techniczna” zostaje bez zmian."""
+        from .. import dokumentacja_wspolna
+        self._wykonaj(lambda: dokumentacja_wspolna.pokaz(dokumentacja.dokument_modelu(self._obiekt_do_zapisu()), self))
+
     def _sekcja_eksportu(self):
         # Zapis do druku jest stale widoczny na dole panelu, więc tu go nie powtarzamy.
         for polecenie in self._polecenia_eksportu()[1:]:

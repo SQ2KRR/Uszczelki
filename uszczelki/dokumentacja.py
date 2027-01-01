@@ -43,6 +43,20 @@ def karta(obj):
     raise BladGeometrii(T("Zaznacz uszczelkę utworzoną w tym dodatku."))
 
 
+def dokument_modelu(obj):
+    """Karta uszczelki w układzie wspólnym dla dodatków SQ2KRR: widoki z modelu, rysunki, wymiary, druk i ograniczenia."""
+    from . import dokumentacja_wspolna as wspolna, zalezne
+    k = karta(obj)
+    # Mechanizm przyssawki to osobne, sztywne części: razem z nią dają rysunek złożeniowy i widok rozstrzelony.
+    czesci = wspolna.czesci_z_obiektow([obj, *zalezne.czesci_dzwigni(obj)], tylko_widoczne=False)
+    czesci[0].material = obj.Material
+    return wspolna.Dokument(
+        tytul=k.tytul, podtytul=T("Uszczelki {0}").format(WERSJA), czesci=czesci,
+        rysunki=[(podpis, wspolna.obraz_svg(svg)) for podpis, svg in k.rysunki], parametry=k.wyniki, druk=k.material + k.ustawienia,
+        tabele=[(T("Wzory i źródła"), (T("Wielkość"), T("Wzór"), T("Źródło"), T("Zakres stosowania")), k.wzory)],
+        uwagi=[*k.uwagi, T(ZASTRZEZENIE)])
+
+
 def _karta_profilowej(obj):
     p = obiekty.projekt_obiektu(obj)
     k = Karta(obj.Label, wyniki=_pary(obj.Wyniki), uwagi=list(obj.Uwagi))

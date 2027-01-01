@@ -141,10 +141,53 @@ class TestPanel(unittest.TestCase):
         self._prosty()
         widoczne = [k for k, s in self.p.sekcje.items() if not s.isHidden()]
         self.assertEqual(widoczne, ["dobor", "material"])
-        self.assertEqual(self.p.sekcje["material"].naglowek.text(), "2  Materiał i dysza")
+        # Nagłówek kroku jest wspólny dla dodatków: numer w kółku, strzałka i tytuł.
+        self.assertEqual(self.p.sekcje["material"].naglowek._krok[:2], ("Materiał i dysza", 2))
+        self.assertEqual(self.p.sekcje["material"].naglowek.text(), "▾  Materiał i dysza")
+        self.assertFalse(self.p.sekcje["material"].naglowek.icon().isNull())
         self.p.ustaw_tryb(True)
         self.assertGreater(len([s for s in self.p.sekcje.values() if not s.isHidden()]), 8)
-        self.assertEqual(self.p.sekcje["material"].naglowek.text(), "Materiał i dysza")
+        self.assertEqual(self.p.sekcje["material"].naglowek._krok[:2], ("Materiał i dysza", 0))
+
+    def test_wspolne_elementy_panelu(self):
+        from uszczelki.panel_wspolny import OpisOpcji, PrzelacznikTrybu, bez_podpowiedzi
+        self.assertIsInstance(self.p.wybor_trybu, PrzelacznikTrybu)
+        opis = self.p.glowny.findChild(OpisOpcji)
+        QtWidgets.QApplication.sendEvent(self.p.lista_doboru, QtCore.QEvent(QtCore.QEvent.Type.Enter))
+        self.assertIn("Co masz uszczelnić", opis.tresc.text())
+        for zaawansowany in (False, True):
+            self.p.ustaw_tryb(zaawansowany)
+            zdarzenia()
+            self.assertEqual(bez_podpowiedzi(self.p), [], f"zaawansowany={zaawansowany}")
+        # Listy wyboru mają rysunek przekroju przy pozycjach.
+        self.assertFalse(self.p.lista_doboru.itemIcon(0).isNull())
+        self.assertFalse(self.p.lista_rodzajow.itemIcon(0).isNull())
+
+    def test_dokumentacja_modelu(self):
+        from uszczelki import dokumentacja, dokumentacja_wspolna
+        self._dobierz("pokrywa")
+        self.p._utworz()
+        d = dokumentacja.dokument_modelu(self.p.stan.obiekt)
+        self.assertEqual(len(d.czesci), 1)
+        self.assertTrue(d.rysunki and d.parametry and d.druk and d.uwagi)
+        widoki = dokumentacja_wspolna.obrazy(d, (600, 400))
+        self.assertIn("wnetrze", widoki)
+        self.assertNotIn("rozstrzelony", widoki)
+        self.assertIs(App.ActiveDocument, self.dok)
+        plik = os.path.join(tempfile.mkdtemp(), "uszczelka.pdf")
+        dokumentacja_wspolna.zapisz_pdf(d, plik, widoki)
+        self.assertGreater(os.path.getsize(plik), 20000)
+
+    def test_dokumentacja_przyssawki_z_mechanizmem_ma_widok_rozstrzelony(self):
+        from uszczelki import dokumentacja, dokumentacja_wspolna
+        self._dobierz("przyssawka", zakonczenie="dźwignia")
+        self.p._utworz()
+        d = dokumentacja.dokument_modelu(self.p.stan.obiekt)
+        self.assertGreater(len(d.czesci), 2)
+        widoki = dokumentacja_wspolna.obrazy(d, (600, 400))
+        self.assertIn("rozstrzelony", widoki)
+        # Kolejność składania mechanizmu program podaje w uwagach obiektu.
+        self.assertTrue(any("Mechanizm" in u for u in d.uwagi), d.uwagi)
 
     def test_prosty_dobiera_sam_a_zaawansowany_czeka(self):
         self._prosty()

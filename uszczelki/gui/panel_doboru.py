@@ -8,6 +8,8 @@ from PySide import QtCore
 
 from .. import dobor, przyssawki, zalezne
 from ..jezyk import T
+from ..panel_wspolny import dodaj_rysunki
+from . import miniatury
 from .kontrolki import Lista, Pole, etykieta, przycisk, rzad
 
 
@@ -20,6 +22,7 @@ class DoborZPomiarow:
         self.lista_doboru.setToolTip(T("<p>Co masz uszczelnić. Od tego zależy, które wymiary trzeba zmierzyć.</p>"))
         for p in dobor.PRZYPADKI.values():
             self.lista_doboru.addItem(T(p.nazwa), p.kod)
+        dodaj_rysunki(self.lista_doboru, miniatury.przypadkow())
         self.lista_doboru.currentIndexChanged.connect(self._zmien_przypadek)
         self.opis_doboru, self.wynik_doboru, self.reczne_zmiany = etykieta(""), etykieta(""), etykieta("", "karta")
         self.zegar_doboru = QtCore.QTimer(self, singleShot=True, interval=250)

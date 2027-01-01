@@ -1,4 +1,4 @@
-# Wzory – Uszczelki 3.7
+# Wzory – Uszczelki 4.0
 
 Plik powstaje z kodu. Te same opisy pokazuje panel po najechaniu na wynik.
 

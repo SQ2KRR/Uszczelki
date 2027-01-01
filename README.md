@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Uszczelki.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Uszczelki"></p>
 
-# Uszczelki (Seals and Gaskets) 3.7
+# Uszczelki (Seals and Gaskets) 4.0
 
 **Polski** · [English](README.en.md) · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Wpisujesz wymiary z suwmiarki, a dodatek dobiera uszczelkę, rowek i ustawienia 
 
 | Wersja | Stan | Wymagania | Licencja |
 |:---:|:---:|:---:|:---:|
-| 3.7 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 4.0 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Pobierz wersję 3.7](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-3.7.zip)
+### [⬇ Pobierz wersję 4.0](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-4.0.zip)
 
 <table>
 <tr>
@@ -31,6 +31,7 @@ Wpisujesz wymiary z suwmiarki, a dodatek dobiera uszczelkę, rowek i ustawienia 
 - Mechanizm napinający przyssawkę z pokrętłem do regulacji skoku; pięć rączek i oś ze śruby, pręta albo gwoździa 3, 4 lub 5 mm
 - Panel mówi, czy wydruk obejdzie się bez podpór; rowki i obliczenia zgniotu, wypełnienia oraz rozciągnięcia
 - Eksport 3MF, STL i STEP oraz profile dla Bambu Studio, OrcaSlicera i PrusaSlicera
+- Tryb prosty i zaawansowany, opis każdego ustawienia oraz dokumentacja modelu: rysunek złożeniowy z numerami części, widok rozstrzelony i przekrój, do PDF albo HTML
 
 ## Instalacja
 

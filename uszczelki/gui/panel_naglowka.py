@@ -5,14 +5,14 @@ from PySide import QtCore, QtWidgets
 
 from .. import WERSJA, dobor
 from ..jezyk import T
+from ..panel_wspolny import PrzelacznikTrybu
 from ..sciezki import ikona
 from ..wyglad import Naglowek
 from ..zastosowania import ZASTOSOWANIA
-from .kontrolki import Wybor, wskaz
+from .kontrolki import wskaz
 from .stan import grupy
 from .wyszukiwarka import Trafienie, Wyszukiwarka
 
-PROSTY, ZAAWANSOWANY = "prosty", "zaawansowany"
 
 
 class NaglowekPanelu:
@@ -22,10 +22,9 @@ class NaglowekPanelu:
         self.naglowek = Naglowek(T("Uszczelki"), T("Z TPU do druku 3D · {0}").format(WERSJA), ikona("uszczelki"))
         self.naglowek.ustaw_menu(self._menu(self.naglowek.menu))
         self.naglowek.przelaczono_dymki.connect(self._zapamietaj_dymki)
-        self.wybor_trybu = Wybor((
-            (PROSTY, T("Prosty"), T("Wpisujesz pomiary z suwmiarki, a program dobiera resztę.")),
-            (ZAAWANSOWANY, T("Zaawansowany"), T("Wszystkie rodzaje, wymiary, rowki, obliczenia i dokumentacja. Ustawienia z trybu prostego zostają."))),
-            lambda klucz: self.ustaw_tryb(klucz == ZAAWANSOWANY))
+        self.wybor_trybu = PrzelacznikTrybu(False, T("Wpisujesz pomiary z suwmiarki, a program dobiera resztę."),
+                                            T("Wszystkie rodzaje, wymiary, rowki, obliczenia i dokumentacja. Ustawienia z trybu prostego zostają."))
+        self.wybor_trybu.toggled.connect(self.ustaw_tryb)
         self.wyszukiwarka = Wyszukiwarka(self._spis_ustawien)
         ramka = QtWidgets.QWidget()
         uklad = QtWidgets.QVBoxLayout(ramka)
@@ -76,10 +75,10 @@ class NaglowekPanelu:
 
     @property
     def jest_zaawansowany(self):
-        return self.wybor_trybu.przyciski[ZAAWANSOWANY].isChecked()
+        return self.wybor_trybu.isChecked()
 
     def ustaw_tryb(self, zaawansowany):
-        self.wybor_trybu.ustaw(ZAAWANSOWANY if zaawansowany else PROSTY)
+        self.wybor_trybu.setChecked(zaawansowany)
         self.ustawienia.SetBool("Zaawansowany", zaawansowany)
         self.odswiez()
 

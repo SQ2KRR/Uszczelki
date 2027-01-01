@@ -1,4 +1,4 @@
-# Uszczelki 3.7 – instrukcja
+# Uszczelki 4.0 – instrukcja
 
 Dodatek do FreeCAD 1.1 i nowszych. Projektuje uszczelki i przyssawki drukowane z TPU i TPE, rowki dla nich oraz próbki technologiczne. Działa bez internetu.
 
@@ -247,6 +247,8 @@ Wybierz grupę **Własne przekroje**. Narysuj zamknięty szkic podstawą na dole
 ## 12. Dokumentacja techniczna
 
 **Karta PDF** zawiera rysunki, wymiary, wyniki, wzory ze źródłami i ustawienia druku. Są też rysunki SVG i strona TechDraw A4.
+
+**Dokumentacja…** na dole panelu (od 4.0) pokazuje utworzoną uszczelkę albo przyssawkę z mechanizmem tak, jak stoi w dokumencie: rysunek złożeniowy z numerami części i ich listą, widok rozstrzelony, wnętrze w przekroju, wymiary i wzory ze źródłami. Okno zapisuje ją w PDF albo w jednym pliku HTML. Rysunki pochodzą z modelu CAD, nie są zdjęciami.
 
 ## 13. Gdy coś nie działa
 

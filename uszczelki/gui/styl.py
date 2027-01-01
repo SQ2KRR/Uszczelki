@@ -17,9 +17,6 @@ def role(k):
 QLabel[rola="karta"] {{ background: {k['podniesienie']}; color: {k['tekst']}; border-left: 3px solid {k['uwaga']}; padding: 6px 8px; }}
 QLabel[rola="opis"] {{ color: {k['tekst_drugi']}; }}
 QLabel[rola="uwaga"] {{ background: {k['powierzchnia']}; border: 1px solid {k['linia']}; border-radius: 4px; padding: 6px; }}
-QToolButton[rola="sekcja"] {{ background: {k['podniesienie']}; color: {k['tekst']}; border: none; border-top: 1px solid {k['linia']};
-  padding: 7px 8px; font-weight: 600; text-align: left; }}
-QToolButton[rola="sekcja"]:hover {{ background: {k['zaglebienie']}; }}
 QToolButton[rola="widok"] {{ background: {k['powierzchnia']}; color: {k['tekst_drugi']}; border: 1px solid {k['linia']}; padding: 4px 6px; }}
 QToolButton[rola="widok"]:checked {{ color: {k['akcent']}; border-bottom: 2px solid {k['akcent']}; font-weight: 600; }}
 QListWidget#Wyniki {{ background: {k['powierzchnia']}; border: 1px solid {k['linia_pola']}; border-radius: 4px; }}

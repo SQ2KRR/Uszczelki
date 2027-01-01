@@ -3,6 +3,7 @@
 from PySide import QtCore, QtGui, QtSvg, QtWidgets
 
 from ..jezyk import T, jezyk, przecinek
+from ..panel_wspolny import oznacz_krok
 from ..parametry import KAT, LICZBA, TAK_NIE, TEKST, WYBOR
 from ..uwagi import liczba
 
@@ -164,13 +165,10 @@ class Sekcja(QtWidgets.QWidget):
 
     def __init__(self, tytul, podpowiedz, otwarta=False):
         super().__init__()
-        self.tytul = tytul
+        self.tytul, self.numer = tytul, 0
         self.naglowek = QtWidgets.QToolButton()
-        self.naglowek.setProperty("rola", "sekcja")
-        self.naglowek.setText(tytul)
         self.naglowek.setToolTip(podpowiedz)
         self.naglowek.setCheckable(True)
-        self.naglowek.setToolButtonStyle(QtCore.Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
         self.naglowek.setSizePolicy(QtWidgets.QSizePolicy.Policy.Expanding, QtWidgets.QSizePolicy.Policy.Fixed)
         self.tresc = QtWidgets.QWidget()
         self.siatka = QtWidgets.QGridLayout(self.tresc)
@@ -188,11 +186,13 @@ class Sekcja(QtWidgets.QWidget):
 
     def _przelacz(self, otwarta):
         self.tresc.setVisible(otwarta)
-        self.naglowek.setArrowType(QtCore.Qt.ArrowType.DownArrow if otwarta else QtCore.Qt.ArrowType.RightArrow)
+        # Ten sam nagłówek co w pozostałych dodatkach: numer w kółku, strzałka i tytuł.
+        oznacz_krok(self.naglowek, self.tytul, self.numer, otwarta)
 
     def ponumeruj(self, numer=0):
         """Numer prowadzi przez kolejne kroki trybu prostego."""
-        self.naglowek.setText(f"{numer}  {self.tytul}" if numer else self.tytul)
+        self.numer = numer
+        oznacz_krok(self.naglowek, self.tytul, numer, self.naglowek.isChecked())
 
     def otworz(self):
         self.naglowek.setChecked(True)

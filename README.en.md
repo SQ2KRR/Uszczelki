@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Uszczelki.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Uszczelki"></p>
 
-# Uszczelki (Seals and Gaskets) 3.7
+# Uszczelki (Seals and Gaskets) 4.0
 
 [Polski](README.md) · **English** · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Enter your caliper readings and the add-on selects the seal, groove and print se
 
 | Version | Status | Requires | Licence |
 |:---:|:---:|:---:|:---:|
-| 3.7 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 4.0 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Download version 3.7](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-3.7.zip)
+### [⬇ Download version 4.0](https://github.com/SQ2KRR/Uszczelki/raw/main/wydania/Uszczelki-4.0.zip)
 
 <table>
 <tr>
@@ -31,6 +31,7 @@ Enter your caliper readings and the add-on selects the seal, groove and print se
 - Lever tensioning mechanism for suction cups with a stroke-adjusting knob, five handles and a 3, 4 or 5 mm pin made from a screw, rod or nail
 - The panel tells you whether a print needs supports; grooves and calculations of squeeze, groove fill and stretch
 - 3MF, STL and STEP export, with profiles for Bambu Studio, OrcaSlicer and PrusaSlicer
+- Simple and advanced mode, a description of every setting, and model documentation: an assembly drawing with numbered parts, an exploded view and a section, saved as PDF or HTML
 
 ## Installation
 

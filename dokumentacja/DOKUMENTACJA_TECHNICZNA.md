@@ -76,8 +76,13 @@ Panel ma ten sam układ i zachowanie co Generator Pudełek i Modelarstwo. Nowy e
 6. **Główny przycisk** i zapis do druku są zawsze widoczne na dole, nad nimi wynik kontroli.
 7. **Kółko myszy** nie zmienia wartości, przecinek i kropka działają tak samo, a liczba spoza zakresu staje się najbliższą dozwoloną.
 8. **Stan** poznaje się po znaku, a nie tylko po kolorze: ● gotowe, ▲ ostrzeżenie, ■ błąd, ○ informacja.
+9. **Lista z rysunkami:** każda pozycja wyboru rodzaju i przypadku ma rysunek z prawdziwego kształtu.
+10. **Co robi to ustawienie?** Pasek nad wynikiem kontroli opisuje pole pod myszą albo kursorem, także przy wyłączonych dymkach.
+11. **Dokumentacja…** stoi w rzędzie pomocniczych przycisków pod głównym i otwiera wspólne okno dokumentacji modelu.
 
-Punkty 1–7 sprawdza `testy/test_panel.py`.
+Przełącznik trybu, nagłówki kroków, listy z rysunkami i pasek opisu pochodzą ze wspólnego modułu `panel_wspolny.py`, a okno dokumentacji z `dokumentacja_wspolna.py`. Oba są kopiami z `SQ2KRR/standard` i nie poprawia się ich ręcznie.
+
+Punkty 1–7 i 9–11 sprawdza `testy/test_panel.py`.
 
 ## Języki
 
