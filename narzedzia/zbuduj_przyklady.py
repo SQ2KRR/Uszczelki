@@ -18,7 +18,8 @@ sys.path.insert(0, KATALOG)
 
 import FreeCAD as App  # noqa: E402
 import Part  # noqa: E402
-from uszczelki import WERSJA, bryly_przyssawek, dobor, eksport, kontury, obiekty, plaskie_opis, plik_3mf, probki, przyssawki, wydruk, zalezne  # noqa: E402
+from uszczelki import (WERSJA, bryly_przyssawek, dobor, eksport, kontury, korek_gwintowany, obiekty, plaskie_opis, plik_3mf, probki,  # noqa: E402
+                       przyssawki, wydruk, zalezne)
 from uszczelki import jezyk  # noqa: E402
 from uszczelki import obliczenia as obl  # noqa: E402
 from uszczelki import technologia as tech  # noqa: E402
@@ -172,6 +173,21 @@ def przyssawki_i_dzwignia(dok):
         x += 72.0
 
 
+GWINTY_DLAWIKA = ("PG7", "PG9")
+KORKI = (("rozcięty na przewód 4 mm", {}), ("rozcięty na przewód 4 mm, moletowany", {"ksztalt_lba": korek_gwintowany.MOLETOWANY}),
+         ("rozcięty na przewód 3 mm", {"srednica_przewodu": 3.0}), ("pełny", {"wersja_korka": korek_gwintowany.PELNY}))
+OBROT_BS = -90.0    # stopnie; bez niego rowek dokręcony w gnieździe stacji BS (Generator Anten 7.2) patrzyłby w bok, a nie w dół
+
+
+def korki_dlawika(dok):
+    """Korki w miejsce dławika stacji bazowej RTK, który wypadł od strony masztu."""
+    for rzad, gwint in enumerate(GWINTY_DLAWIKA):
+        for kolumna, (opis, pomiary) in enumerate(KORKI):
+            d = dobor.dobierz("dlawik", {"gwint_korka": gwint, **pomiary})
+            obj = obiekty.utworz_specjalna(dok, d.kod, {**d.parametry, "obrot_rowka": OBROT_BS}, f"Korek {gwint} – {opis}")
+            obj.Placement.Base = V(30 * kolumna, -30 * rzad, 0)
+
+
 PRZYKLADY = (
     ("01_O-ring_pokrywy_anteny", o_ring_pokrywy_anteny),
     ("02_Profil_D_drukowany_na_plasko", d_drukowana_na_plasko),
@@ -186,6 +202,7 @@ PRZYKLADY = (
     ("11_Oslona_anteny_warga", oslona_anteny),
     ("12_Krawedz_blachy_i_przepust", krawedz_blachy),
     ("13_Przyssawki", przyssawki_i_dzwignia),
+    ("14_Korki_w_miejsce_dlawika", korki_dlawika),
 )
 
 
@@ -231,6 +248,17 @@ def pliki_przyssawek(katalog):
     App.closeDocument(dok.Name)
 
 
+def pliki_korkow(katalog):
+    """Po jednym pliku do druku na gwint. Bez ustawień drukarki."""
+    dok = App.newDocument("Korki", hidden=True)
+    korki_dlawika(dok)
+    dok.recompute()
+    for gwint in GWINTY_DLAWIKA:
+        modele = [wydruk.obiekt_druku(obj) for obj in dok.Objects if obj.GwintKorka == gwint]
+        eksport.zapisz_3mf(os.path.join(katalog, f"14_Korki_{gwint}-{WERSJA}.3mf"), modele)
+    App.closeDocument(dok.Name)
+
+
 def zbuduj(nazwa, funkcja, katalog):
     dok = App.newDocument("Przyklad")
     funkcja(dok)
@@ -260,6 +288,8 @@ def zbuduj_wszystkie(katalog=os.path.join(KATALOG, "przyklady")):
             zbuduj(nazwa, funkcja, katalog)
     if not wybrane or "13" in wybrane:
         pliki_przyssawek(katalog)
+    if not wybrane or "14" in wybrane:
+        pliki_korkow(katalog)
 
 
 # --- Pliki do druku -------------------------------------------------------------

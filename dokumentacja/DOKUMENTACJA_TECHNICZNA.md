@@ -16,6 +16,8 @@ uszczelki/
   przyssawki.py         przyssawki: czasze, zakończenia, krzywka dźwigni, siła
   pierscienie.py        pierścienie osadcze DIN 6799 i DIN 471 do szyjki przyssawki
   osiowe.py             kapturek, korek, V-ring
+  korek_gwintowany.py   korek w miejsce dławika: wymiary, zagięcie przewodu, uwagi
+  gwinty.py             wymiary gwintów PG, M i G
   podpory.py            czy potrzebne są podpory i co zmienić
   uklad.py              kierunki przekroju i kształty linii
   obliczenia.py         zgniot, rowek, siła, masa; słownik WZORY ze źródłami
@@ -24,12 +26,12 @@ uszczelki/
   materialy.py          biblioteka materiałów
   projekt.py            łączy wszystko: jedne liczby dla obiektu, panelu i API
   bryly.py kontury.py   bryły Open CASCADE i kontury
-  plaskie_opis.py plaskie.py specjalne.py bryly_przyssawek.py bryly_raczek.py bryly_regulacji.py rowki.py
+  plaskie_opis.py plaskie.py specjalne.py bryly_przyssawek.py bryly_raczek.py bryly_regulacji.py bryly_korka.py rowki.py
   dopasowanie.py        odczyt ścian, krawędzi, wałków i rowków z modelu
   wlasne_profile.py     szkic, DXF, SVG, biblioteka użytkownika
   obiekty.py zalezne.py obiekty FreeCAD
   plik_3mf.py bambu.py eksport.py wydruk.py
-  probki.py zastosowania.py rysunek.py dokumentacja.py widocznosc.py
+  probki.py zastosowania.py rysunek.py rysunek_korka.py dokumentacja.py widocznosc.py
   gui/                  panel i okna
 dane/materialy/         profile wbudowane
 ```
@@ -51,7 +53,7 @@ Zgodność objętości z regułą Pappusa–Guldina: różnica poniżej 10⁻⁷
 |---|---|
 | `UszczelkaProfilowa` | przekrój, linia, zabudowa, druk, model źródłowy |
 | `UszczelkaPlaska` | obrys, otwory, linie wypukłe |
-| `UszczelnienieSpecjalne` | przepust, przepust do przycięcia, zaślepka, przyssawka, kapturek, korek, V-ring, membrana, mieszek |
+| `UszczelnienieSpecjalne` | przepust, przepust do przycięcia, zaślepka, korek z gwintem, przyssawka, kapturek, korek, V-ring, membrana, mieszek |
 | `Rowek` | narzędzie rowka albo gniazdo przepustu |
 | `CzescWspolpracujaca` | wycinek części do obejrzenia złożenia |
 | `KopiaPostaci` | ta sama uszczelka przed wywinięciem albo po nim |
@@ -115,6 +117,24 @@ Od dołu: kołnierz szerszy o 1,5 mm na stronę, płytka z luzem 0,2 mm, rowek z
 - seger: szyjka równa wałkowi z normy. Rowek ma średnicę wewnętrzną segera bez naprężenia, bo normowe 0,2–0,5 mm głębokości to za mało dla TPU, a daszek wystaje 0,6 mm na stronę ponad szyjkę.
 
 Gdy w szyjce biegnie rurka, pod rowkiem zostaje co najmniej 1,6 mm ścianki.
+
+## Korek z gwintem
+
+Uszczelnia stożek pod łbem, który wciska się w sfazowany brzeg otworu i jednocześnie ściska rozcięcie. Zwoje tylko trzymają. Zarys zwoju to trapez z normy bez zaokrągleń 0,15 mm, bo drukarka i tak ich nie odda. Dziesiąte części milimetra luzu zmniejszają cały zarys, więc boki zwojów też się odsuwają.
+
+Łeb leży na stole. Dach rowka na przewód ma skosy 45° i płaski środek. Rozcięcie dzieli go na dwa daszki bez podparcia, dlatego w korku rozciętym płaskie zostaje tylko 0,5 mm na stronę, a rowek jest trochę głębszy.
+
+Naprzeciw rozcięcia łeb i zwoje są nacięte z zewnątrz, tak że od przewodu do nacięcia zostaje najwyżej 3,5 mm i korek da się rozchylić. Samego rozcięcia nie przedłużamy poza przewód, bo szpara biegłaby wzdłuż niego przez wszystkie żebra. Pierścień przy ściance, ze stożkiem, przecina tylko rozcięcie.
+
+Promień zagięcia przewodu to najmniejsza z czterech wartości: trzy średnice przewodu, miejsce w łbie, długość gwintu bez 4 mm na prosty odcinek z żebrami oraz `S + a + √(2aS)`. Ta ostatnia pilnuje, żeby za pierwszym zwojem został 1 mm ścianki; `a` to wysokość zwoju nad rowkiem, a `S` miejsce od dachu rowka do tej ścianki.
+
+Kolejność cięć w `bryly_korka.py`: łeb, rowek i rozcięcie, na końcu zwoje. Open CASCADE potrafi bez błędu oddać bryłę, z której nic nie wyciął albo wyciął tylko część, dlatego ubytek porównujemy z objętością rowka policzoną wzorem. Krawędź narzędzia nie może leżeć dokładnie na walcu, stąd zakład równy 3% skoku. Z tego samego powodu rowek w łbie jest o 0,02 mm na stronę szerszy od otworu, a jego dach zaczyna się dopiero za zagięciem: powierzchnie, które tylko się stykały, potrafiły skasować całe cięcie.
+
+Zwoje liczą się od ścianki, a nie od końca stożka. Zmiana luzu nie przestawia więc rowka, a **Obrót rowka** działa tak samo w każdym korku.
+
+Rysunek w panelu powstaje z wymiarów, bo cięcie zwojów trwa ponad sekundę. Test porównuje go z przekrojem gotowej bryły.
+
+Na długich krawędziach gwintu dwie sąsiednie ściany dawały w siatce dwa zestawy punktów, różne o ułamek mikrometra. Siatka miała wtedy szpary bez szerokości i nie dawała się zapisać do 3MF. `eksport.siatka` skleja punkty bliższe niż 0,0001 mm.
 
 ## Warga pod czapkę
 

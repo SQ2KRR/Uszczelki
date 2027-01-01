@@ -49,6 +49,7 @@ ZASTOSOWANIA = (
     _z_doboru("Przepust do przycięcia", "Stożek ze stopni: utnij tam, gdzie pasuje do przewodu.", "przewod",
               {"rodzaj_przepustu": dobor.STOPNIOWANY}),
     _z_doboru("Zaślepka otworu", "Zamyka nieużywany otwór w obudowie.", "przewod", {"rodzaj_przepustu": dobor.ZASLEPKA}),
+    _z_doboru("Otwór dławika – korek na przewód", "Rozcięty korek z gwintem PG7. Zakładasz go z boku na przewód 4 mm, który chowa się w niskim łbie.", "dlawik"),
     Zastosowanie("Kołnierz rurowy", "plaska_kolnierzowa", "Pierścień z otworami na okręgu.", {}),
     Zastosowanie("Mocowanie na rurze", "o_ring", "O-ring w rowku obejmy zsuwanej na rurę Ø50.",
                  {"zabudowa": obl.W_OTWORZE, "srednica_walka": 50.0, "srednica_otworu": 50.6, "srednica_przekroju": 3.5}),

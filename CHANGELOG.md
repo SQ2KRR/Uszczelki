@@ -1,5 +1,15 @@
 # Historia zmian
 
+## 3.7 — 1.01.2027
+
+- **Korek z gwintem w miejsce dławika.** Gwinty PG7–PG29, M12–M32 × 1,5, G 3/8, G 1/2, G 3/4 albo własny metryczny. W trybie prostym to przypadek „Otwór po dławiku: korek z gwintem”.
+- Trzy wersje: **rozcięty**, zakładany na przewód z boku bez zdejmowania wtyczki, **pełny** i **z otworem bez rozcięcia**. Średnicę otworu podajesz według przewodu.
+- Przewód skręca w rowku łba. Korek PG7 z przewodem 4 mm wystaje ze ścianki 5,6 mm, a z przewodem 3 mm 4,4 mm. Można też wyprowadzić przewód na wprost.
+- Łeb sześciokątny albo moletowany, możliwie niski. Stożek pod nim wciska się w brzeg otworu.
+- Zwoje zaczynają się w przypadkowym miejscu, więc rowek może po dokręceniu patrzeć w górę. Poprawia to pole **Obrót rowka**.
+- Rysunek pokazuje korek w ściance razem z przewodem oraz łeb od zewnątrz.
+- Przykład 14: korki PG7 i PG9 do stacji bazowej RTK, z plikami 3MF do druku. Nikt ich jeszcze nie wydrukował.
+
 ## 3.6 — 31.12.2026
 
 - Po angielsku i rosyjsku obok polskiej nazwy jest dopisek, co dodatek robi: **Uszczelki (Seals and Gaskets)**. Widać go na liście środowisk, w menu i na stronie projektu. Po polsku nazwa jest bez zmian.

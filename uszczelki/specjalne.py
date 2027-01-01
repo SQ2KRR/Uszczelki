@@ -1,5 +1,5 @@
 """Uszczelnienia, które nie są przekrojem prowadzonym po linii:
-przepusty kablowe, zaślepki, przyssawki, membrany, mieszki i osłony."""
+przepusty kablowe, zaślepki, korki, przyssawki, membrany, mieszki i osłony."""
 
 import math
 from dataclasses import dataclass
@@ -7,7 +7,7 @@ from dataclasses import dataclass
 import FreeCAD as App
 import Part
 
-from . import bryly_przyssawek, osiowe, przyssawki
+from . import bryly_korka, bryly_przyssawek, korek_gwintowany, osiowe, przyssawki, rysunek_korka
 from .bryly import drut, sprawdzona
 from .jezyk import T
 from .kontur import BladGeometrii, Przekroj, gruba_lamana, przesuniecie, zaokraglona_lamana
@@ -29,6 +29,7 @@ class RodzajSpecjalny:
     dodatki: object = None  # (bryła, wartości) → bryła
     wyniki: object = None   # wartości → [(klucz wzoru, nazwa, wartość, jednostka)]
     uwagi: object = None    # wartości → [Uwaga]
+    rysunek: object = None  # (wartości, kolory) → SVG, gdy przekrój samej bryły nie pokazuje tego, co ważne
 
 
 def zbuduj(rodzaj, w):
@@ -254,6 +255,9 @@ RODZAJE = {r.kod: r for r in (
         Parametr("grubosc_trzpienia", "Ścianka trzpienia", 1.6, "Trzpień jest pusty, więc ugina się przy wciskaniu. Większa od promienia "
                  "otworu daje pełny.", 0.6, 30, symbol="t"),
         *_KOLNIERZ), _przekroj_zaslepki),
+    RodzajSpecjalny("korek_gwintowany", "Korek z gwintem", "Wkręcany w otwór po dławiku: PG, metryczny albo rurowy. Pełny lub rozcięty, zakładany "
+                    "na przewód z boku, z niskim łbem.", korek_gwintowany.PARAMETRY, korek_gwintowany.przekroj, bryly_korka.dodatki,
+                    korek_gwintowany.wyniki, korek_gwintowany.uwagi, rysunek_korka.rysunek),
     RodzajSpecjalny("przyssawka", "Przyssawka", "Jedna czasza i szyjka, sześć zakończeń: ucho, uchwyt na rurkę, dźwignia, przyłącze "
                     "podciśnienia z góry lub z boku i grzybek.", przyssawki.PARAMETRY, przyssawki.przekroj, bryly_przyssawek.dodatki, przyssawki.wyniki,
                     przyssawki.uwagi),

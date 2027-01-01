@@ -106,6 +106,8 @@ def obrys_z_gory(bryla, kolory=rysunek.JASNY, otwory=()):
 def przekroj_specjalnej(kod, w, kolory=rysunek.JASNY):
     """Uszczelnienie rozcięte w płaszczyźnie osi. Bryłę, a nie sam profil, bo ucho
     i uchwyt przyssawki nie są obrotowe i na profilu by ich nie było."""
+    if specjalne.RODZAJE[kod].rysunek:
+        return specjalne.RODZAJE[kod].rysunek(w, kolory)
     r = rysunek.Plotno(460, 300, kolory, (24, 20, 56, 48))
     bryla = specjalne.zbuduj(specjalne.RODZAJE[kod], w)
     podpis = T("Przekrój przez oś")

@@ -179,6 +179,12 @@ class TestPozostale(unittest.TestCase):
         with self.assertRaisesRegex(BladGeometrii, "Powiększ otwór"):
             D.dobierz("przewod", {"srednica_kabla": 11.5})
 
+    def test_korek_dlawika(self):
+        luzy = [D.dobierz("dlawik", {"docisk": x}).parametry["luz_gwintu"] for x in (D.MOCNY, D.NORMALNY, D.LEKKI)]
+        self.assertEqual(luzy, [-0.2, 0, 0.2])
+        self.assertEqual(D.dobierz("dlawik").opis, ["Wystaje ze ścianki 5,6 mm, razem z przewodem."])
+        self.assertIn("mogą wyjść niepełne", D.dobierz("dlawik", dysza=0.6).opis[-1])
+
 
 @wymaga_freecad
 class TestBryly(unittest.TestCase):

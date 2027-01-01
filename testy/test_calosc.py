@@ -139,7 +139,7 @@ class TestPrzyklady(unittest.TestCase):
     def test_przyklady_otwieraja_sie_i_przeliczaja(self):
         katalog = os.path.join(KATALOG, "przyklady")
         pliki = sorted(p for p in os.listdir(katalog) if p.endswith(".FCStd"))
-        self.assertEqual(len(pliki), 13)
+        self.assertEqual(len(pliki), 14)
         for nazwa in pliki:
             with self.subTest(nazwa):
                 # Przykłady zostają w wersji, która je zapisała, więc sprawdzają też zgodność wsteczną.

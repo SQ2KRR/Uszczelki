@@ -12,7 +12,10 @@ Dodatek rozróżnia cztery rodzaje informacji: **normę**, **zalecenie producent
 | SKF, uszczelnienia wałów (HMS5, HMSA10) i Trelleborg, uszczelnienia promieniowe | chropowatość i twardość wałka pod wargą; powód ostrzeżenia przed użyciem wydruku przy obrotach | zalecenie producenta |
 | ISO 3601 (O-ringi) | **nieużyta**: nie miałem dostępu do tekstu normy, więc żadna liczba w dodatku się na nią nie powołuje | norma |
 | Schmalz, *Design of the Suction Cup* i *Theoretical Holding Force of a Suction Cup* (schmalz.com, odczyt 30.12.2026) | siła `F = Δp · A`, współczynnik bezpieczeństwa co najmniej 2 | zalecenie producenta |
-| ISO 228-1 | średnica zewnętrzna gwintu G 1/2 (20,955 mm) w gotowym zastosowaniu | norma |
+| ISO 228-1 | średnice i skoki gwintów G 3/8, G 1/2 i G 3/4 | norma |
+| Tabele gwintów ABB PMA (*Technical annex*) i RST (*Katalog 2020*, s. 174), 1.01.2027 | gwint PG według DIN 40430 i M × 1,5 według EN 60423: średnice na zwojach i w rdzeniu, skoki, kąty | zalecenie producenta |
+| Karta nakrętek ABB EP-LN, 1.01.2027 | gwint wewnętrzny PG7 i PG9 bywa większy od nominalnego o 0–0,15 mm na średnicy; stąd zerowy luz korka na start | zalecenie producenta |
+| Katalog Vahle *Leitungen*, tabela z VDE 0298 część 3, 1.01.2027 | najmniejszy promień gięcia przewodu giętkiego do 8 mm: trzy średnice | norma, odczyt z katalogu |
 
 Katalogi Trelleborg i Parker przeczytałem tylko w częściach dotyczących doboru rowka i zgniotu.
 
@@ -54,5 +57,6 @@ Nie pochodzą z normy ani z katalogu. To punkty startowe, które sprawdza zestaw
 - rączki: grubość osi plus 1 mm, rowki moletowania na 15% grubości, otwór pod pręt o 0,1 mm szerszy od pręta,
 - szyjka z pierścieniem: luzy 0,2 i 0,25 mm, daszek pod seger szerszy o 0,6 mm na stronę,
 - V-ring: naciąg 5%, ugięcie wargi równe jednej trzeciej jej wysokości ponad korpus,
+- korek z gwintem: stożek szerszy od gwintu o 0,85 mm na stronę, żebra węższe od przewodu o 10%, zawias naprzeciw rozcięcia najwyżej 3,5 mm,
 - zapas naciągu przy wywijaniu: dwukrotność wartości obliczonej,
 - warga pod czapkę: ugięcie 0,35 mm albo luz czapki na stronę plus 0,05 mm, odkształcenie u nasady do 20%, co najmniej 0,15 mm miejsca pod ugiętą wargą.

@@ -72,10 +72,19 @@ def _z_projektow():
                 continue
             wynik += [x for _, nazwa, _, jednostka in wyniki for x in (nazwa, jednostka)]
     for r in specjalne.RODZAJE.values():
-        # Pierwsza nazwa przyssawki zawiera liczbę i jest tłumaczona już w swoim module.
-        wynik += [x for _, nazwa, _, jednostka in (r.wyniki(wartosci(r.parametry)) if r.wyniki else ()) for x in (nazwa, jednostka)
-                  if not re.search(r"\d", nazwa)]
+        for wybrane in _wybory(r.parametry) if r.wyniki else ():
+            try:
+                wyniki = r.wyniki(wartosci(r.parametry, wybrane))
+            except ValueError:
+                continue
+            # Pierwsza nazwa przyssawki zawiera liczbę i jest tłumaczona już w swoim module.
+            wynik += [x for _, nazwa, _, jednostka in wyniki for x in (nazwa, jednostka) if not re.search(r"\d", nazwa)]
     return wynik
+
+
+def _wybory(parametry):
+    """Po jednej zmianie na raz: wyniki korka na wprost mają inne nazwy niż korka z rowkiem."""
+    return [{}, *({p.nazwa: opcja} for p in parametry for opcja in p.opcje)]
 
 
 def z_danych():

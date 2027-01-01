@@ -13,7 +13,7 @@ if JEST_OKNO:
     import FreeCADGui as Gui
     import Part
     from PySide import QtCore, QtGui, QtWidgets
-    from uszczelki import dobor, materialy, obiekty, przyssawki, wlasne_profile
+    from uszczelki import dobor, korek_gwintowany, materialy, obiekty, przyssawki, wlasne_profile
     from uszczelki import obliczenia as obl
     from uszczelki.gui import panel as modul_panelu
     from uszczelki.gui.okno_materialow import OknoMaterialow
@@ -408,6 +408,13 @@ class TestPanel(unittest.TestCase):
         self.p._wytnij_rowek()
         self.assertIn("ubyło", self.p.komunikat.text())
 
+    def test_pelny_korek_nie_chowa_pol_przepustu(self):
+        self.p._ustaw_rodzaj("korek_gwintowany")
+        self._wpisz("wersja_korka", korek_gwintowany.PELNY)
+        self.assertTrue(self.p.pola["srednica_przewodu"].kontrolka.isHidden())
+        self.p._ustaw_rodzaj("przepust")
+        self.assertFalse(self.p.pola["srednica_przewodu"].kontrolka.isHidden())
+
     def test_porownanie_i_tuleje(self):
         self.p._ustaw_rodzaj("profil_d")
         self._wpisz("zabudowa", obl.W_WALKU)
@@ -433,7 +440,7 @@ class TestPanel(unittest.TestCase):
         self.assertTrue(self.p.przycisk_glowny.isEnabled())
 
     def test_kazda_kontrolka_ma_podpowiedz(self):
-        rodzaje = [r.kod for r in PRZEKROJE] + ["przepust", "przyssawka", "membrana", "mieszek", "plaska_kolnierzowa", obiekty.KOD_WLASNEGO]
+        rodzaje = [r.kod for r in PRZEKROJE] + ["przepust", "korek_gwintowany", "przyssawka", "membrana", "mieszek", "plaska_kolnierzowa", obiekty.KOD_WLASNEGO]
         for kod in rodzaje:
             self.p._ustaw_rodzaj(kod)
             self._sprawdz_podpowiedzi(self.p)

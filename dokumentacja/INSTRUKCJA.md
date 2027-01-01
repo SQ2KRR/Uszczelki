@@ -1,4 +1,4 @@
-# Uszczelki 3.6 – instrukcja
+# Uszczelki 3.7 – instrukcja
 
 Dodatek do FreeCAD 1.1 i nowszych. Projektuje uszczelki i przyssawki drukowane z TPU i TPE, rowki dla nich oraz próbki technologiczne. Działa bez internetu.
 
@@ -62,6 +62,7 @@ Cztery widoki pod rysunkiem zmieniają też położenie bryły w modelu:
 | Płaska podkładka pod śrubę lub złącze | otwór, średnica zewnętrzna, grubość |
 | Nakładka na krawędź blachy | grubość blachy z lakierem, głębokość osadzenia, długość |
 | Przewód przez ściankę | otwór, grubość ścianki, przewód |
+| Otwór po dławiku: korek z gwintem | gwint z opisu dławika albo średnica na zwojach, a do korka na przewód także przewód |
 | Koniec rurki: kapturek lub korek | średnica zewnętrzna, a do korka także grubość ścianki |
 | Obracający się wałek przy ściance | średnica wałka |
 | Przyssawka | średnica, rodzaj powierzchni, sposób wykończenia spodu, a zależnie od zakończenia rurka, płytka albo regulacja skoku, rączka i oś dźwigni; więcej w opisie [Przyssawki](PRZYSSAWKI.md) |
@@ -78,6 +79,7 @@ Dobór w trybie prostym używa tylko kształtów, które drukują się bez podp�
 | Śruba, złącze, kołnierz | płaska podkładka z wypukłą linią | linia skupia nacisk, więc wystarczy słabsze dokręcenie |
 | Krawędź blachy | profil U z zadziorami i garbem | trzyma się bez kleju |
 | Przewód przez ściankę | przepust, a przy nieznanej średnicy stożek do przycięcia | jeden stożek pasuje do kilku przewodów |
+| Otwór po dławiku, przed którym jest mało miejsca | korek z gwintem | przewód skręca w łbie, więc wystaje tylko kilka milimetrów |
 | Koło lub silnik na wałku | V-ring | osłania łożysko i nie wymaga rowka |
 
 O-ring lepiej kupić, jeśli rowek pasuje do sznura ze sklepu. Drukowany z TPU 95A jest dużo twardszy od gumowego. Program podpowiada pasujący rozmiar.
@@ -202,6 +204,35 @@ Przepust, membrana, mieszek i przyssawka mają własne wymiary w sekcji **Przekr
 **Kapturek** nasuwasz na koniec rurki, a **korek** wciskasz do środka. Chronią odłożony przewód hamulcowy, wężyk albo rurę przed brudem. Nie trzymają ciśnienia.
 
 **V-ring** naciągasz na wałek i ustawiasz tak, żeby warga lekko oparła się o gładką ściankę obok łożyska. Obraca się razem z wałkiem. Posmaruj wargę; TPU grzeje się od tarcia, a trwałości nikt nie zmierzył.
+
+### Korek w miejsce dławika
+
+Zwykły dławik wystaje ze ścianki ponad 20 mm. Jeśli tyle miejsca nie ma, na przykład gdy otwór wypadł od strony masztu, wydrukuj **korek z gwintem**. W trybie prostym to przypadek „Otwór po dławiku”.
+
+![Korek wkręcony w ściankę i łeb od zewnątrz](obrazy/osiowy_korek_gwintowany.svg)
+
+- **Gwint** odczytaj z dławika albo zmierz średnicę na zwojach: PG7 ma 12,5 mm, PG9 15,2 mm, a M16 16 mm. Po wybraniu **inny** wpiszesz własny gwint metryczny.
+- **Pełny** zamyka nieużywany otwór. **Rozcięty** zakładasz na przewód z boku, więc wtyczka może zostać, ale rozcięcie to dodatkowa droga przecieku. **Z otworem, bez rozcięcia** jej nie ma, za to przewód trzeba przez niego przewlec.
+- **Wyjście w bok:** przewód 4 mm skręca w rowku łba i całość wystaje 5,6 mm. **Na wprost:** łeb ma 3 mm, ale przewód potrzebuje przed ścianką 19 mm na łuk.
+- **Druk:** z TPU, łbem na stole, bez podpór. Jeśli rozcięcie się sklei, przetnij je nożem.
+
+![Korek PG7 w stacji bazowej RTK i wersje korka](obrazy/korek.png)
+
+Montaż korka rozciętego:
+
+1. Posmaruj rozcięcie, stożek pod łbem i przewód smarem silikonowym. Korek ma się obracać na przewodzie, a nie go skręcać.
+2. Rozchyl korek i włóż przewód z boku, prosto przez cały korek.
+3. Ściśnij korek palcami i wkręć do oporu, aż stożek wciśnie się w brzeg otworu. Zrób to, zanim założysz obudowę na maszt: cały korek PG7 z przewodem 4 mm ma 13,6 mm długości, więc przy maszcie może zabraknąć miejsca na włożenie.
+4. Wciśnij przewód w rowek łba. Rowek ma patrzeć w dół, żeby woda po przewodzie ściekała na zewnątrz.
+5. Polej gotowe połączenie wodą i zajrzyj do środka. Szczelności nikt nie zmierzył.
+
+| Co się dzieje | Co zmienić |
+|---|---|
+| Korek nie wchodzi | **Docisk** lekki, a w trybie zaawansowanym **Luz gwintu** 0,1–0,3 mm |
+| Korek siedzi luźno | **Docisk** mocny |
+| Przewód skręca się razem z korkiem | zanim wkręcisz, obróć korek z przewodem w lewo tyle razy, ile zwojów wejdzie w gniazdo, na przykład sześć przy PG7 i długości 8 mm; przy wkręcaniu przewód się odkręci |
+| Rowek po dokręceniu patrzy w bok albo w górę | w trybie zaawansowanym **Obrót rowka**: o ile stopni ma się przestawić, na plus w prawo, gdy patrzysz na łeb |
+| Przewód jest za sztywny, żeby skręcić | **Wyjście przewodu** na wprost, dłuższy gwint albo większy łeb |
 
 ### Nakładki na krawędź blachy
 

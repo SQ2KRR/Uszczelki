@@ -1,4 +1,4 @@
-# Biblioteka przekrojów – Uszczelki 3.6
+# Biblioteka przekrojów – Uszczelki 3.7
 
 Plik powstaje z kodu poleceniem `python3 narzedzia/zbuduj_dokumentacje.py`. Rysunki pokazują wymiary domyślne.
 
@@ -545,3 +545,27 @@ Kod: `v_ring`. Obraca się z wałkiem, a warga opiera się o ściankę.
 | Wysokość korpusu | `wysokosc_korpusu` | 4 mm | 1,5–40 | Wymiar wzdłuż wałka, bez wargi. |
 | Wysięg wargi | `wysieg_wargi` | 3 mm | 1–40 | O ile warga wystaje poza korpus. Biegnie pod 45°. |
 | Grubość wargi | `grubosc_wargi` | 0,9 mm | 0,4–8 | Dwie ścieżki dyszy 0,4 to 0,84 mm. |
+
+## Korek z gwintem
+
+Kod: `korek_gwintowany`. Wkręcany w otwór po dławiku, pełny albo rozcięty i zakładany na przewód z boku. Opis i montaż: [Instrukcja](INSTRUKCJA.md).
+
+![Korek z gwintem](obrazy/osiowy_korek_gwintowany.svg)
+
+| Parametr | Nazwa w API | Domyślnie | Zakres | Opis |
+|---|---|---|---|---|
+| Gwint | `gwint_korka` | PG7 | PG7; PG9; PG11; PG13,5; PG16; PG21; PG29; M12×1,5; M16×1,5; M20×1,5; M25×1,5; M32×1,5; G 3/8; G 1/2; G 3/4; inny (wpisz niżej) | Taki sam jak w dławiku, który tam był. PG i M wyglądają podobnie, ale do siebie nie pasują: PG7 ma na zwojach 12,5 mm, a M12 12 mm. |
+| Średnica gwintu | `srednica_gwintu` | 10 mm | 8–100 | Zmierz na zwojach śruby albo dławika. Liczy się, gdy na liście wyżej jest „inny”. |
+| Skok gwintu | `skok_gwintu` | 1 mm | 0,7–6 | Odległość między sąsiednimi zwojami: zmierz dziesięć zwojów i podziel przez dziesięć. Zarys jest metryczny, 60°. |
+| Długość gwintu | `dlugosc_gwintu` | 8 mm | 4–60 | Część, która wchodzi w ściankę. W cienkiej ściance wystaje w środku obudowy, więc zostaw tam miejsce. |
+| Luz gwintu | `luz_gwintu` | 0 mm | -0,6–1,2 | Różnica średnic. Zero daje ciasny gwint, który trzyma rozcięcie zamknięte. Dodaj 0,1–0,2 mm, gdy korek nie chce wejść, a około 0,3 mm, gdy drukujesz go z twardego materiału. |
+| Wersja korka | `wersja_korka` | rozcięty, na przewód | rozcięty, na przewód; pełny, bez otworu; z otworem, bez rozcięcia | Rozcięty zakładasz na przewód z boku, więc wtyczka może zostać, ale rozcięcie to dodatkowa droga przecieku. Bez niego przewód trzeba przewlec przez korek. |
+| Średnica przewodu | `srednica_przewodu` | 4 mm | 1,5–60 | Zmierzona średnica zewnętrzna przewodu. |
+| Zacisk na przewodzie | `zacisk` | 10 % | 0–40 | O ile procent żebra w otworze są węższe od przewodu. |
+| Wyjście przewodu | `wyjscie_przewodu` | w bok, w rowku łba | w bok, w rowku łba; na wprost | W bok: przewód skręca w rowku łba i nic więcej nie wystaje. Na wprost: łeb jest niższy, ale przewód potrzebuje przed ścianką miejsca na łuk. |
+| Łeb | `ksztalt_lba` | sześciokąt | sześciokąt; moletowany | Sześciokąt złapiesz kluczem albo palcami. Moletowany wkręcisz samą ręką. |
+| Rozmiar łba | `rozmiar_lba` | 0 mm | 0–130 | Wymiar klucza albo średnica moletu. Zero dobiera go do gwintu i przewodu. |
+| Wysokość łba | `wysokosc_lba` | 0 mm | 0–40 | Zero daje najniższy możliwy łeb. Wyższy łatwiej chwycić. |
+| Stożek pod łbem | `stozek_lba` | 0,85 mm | 0–3 | O ile stożek jest szerszy od gwintu, na stronę. Wciska się w sfazowany brzeg otworu i tam uszczelnia. Zero daje płaski spód łba. |
+| Szerokość rozcięcia | `szerokosc_rozciecia` | 0,2 mm | 0,1–1 | Jeśli szczelina sklei się w druku, przetnij ją nożem. Szerszą trudniej zamknąć. |
+| Obrót rowka | `obrot_rowka` | 0 ° | -180–180 | Gdy po dokręceniu przewód nie wychodzi w dół, wpisz, o ile stopni ma się przestawić. Patrzysz na łeb: na plus w prawo, jak wskazówki zegara. |

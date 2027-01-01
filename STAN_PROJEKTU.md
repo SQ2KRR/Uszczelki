@@ -1,6 +1,6 @@
-# Stan projektu – Uszczelki 3.6
+# Stan projektu – Uszczelki 3.7
 
-Stan na 2026-12-30.
+Stan na 2027-01-01.
 
 - **Test** – sprawdza to test automatyczny.
 - **Okno** – działanie sprawdzone w uruchomionym FreeCAD 1.1.3 i 26.3 (Linux, wirtualny ekran).
@@ -8,7 +8,7 @@ Stan na 2026-12-30.
 
 | Funkcja | Test | Okno | Próba |
 |---|---|---|---|
-| Dobór z pomiarów (11 przypadków, O-ring pierwszy) | tak | tak | pasowanie |
+| Dobór z pomiarów (12 przypadków, O-ring pierwszy) | tak | tak | pasowanie |
 | Panel: Prosty i Zaawansowany, szukanie, podpowiedzi, wygląd, menu | tak | tak | – |
 | Interfejs po polsku, angielsku i rosyjsku | tak | tak | czytanie przez osoby, dla których to język ojczysty |
 | Porada o podporach i druk na płasko | tak | tak | – |
@@ -17,6 +17,7 @@ Stan na 2026-12-30.
 | Dźwignia: pięć rączek, moletowanie, śruba albo pręt 3–5 mm, obrót bez kolizji, przeskok | tak | tak | **tak** – nikt nie złożył zestawu |
 | Mocowanie szyjki w płytce: rowek na pierścień E albo seger, daszek | tak | tak | **tak** – pasowanie i siła wyrwania z TPU |
 | Kapturek, korek, V-ring | tak | tak | **tak** – pasowanie i trwałość |
+| Korek z gwintem w miejsce dławika: PG, M i G, rozcięty albo pełny | tak | tak | **tak** – pasowanie gwintu, rozchylanie na przewód, szczelność; nikt go nie wydrukował |
 | Warga pod czapkę: kształt, ugięcie, docisk | tak | tak | **tak** – siła nasuwania i szczelność |
 | Nakładki na krawędź blachy, taśma prosta | tak | tak | trzymanie na blasze |
 | 26 przekrojów, pierścienie i kontury | tak | tak | wymiary po druku |
@@ -41,26 +42,34 @@ Stan na 2026-12-30.
 | Własne przekroje: szkic, DXF, SVG, biblioteka | tak | tak | – |
 | API | tak | – | – |
 
-## Wyniki testów wersji 3.3
+## Wyniki testów wersji 3.7
 
 Testy uruchomiono z paczki zainstalowanej w czystym profilu FreeCAD.
 
 | Środowisko | Uruchomione | Wynik | Pominięte |
 |---|---|---|---|
-| FreeCAD 1.1.3 z oknem (Linux) | 288 | wszystkie poprawne | 1 |
-| FreeCAD 26.3 z oknem (Linux) | 288 | wszystkie poprawne | 1 |
-| Python bez FreeCAD | 288 | wszystkie poprawne | 145 (bryły, dokumenty, panel, kod Bambu Studio) |
+| FreeCAD 1.1.3 z oknem (Linux) | 309 | wszystkie poprawne | 1 |
+| FreeCAD 26.3 z oknem (Linux) | 309 | wszystkie poprawne | 1 |
+| Python bez FreeCAD | 309 | wszystkie poprawne | 152 (bryły, dokumenty, panel, kod Bambu Studio) |
 
 Test pominięty w dwóch pierwszych wierszach porównuje nazwy ustawień z kodem źródłowym Bambu Studio. Przeszedł przy wersji 1.0, a nazwy się od tego czasu nie zmieniły.
 
-Przykłady z poprzednich wersji, także przyssawki z 3.1 i 3.2, otwarto i przeliczono z interfejsem rosyjskim w FreeCAD 1.1.3: żaden ze 129 obiektów nie zmienił objętości.
+Korek z gwintem sprawdzono też osobno, w obu wersjach FreeCAD:
 
-Krojenie w PrusaSlicerze 2.7.2 z wyłączonymi podporami, wersja 3.3: pięć części z TPU, trzy niskie przyssawki z szyjką oraz cięgno, pierścień, pokrętło i pięć rączek. Program tnący nie zgłosił potrzeby podpór.
+- 208 odmian z różnym luzem i obrotem oraz 348 korków o losowych wymiarach: każdy dał jedną poprawną bryłę i zamkniętą siatkę do druku. W dwóch z losowych siatka przecinała samą siebie na mniej niż 0,001 mm, czego drukarka nie odda.
+- 4580 korków o zwykłych wymiarach, połowa w każdej wersji i bez zwojów, żeby trwało to krócej: w każdym droga przewodu jest pusta, a zawias naprzeciw rozcięcia cały.
+- Wszystkie korki z przykładu 14 wstawiono w model stacji BS z Generatora Anten 7.2, z gniazdem PG7 i PG9. Korek i przewód omijają maszt Ø32, siodło i obudowę, a w brzeg otworu wciska się tylko stożek.
+- Przykład 14 pokrojono w PrusaSlicerze 2.7.2: warstwa 0,15 mm, wypełnienie koncentryczne 100%, bez podpór i bez ostrzeżeń. Cztery korki PG7 to 9 g i około 1 h 29 min, cztery PG9 to 14 g i około 2 h 14 min. Na obejrzanych warstwach rozcięcie i otwór są otwarte.
 
-Wcześniej, z konfiguracją z dodatku: osiem przyssawek, kapturek, korek, V-ring i membrana, a do tego obudowa i dźwignia z ogólnymi ustawieniami. Program tnący nie zgłosił potrzeby podpór. Pierwsze warstwy przyssawek, korka i V-ringu obejrzano na ścieżkach.
+Starsze próby, których nie powtarzano:
+
+- Wersja 3.3: przykłady z poprzednich wersji, także przyssawki z 3.1 i 3.2, otwarto i przeliczono z interfejsem rosyjskim w FreeCAD 1.1.3. Żaden ze 129 obiektów nie zmienił objętości.
+- Wersja 3.3, krojenie w PrusaSlicerze 2.7.2 z wyłączonymi podporami: pięć części z TPU, trzy niskie przyssawki z szyjką oraz cięgno, pierścień, pokrętło i pięć rączek. Program tnący nie zgłosił potrzeby podpór.
+- Wcześniej, z konfiguracją z dodatku: osiem przyssawek, kapturek, korek, V-ring i membrana, a do tego obudowa i dźwignia z ogólnymi ustawieniami. Program tnący nie zgłosił potrzeby podpór. Pierwsze warstwy przyssawek, korka i V-ringu obejrzano na ścieżkach.
 
 ## Czego nie sprawdzono
 
+- Wydruku korka z gwintem. Nie wiadomo, czy zerowy luz pasuje do wydrukowanego gniazda, czy korek da się rozchylić palcami i jak przewód zniesie zagięcie o promieniu 5 mm. Szczelności nikt nie zmierzył.
 - Wydruku O-ringu, przyssawek, rączek, kapturka, korka i V-ringu z tego dodatku. Siła przyssawki wynika z samego ciśnienia i pola. Autor drukował wcześniej inne modele: przyssawki 3 cm po wyszlifowaniu podnosiły kawałek blachy 2,4 mm, a niska z bocznym otworem 4–4,5 mm do chwytaka też wypadła dobrze.
 - Mechanizmu napinającego. Rozciągnięcie trzpienia i wpływ skoku to obliczenia. Nie wiadomo, przy którym skoku brzeg zaczyna się odrywać.
 - Pierścienia E i segera w szyjce z TPU. Wymiary rowka pochodzą z tabel norm, ale miękki materiał ugina się inaczej niż stal. Nie wiadomo, przy jakiej sile pierścień się wyrwie i czy daszek pod seger łatwo przejdzie przez otwór.
@@ -84,9 +93,10 @@ Wcześniej, z konfiguracją z dodatku: osiem przyssawek, kapturek, korek, V-ring
 
 ## Co dalej
 
-1. Wydrukować trzy niskie przyssawki z rurką 4 mm, wybrać wcisk i sprawdzić, jak trzyma pierścień E5.
-2. Wydrukować przyssawkę z uchem 50 mm i zmierzyć siłę wagą haczykową. Potem złożyć mechanizm napinający 50 mm, zmierzyć siłę w każdej z pięciu nastaw i wybrać najwygodniejszą rączkę.
-3. Wydrukować trzy pierścienie osłony anteny (przykład 11) i zapisać, który docisk pasuje.
-4. Wydrukować kalibrację wymiarów i jeden zestaw warg, wpisać wyniki do profilu materiału.
-5. Na podstawie wyników poprawić ugięcie wargi w `dobor.py` i progi kontroli drukowalności.
-6. Sprawdzić dodatek w Windows i we Flatpaku.
+1. Wydrukować korek PG7 na przewód 4 mm (przykład 14), wkręcić go w stację BS, sprawdzić luz i kierunek rowka, a potem polać wodą.
+2. Wydrukować trzy niskie przyssawki z rurką 4 mm, wybrać wcisk i sprawdzić, jak trzyma pierścień E5.
+3. Wydrukować przyssawkę z uchem 50 mm i zmierzyć siłę wagą haczykową. Potem złożyć mechanizm napinający 50 mm, zmierzyć siłę w każdej z pięciu nastaw i wybrać najwygodniejszą rączkę.
+4. Wydrukować trzy pierścienie osłony anteny (przykład 11) i zapisać, który docisk pasuje.
+5. Wydrukować kalibrację wymiarów i jeden zestaw warg, wpisać wyniki do profilu materiału.
+6. Na podstawie wyników poprawić ugięcie wargi w `dobor.py` i progi kontroli drukowalności.
+7. Sprawdzić dodatek w Windows i we Flatpaku.

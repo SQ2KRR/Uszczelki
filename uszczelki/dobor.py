@@ -8,7 +8,7 @@ parametrów. Dalej obiekt zachowuje się jak każdy inny i można go poprawić.
 import math
 from dataclasses import dataclass, field, replace
 
-from . import nakladki, pierscienie, przyssawki
+from . import korek_gwintowany, nakladki, pierscienie, przyssawki
 from . import obliczenia as obl
 from . import technologia as tech
 from . import warga_osiowa as warga
@@ -122,8 +122,12 @@ def _wymiary_wargi(m, w, druk):
 
 def _warstwa(druk, szerokosc):
     """Niski pierścień drukujemy cieńszą warstwą: pochyła warga jest gładsza."""
+    return _cienka_warstwa(druk) if szerokosc < 4 else tech.DYSZE[druk.dysza][1]
+
+
+def _cienka_warstwa(druk):
     _, typowa, najmniejsza, _ = tech.DYSZE[druk.dysza]
-    return max(najmniejsza, round(typowa * 0.75, 2)) if szerokosc < 4 else typowa
+    return max(najmniejsza, round(typowa * 0.75, 2))
 
 
 def _w_warstwach(wymiar, warstwa):
@@ -313,6 +317,31 @@ def _przewod(w, _druk):
         T("Przepust obejmuje przewód z zaciskiem 10%. Kołnierz {0} mm.").format(liczba(kolnierz))])
 
 
+# --- Otwór po dławiku ---------------------------------------------------------------------
+
+_POLA_KORKA = ("gwint_korka", "srednica_gwintu", "skok_gwintu", "wersja_korka", "srednica_przewodu", "wyjscie_przewodu", "ksztalt_lba", "dlugosc_gwintu")
+_LUZ_GWINTU = {LEKKI: 0.2, NORMALNY: 0.0, MOCNY: -0.2}
+
+
+def _korek_dlawika(w, druk):
+    zbedne = korek_gwintowany.niepotrzebne(vars(w))
+    parametry = {nazwa: getattr(w, nazwa) for nazwa in _POLA_KORKA if nazwa not in zbedne}
+    parametry.update(luz_gwintu=_LUZ_GWINTU[w.docisk], warstwa=_cienka_warstwa(druk))
+    d = wartosci(korek_gwintowany.PARAMETRY, parametry)
+    opis, skok = [_ile_wystaje(d)], korek_gwintowany.wymiary(d).gwint.skok
+    if druk.sciezka > 0.45 * skok:
+        opis.append(T("Zwoje co {0} mm są drobne dla dyszy {1} mm i mogą wyjść niepełne.").format(liczba(skok), liczba(druk.dysza)))
+    return Dobor("korek_gwintowany", parametry, opis)
+
+
+def _ile_wystaje(d):
+    m, miejsce = korek_gwintowany.wymiary(d), korek_gwintowany.miejsce_na_przewod(d)
+    if miejsce > m.leb:
+        return T("Łeb wystaje ze ścianki {0} mm, a przewód potrzebuje przed nią {1} mm na łuk.").format(liczba(m.leb, 1), liczba(miejsce, 1))
+    wzor = T("Wystaje ze ścianki {0} mm, razem z przewodem.") if m.kanal else T("Wystaje ze ścianki {0} mm.")
+    return wzor.format(liczba(m.leb, 1))
+
+
 # --- Rurki, wałki i przyssawki ------------------------------------------------------------
 
 WLASNA = "inna (wpisz niżej)"
@@ -441,9 +470,13 @@ _UKLAD = wybor("uklad_warg", "Wargi", (DOBIERZ, *warga.UKLADY), "Program dobiera
 _SZEROKOSC = Parametr("szerokosc_rowka", "Szerokość rowka", 2.3, "Wymiar rowka wzdłuż osi.", 1.0, 60)
 
 
-def _z_przyssawki(nazwa, **zmiany):
+def _z_zaawansowanego(parametry, nazwa, **zmiany):
     """Ten sam parametr co w trybie zaawansowanym, żeby podpowiedź i zakres były zawsze takie same."""
-    return replace(next(p for p in przyssawki.PARAMETRY if p.nazwa == nazwa), zaawansowany=False, **zmiany)
+    return replace(next(p for p in parametry if p.nazwa == nazwa), zaawansowany=False, **zmiany)
+
+
+def _z_przyssawki(nazwa, **zmiany):
+    return _z_zaawansowanego(przyssawki.PARAMETRY, nazwa, **zmiany)
 
 
 PRZYPADKI = {p.kod: p for p in (
@@ -493,6 +526,9 @@ PRZYPADKI = {p.kod: p for p in (
         Parametr("srednica_kabla", "Średnica przewodu", 5.0, "Zmierzona średnica zewnętrzna przewodu.", 0.5, 150),
         wybor("rodzaj_przepustu", "Rodzaj", (ZWYKLY, STOPNIOWANY, ZASLEPKA), "Stopniowany pasuje do kilku średnic: utniesz go na "
               "właściwym stopniu.")), _przewod),
+    Przypadek("dlawik", "Otwór po dławiku: korek z gwintem", "Pełna zaślepka albo korek rozcięty, zakładany na przewód z boku; przewód chowa się w "
+              "niskim łbie. Gwinty PG7, PG9, PG11 i dalsze, M12–M32 oraz G 3/8, G 1/2 i G 3/4.", (
+                  *(_z_zaawansowanego(korek_gwintowany.PARAMETRY, nazwa) for nazwa in _POLA_KORKA), _DOCISK), _korek_dlawika),
     Przypadek("rurka", "Koniec rurki: kapturek lub korek", "Zamyka odłożony przewód hamulcowy, wężyk albo rurę przed brudem.", (
         _TYPOWA, _RURKA, wybor("sposob_zamkniecia", "Sposób", (KAPTUREK, KOREK), "Kapturek nasuwasz na rurkę, a korek wciskasz do środka."),
         Parametr("scianka_rurki", "Grubość ścianki rurki", 1.0, "Potrzebna tylko do korka.", 0.2, 20)), _koniec_rurki),
@@ -527,6 +563,8 @@ def ukryte_pomiary(kod, pomiary):
         wynik.add("scianka_rurki")
     if kod == "przewod" and pomiary["rodzaj_przepustu"] == ZASLEPKA:
         wynik.add("srednica_kabla")
+    if kod == "dlawik":
+        wynik |= korek_gwintowany.niepotrzebne(pomiary) & pomiary.keys()
     if kod == "blacha" and pomiary["dodatek_nakladki"] == nakladki.BEZ:
         wynik.add("wielkosc_dodatku")
     if pomiary.get("rodzaj_pierscienia") == O_RING:

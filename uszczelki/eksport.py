@@ -3,6 +3,7 @@
 import math
 import os
 
+import Mesh
 import MeshPart
 import Part
 
@@ -15,6 +16,7 @@ from .uwagi import liczba
 # Odchyłka 0,01 mm jest dużo poniżej dokładności druku. Kąt 12° pilnuje
 # małych promieni na wargach; mniejszy dawał setki tysięcy trójkątów.
 DOKLADNOSCI = ((0.01, math.radians(12)), (0.02, math.radians(12)), (0.005, math.radians(8)))
+SKLEJANIE = 1e-4    # mm; drukarka nie odróżni, a najkrótsze krawędzie brył są sto razy dłuższe
 
 
 def siatka(bryla):
@@ -22,9 +24,25 @@ def siatka(bryla):
     potrafi zostawić szparę na stycznych powierzchniach."""
     for odchylka, kat in DOKLADNOSCI:
         s = MeshPart.meshFromShape(Shape=bryla, LinearDeflection=odchylka, AngularDeflection=kat, Relative=False)
+        s = s if s.isSolid() else _sklejona(s)
         if s.isSolid() and not s.hasNonManifolds():
             return s
     raise BladGeometrii(T("Nie udało się utworzyć szczelnej siatki. Zapisz bryłę jako STEP."))
+
+
+def _sklejona(s):
+    """Na krawędziach gwintu sąsiednie ściany dają dwa zestawy prawie tych samych punktów i siatka ma szpary bez szerokości."""
+    punkty, trojkaty = s.Topology
+    zostaja, numery, okno = [], {}, []
+    for i in sorted(range(len(punkty)), key=lambda nr: punkty[nr].x):
+        # Punkty idą po kolei wzdłuż X, więc wystarczy porównać z tymi, które leżą tuż przed nim.
+        okno = [nr for nr in okno if punkty[i].x - zostaja[nr].x <= SKLEJANIE]
+        numery[i] = next((nr for nr in okno if zostaja[nr].distanceToPoint(punkty[i]) <= SKLEJANIE), len(zostaja))
+        if numery[i] == len(zostaja):
+            zostaja.append(punkty[i])
+            okno.append(numery[i])
+    sklejone = (tuple(numery[i] for i in t) for t in trojkaty)
+    return Mesh.Mesh((zostaja, [t for t in sklejone if len(set(t)) == 3]))
 
 
 def czesc(nazwa, bryla, ustawienia=None):
@@ -39,7 +57,6 @@ def zapisz_step(sciezka, bryly):
 
 
 def zapisz_stl(sciezka, bryly):
-    import Mesh
     razem = Mesh.Mesh()
     for bryla in bryly:
         razem.addMesh(siatka(bryla))

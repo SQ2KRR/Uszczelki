@@ -15,7 +15,8 @@ sys.path.insert(0, KATALOG)
 # Własne profile z tego komputera nie mogą trafić do dokumentacji.
 os.environ["USZCZELKI_DANE"] = tempfile.mkdtemp(prefix="uszczelki_dok_")
 
-from uszczelki import WERSJA, dobor, osiowe, plaskie_opis, przekroje, przyssawki, rysunek, wywijanie  # noqa: E402
+from uszczelki import (WERSJA, dobor, korek_gwintowany, osiowe, plaskie_opis, przekroje, przyssawki, rysunek, rysunek_korka,  # noqa: E402
+                       wywijanie)
 from uszczelki import obliczenia as obl  # noqa: E402
 from uszczelki.parametry import wartosci  # noqa: E402
 from uszczelki.projekt import DO_WYWINIECIA, PARAMETRY_WSPOLNE, W_ZABUDOWIE, Projekt  # noqa: E402
@@ -64,10 +65,17 @@ def biblioteka():
     czesci.append("## Uszczelki płaskie\n\n" + "\n".join(f"- **{n}** (`{kod}`): {o}" for kod, (n, o, _) in plaskie_opis.RODZAJE.items())
                   + f"\n\n{_tabela(plaskie_opis.PARAMETRY)}\n")
     for kod, nazwa, opis, parametry, przekroj, zmiany in OSIOWE:
-        _zapisz(f"osiowy_{kod}.svg", rysunek.przekroj(przekroj(wartosci(parametry, zmiany)), podpis=f"{nazwa}: połowa przekroju, oś obrotu po lewej",
-                                                      bezstykowy=True), OBRAZY)
-        czesci.append(f"## {nazwa}\n\nKod: `{kod}`. {opis}\n\n![{nazwa}](obrazy/osiowy_{kod}.svg)\n\n{_tabela(parametry)}\n")
+        svg = rysunek.przekroj(przekroj(wartosci(parametry, zmiany)), podpis=f"{nazwa}: połowa przekroju, oś obrotu po lewej", bezstykowy=True)
+        czesci.append(_osiowy(kod, nazwa, opis, parametry, svg))
+    czesci.append(_osiowy("korek_gwintowany", "Korek z gwintem", "Wkręcany w otwór po dławiku, pełny albo rozcięty i zakładany na przewód z boku. "
+                          "Opis i montaż: [Instrukcja](INSTRUKCJA.md).", korek_gwintowany.PARAMETRY,
+                          rysunek_korka.rysunek(wartosci(korek_gwintowany.PARAMETRY))))
     _zapisz("BIBLIOTEKA_PRZEKROJOW.md", "\n".join(czesci))
+
+
+def _osiowy(kod, nazwa, opis, parametry, svg):
+    _zapisz(f"osiowy_{kod}.svg", svg, OBRAZY)
+    return f"## {nazwa}\n\nKod: `{kod}`. {opis}\n\n![{nazwa}](obrazy/osiowy_{kod}.svg)\n\n{_tabela(parametry)}\n"
 
 
 def rysunki_instrukcji():
