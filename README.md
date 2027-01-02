@@ -3,7 +3,7 @@
 
 # Uszczelki (Seals and Gaskets) 4.0
 
-**Polski** · [English](README.en.md) · [Русский](README.ru.md)
+**Polski** · [English](README.en.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Русский](README.ru.md)
 
 **Uszczelki i przyssawki z TPU do druku 3D, dobrane do Twoich pomiarów.**
 

@@ -3,7 +3,7 @@
 
 # Uszczelki (Уплотнения и прокладки) 4.0
 
-[Polski](README.md) · [English](README.en.md) · **Русский**
+[Polski](README.md) · [English](README.en.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · **Русский**
 
 **Уплотнения и присоски из TPU для 3D-печати, подобранные по вашим замерам.**
 
